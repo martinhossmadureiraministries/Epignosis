@@ -1,40 +1,60 @@
-name: CI — Koiné Studio
+name: CI — Epignósis Koiné
 
 on:
   push:
     branches:
       - main
       - master
+      - 'arena/**'
   pull_request:
     branches:
       - main
       - master
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
-    name: Testes, TypeScript, Regras Firestore e Build PWA
+    name: TypeScript, ESLint, Testes, Corpus SQLite e Build PWA
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
-      - name: Configurar Node.js 22
+      - name: Configurar Node.js 22 LTS
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
 
-      - name: Instalar dependências
-        run: npm install
+      - name: Instalar dependências reprodutíveis (package-lock.json)
+        run: npm ci --no-audit --no-fund
 
-      - name: Executar testes unitários (node:test via tsx)
-        run: npm test
+      - name: Verificar tipagem TypeScript (strict)
+        run: npm run typecheck
 
-      - name: Verificar tipagem TypeScript
+      - name: Executar ESLint (TypeScript + React Hooks)
         run: npm run lint
 
-      - name: Auditar regras de segurança do Firestore (ESLint)
-        run: npm run lint:rules
+      - name: Executar testes unitários e de migração (node:test + fake-indexeddb)
+        run: npm test
 
-      - name: Compilar build de produção (Vite + PWA)
+      - name: Gerar e validar base SQLite do corpus (FTS5 + integridade + FKs)
+        run: npm run corpus:build
+
+      - name: Compilar build Web/PWA de produção
         run: npm run build
+
+      - name: Compilar bundle WebView nativo (sem Service Worker)
+        run: npm run build:native
+
+      - name: Validar sintaxe dos scripts Node auxiliares
+        run: |
+          for f in scripts/*.mjs; do node --check "$f"; done

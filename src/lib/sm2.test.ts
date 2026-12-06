@@ -38,7 +38,8 @@ test('SM-2 resets repetitions and increments lapses when quality < 3', () => {
 
   card = calculateSM2(card, 2, 7 * DAY_MS);
   assert.equal(card.repetitions, 0);
-  assert.equal(card.interval, 1);
+  assert.equal(card.interval, 0);
+  assert.equal(card.nextReview, 7 * DAY_MS + 10 * 60 * 1000);
   assert.equal(card.lapses, 1);
   assert.equal(card.strongs, 'G26');
 });

@@ -1,655 +1,325 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import {
-  ArrowRight,
-  BarChart3,
   BookOpen,
+  Brain,
+  Flame,
   Gamepad2,
-  Languages,
+  Home,
   Moon,
+  PenLine,
+  Settings,
+  Sparkles,
   Sun,
+  UserRound,
 } from 'lucide-react';
-import { CourseView } from './components/CourseView';
-import { DashboardView } from './components/DashboardView';
-import { GamesHubView } from './components/GamesHubView';
+import {
+  BrowserRouter,
+  HashRouter,
+  Navigate,
+  NavLink,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router';
+import CourseView from './components/CourseView';
+import DashboardView from './components/DashboardView';
+import GamesHubView from './components/GamesHubView';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAControls';
-import { TranslationLabView } from './components/TranslationLabView';
-import { COURSE_MODULES } from './data/courseData';
-import type { LexiconEntry } from './data/lexiconData';
-import {
-  db,
-  ensureDatabaseSeeded,
-  recordDailyActivity,
-  type BlindTranslationRecord,
-  type DailyActivityRecord,
-  type GameStatRecord,
-  type LessonProgressRecord,
-} from './db/koineDb';
-import { auth, googleProvider } from './lib/firebase';
-import {
-  pullAndMergeCloudProgress,
-  pushBlindTranslationToCloud,
-  pushDailyActivityToCloud,
-  pushGameStatToCloud,
-  pushLessonProgressToCloud,
-  pushSrsCardToCloud,
-} from './lib/firebaseSync';
-import type { MorphToken, NtVerse } from './lib/morphGntParser';
-import { InternalLink, useAppRoute } from './lib/router';
-import {
-  createInitialSrsState,
-  isCardDue,
-  normalizeStrongsCode,
-  type SrsCardState,
-} from './lib/sm2';
+import TranslationLabView from './components/TranslationLabView';
+import { BrandMark } from './components/ui/primitives';
+import { SettingsProvider, useSettings } from './contexts/SettingsContext';
+import GameRunnerPage from './games/GameRunnerPage';
+import { ProgressProvider, useProgress } from './hooks/useProgress';
+import { calculateStreak } from './lib/dashboardMetrics';
+import { initializeNativeShell, useNativeAppShell } from './native/appShell';
+import { useKeepAwake } from './native/keepAwake';
+import { isNativeApp } from './native/platform';
+import PlacementTestPage from './pages/PlacementTestPage';
+import ProfilePage from './pages/ProfilePage';
+import SettingsPage from './pages/SettingsPage';
+import VocabularyPage from './pages/VocabularyPage';
 
-const HERO_IMAGE_PATH = '/src/assets/images/koine_manuscript_hero_1796526408334.jpg';
+const LessonPlayerPage = lazy(() => import('./pages/LessonPlayerPage'));
 
-export default function App() {
-  const route = useAppRoute();
+const NAV_ITEMS = [
+  { to: '/', label: 'Início', icon: Home, end: true },
+  { to: '/licoes', label: 'Lições', icon: BookOpen, match: ['/licoes', '/curso', '/nivelamento'] },
+  { to: '/jogos', label: 'Jogos', icon: Gamepad2, match: ['/jogos'] },
+  { to: '/vocabulario', label: 'Vocabulário', icon: Brain, match: ['/vocabulario', '/traducao'] },
+  { to: '/perfil', label: 'Perfil', icon: UserRound, match: ['/perfil', '/definicoes'] },
+];
 
-  const [darkMode, setDarkMode] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('koine-theme') === 'dark';
-    }
-    return false;
-  });
+function isItemActive(pathname: string, item: (typeof NAV_ITEMS)[number]): boolean {
+  if (item.end) return pathname === '/';
+  return (item.match ?? [item.to]).some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
 
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [verses, setVerses] = useState<NtVerse[]>([]);
-  const [lexicon, setLexicon] = useState<LexiconEntry[]>([]);
-  const [srsCards, setSrsCards] = useState<Record<string, SrsCardState>>({});
-  const [completedLessons, setCompletedLessons] = useState<
-    Record<string, LessonProgressRecord>
-  >({});
-  const [blindTranslations, setBlindTranslations] = useState<
-    Record<string, BlindTranslationRecord>
-  >({});
-  const [gameStats, setGameStats] = useState<Record<string, GameStatRecord>>({});
-  const [dailyActivity, setDailyActivity] = useState<Record<string, DailyActivityRecord>>({});
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
-
-  // Firebase Auth & Sync State
-  const [authUser, setAuthUser] = useState<User | null>(null);
-  const [authLoading, setAuthLoading] = useState<boolean>(true);
-  const [syncing, setSyncing] = useState<boolean>(false);
-  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
-  const [syncMessage, setSyncMessage] = useState<string | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
-
+function ScrollManager() {
+  const { pathname } = useLocation();
+  const prevRef = useRef(pathname);
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
-    localStorage.setItem('koine-theme', darkMode ? 'dark' : 'light');
-  }, [darkMode]);
+    const prev = prevRef.current;
+    prevRef.current = pathname;
+    // Dentro da mesma lição, LessonPlayerPage gere o scroll ao mudar de passo
+    const sameLesson = prev.startsWith('/curso/') && pathname.startsWith('/curso/') && prev.split('/').slice(0, 5).join('/') === pathname.split('/').slice(0, 5).join('/');
+    if (!sameLesson) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname]);
+  return null;
+}
 
-  const reloadLocalDb = useCallback(async () => {
-    await ensureDatabaseSeeded();
-    const [vRows, lRows, sRows, pRows, bRows, gRows, dRows] = await Promise.all([
-      db.verses.orderBy('bookOrder').toArray(),
-      db.lexicon.toArray(),
-      db.srsCards.toArray(),
-      db.lessonProgress.toArray(),
-      db.blindTranslations.toArray(),
-      db.gameStats.toArray(),
-      db.dailyActivity.toArray(),
-    ]);
+function AppShell() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { settings, resolvedDark, updateSetting } = useSettings();
+  const { snapshot, error } = useProgress();
 
-    setVerses(vRows);
-    setLexicon(lRows);
-    setSrsCards(Object.fromEntries(sRows.map((c) => [c.lemma, c])));
-    setCompletedLessons(Object.fromEntries(pRows.map((p) => [p.lessonId, p])));
-    setBlindTranslations(Object.fromEntries(bRows.map((b) => [b.verseId, b])));
-    setGameStats(Object.fromEntries(gRows.map((g) => [g.gameId, g])));
-    setDailyActivity(Object.fromEntries(dRows.map((d) => [d.dateKey, d])));
-    setIsLoaded(true);
-  }, []);
-
+  const navRef = useRef({ navigate, pathname: location.pathname });
   useEffect(() => {
-    reloadLocalDb();
-  }, [reloadLocalDb]);
+    navRef.current = { navigate, pathname: location.pathname };
+  }, [navigate, location.pathname]);
 
-  const runCloudSync = useCallback(
-    async (user: User) => {
-      setSyncing(true);
-      setAuthError(null);
-      try {
-        await ensureDatabaseSeeded();
-        const summary = await pullAndMergeCloudProgress(user);
-        await reloadLocalDb();
-        setLastSyncedAt(summary.syncedAt);
-        setSyncMessage('Sincronizado com sucesso entre dispositivos.');
-      } catch (err) {
-        setAuthError(
-          err instanceof Error ? err.message : 'Não foi possível sincronizar agora.'
-        );
-      } finally {
-        setSyncing(false);
-      }
-    },
-    [reloadLocalDb]
+  const shellNav = useMemo(
+    () => ({
+      canGoBack: () => navRef.current.pathname !== '/',
+      goBack: () => {
+        if (navRef.current.pathname === '/') return;
+        navRef.current.navigate(-1);
+      },
+      goHome: () => navRef.current.navigate('/'),
+      navigate: (path: string) => navRef.current.navigate(path),
+    }),
+    [],
   );
+  useNativeAppShell(shellNav, resolvedDark);
 
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (user) => {
-      setAuthUser(user);
-      setAuthLoading(false);
-      if (user && user.emailVerified && navigator.onLine) {
-        void runCloudSync(user);
-      }
-    });
-    return unsub;
-  }, [runCloudSync]);
+  const inFocusFlow =
+    location.pathname.startsWith('/curso/') ||
+    location.pathname === '/vocabulario/sm2' ||
+    location.pathname === '/traducao';
+  useKeepAwake(settings.keepAwakeInLab && inFocusFlow);
 
-  const handleSignInGoogle = async () => {
-    setAuthError(null);
-    try {
-      const cred = await signInWithPopup(auth, googleProvider);
-      if (cred.user && !cred.user.emailVerified) {
-        setAuthError('Confirme seu e-mail Google para habilitar a sincronização.');
-      }
-    } catch (err) {
-      const code = (err as { code?: string })?.code;
-      if (code === 'auth/popup-closed-by-user') {
-        setAuthError('Login cancelado antes da conclusão.');
-      } else if (code === 'auth/popup-blocked') {
-        setAuthError('O navegador bloqueou a janela de login. Permita popups e tente novamente.');
-      } else {
-        setAuthError('Falha ao conectar com a conta Google.');
-      }
-    }
-  };
-
-  const handleSignOut = async () => {
-    setAuthError(null);
-    setSyncMessage(null);
-    await signOut(auth);
-  };
-
-  const handleSyncNow = async () => {
-    if (!authUser) return;
-    await runCloudSync(authUser);
-  };
-
-  const handleCompleteLesson = async (
-    lessonId: string,
-    moduleId: string,
-    quizScore: number
-  ) => {
-    const wasAlreadyCompleted = Boolean(completedLessons[lessonId]?.completed);
-    const rec: LessonProgressRecord = {
-      lessonId,
-      moduleId,
-      completed: true,
-      quizScore,
-      completedAt: Date.now(),
-    };
-    await db.lessonProgress.put(rec);
-    setCompletedLessons((prev) => ({ ...prev, [lessonId]: rec }));
-
-    const dailyRec = await recordDailyActivity({
-      lessonsCompleted: wasAlreadyCompleted ? 0 : 1,
-    });
-    setDailyActivity((prev) => ({ ...prev, [dailyRec.dateKey]: dailyRec }));
-
-    if (authUser) {
-      await Promise.all([
-        pushLessonProgressToCloud(authUser, rec),
-        pushDailyActivityToCloud(authUser, dailyRec),
-      ]);
-    }
-  };
-
-  const handleRecordGameScore = async (gameId: string, score: number) => {
-    const existing = gameStats[gameId];
-    const next: GameStatRecord = {
-      gameId,
-      bestScore: Math.max(existing?.bestScore ?? 0, score),
-      plays: (existing?.plays ?? 0) + 1,
-      lastPlayedAt: Date.now(),
-    };
-    await db.gameStats.put(next);
-    setGameStats((prev) => ({ ...prev, [gameId]: next }));
-
-    const dailyRec = await recordDailyActivity({ gamesPlayed: 1 });
-    setDailyActivity((prev) => ({ ...prev, [dailyRec.dateKey]: dailyRec }));
-
-    if (authUser) {
-      await Promise.all([
-        pushGameStatToCloud(authUser, next),
-        pushDailyActivityToCloud(authUser, dailyRec),
-      ]);
-    }
-  };
-
-  const handleSaveBlindTranslation = async (verseId: string, userText: string) => {
-    const rec: BlindTranslationRecord = {
-      verseId,
-      userText,
-      updatedAt: Date.now(),
-    };
-    await db.blindTranslations.put(rec);
-    setBlindTranslations((prev) => ({ ...prev, [verseId]: rec }));
-
-    const dailyRec = await recordDailyActivity({ translationsSaved: 1 });
-    setDailyActivity((prev) => ({ ...prev, [dailyRec.dateKey]: dailyRec }));
-
-    if (authUser) {
-      await Promise.all([
-        pushBlindTranslationToCloud(authUser, rec),
-        pushDailyActivityToCloud(authUser, dailyRec),
-      ]);
-    }
-  };
-
-  const handleUpdateSrsCard = async (card: SrsCardState) => {
-    const matchedLex = lexicon.find((l) => l.lemma === card.lemma);
-    const enrichedCard: SrsCardState = {
-      ...card,
-      strongs: normalizeStrongsCode(card.strongs ?? matchedLex?.strongs),
-    };
-    await db.srsCards.put(enrichedCard);
-    setSrsCards((prev) => ({ ...prev, [enrichedCard.lemma]: enrichedCard }));
-
-    const dailyRec = await recordDailyActivity({ reviewsCount: 1 });
-    setDailyActivity((prev) => ({ ...prev, [dailyRec.dateKey]: dailyRec }));
-
-    if (authUser) {
-      await Promise.all([
-        pushSrsCardToCloud(authUser, enrichedCard, matchedLex?.strongs),
-        pushDailyActivityToCloud(authUser, dailyRec),
-      ]);
-    }
-  };
-
-  const handleAddWordToSrs = async (token: MorphToken) => {
-    const normStrongs = normalizeStrongsCode(token.strongs);
-    const existingLex = lexicon.find((l) => l.lemma === token.lemma);
-    if (!existingLex) {
-      const newLex: LexiconEntry = {
-        lemma: token.lemma,
-        strongs: normStrongs,
-        transliteration: token.lemma,
-        glossPt: token.glossPt,
-        definitionPt: token.lexiconDef,
-        pos: token.pos,
-        freqNT: token.freqNT,
-        exampleRef: 'SBLGNT',
-        exampleGreek: token.surface,
-      };
-      await db.lexicon.put(newLex);
-      setLexicon((prev) => [...prev, newLex]);
-    }
-    const card =
-      srsCards[token.lemma] ??
-      createInitialSrsState(token.lemma, Date.now(), normStrongs);
-    const enrichedCard: SrsCardState = {
-      ...card,
-      strongs: card.strongs ?? normStrongs,
-    };
-    await db.srsCards.put(enrichedCard);
-    setSrsCards((prev) => ({ ...prev, [token.lemma]: enrichedCard }));
-
-    if (authUser) {
-      await pushSrsCardToCloud(authUser, enrichedCard, normStrongs);
-    }
-  };
-
-  const handleImportVerses = async (imported: NtVerse[]) => {
-    await db.verses.bulkPut(imported);
-    const all = await db.verses.orderBy('bookOrder').toArray();
-    setVerses(all);
-  };
-
-  const totalLessons = useMemo(
-    () => COURSE_MODULES.reduce((acc, m) => acc + m.lessons.length, 0),
-    []
+  const streak = useMemo(
+    () => calculateStreak(snapshot.dailyActivity, new Date()),
+    [snapshot.dailyActivity],
   );
-  const completedCount = useMemo(
-    () => Object.values(completedLessons).filter((l) => l.completed).length,
-    [completedLessons]
-  );
-  const dueFlashcards = useMemo(
-    () => lexicon.filter((e) => isCardDue(srsCards[e.lemma])).length,
-    [lexicon, srsCards]
-  );
-
-  const navItems = [
-    { id: 'inicio', href: '/', label: 'Início', mobileLabel: 'Início', Icon: Sun },
-    { id: 'dashboard', href: '/dashboard', label: 'Dashboard', mobileLabel: 'Painel', Icon: BarChart3 },
-    { id: 'curso', href: '/curso', label: 'Curso', mobileLabel: 'Curso', Icon: BookOpen },
-    { id: 'jogos', href: '/jogos', label: 'Jogos', mobileLabel: 'Jogos', Icon: Gamepad2 },
-    {
-      id: 'laboratorio',
-      href: '/laboratorio/interlinear',
-      label: 'Laboratório',
-      mobileLabel: 'Lab',
-      Icon: Languages,
-    },
-  ] as const;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F4] dark:bg-[#111318] text-[#1C1917] dark:text-slate-100 pb-20 md:pb-0">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 border-b border-[#E5E0D8] dark:border-slate-800 bg-[#FAF8F4]/95 dark:bg-[#111318]/95 backdrop-blur-sm">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-4 md:gap-8">
-          {/* Zone 1: Single text element Brand wordmark */}
-          <InternalLink
-            href="/"
-            className="font-display text-2xl font-bold tracking-tight text-[#1C1917] dark:text-white whitespace-nowrap shrink-0"
-          >
-            Koiné Studio
-          </InternalLink>
+    <div className="min-h-dvh bg-app text-fg flex flex-col md:flex-row">
+      <ScrollManager />
 
-          {/* Zone 2: 5 clean single-line internal hyperlinks */}
-          <nav
-            aria-label="Navegação Principal"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-[#57534E] dark:text-slate-300"
-          >
-            {navItems.map((item) => {
-              const isActive = route.page === item.id;
-              return (
-                <InternalLink
-                  key={item.id}
-                  href={item.href}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'border-[#1D4E89] text-[#1C1917] dark:text-white dark:border-blue-400 font-semibold'
-                      : 'border-transparent hover:text-[#1C1917] dark:hover:text-white'
-                  }`}
-                >
-                  {item.label}
-                </InternalLink>
-              );
-            })}
-          </nav>
-
-          {/* Zone 3: 1 Primary Action (PWA Install) */}
-          <div className="flex items-center shrink-0">
-            <PWAInstallButton />
-          </div>
+      {/* SIDEBAR DESKTOP (md+) */}
+      <aside className="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col bg-header text-parchment border-r border-white/10 sticky top-0 h-dvh pt-[env(safe-area-inset-top)]">
+        <div className="px-5 py-5 border-b border-white/10">
+          <BrandMark size={42} />
         </div>
-      </header>
 
-      {/* Main Content */}
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-8">
-        {!isLoaded ? (
-          <div className="py-20 text-center text-sm text-[#57534E] dark:text-slate-400">
-            Inicializando banco de dados local IndexedDB...
-          </div>
-        ) : route.page === 'inicio' ? (
-          <div className="space-y-10">
-            {/* Hero Two-Column Split */}
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-              <div className="lg:col-span-6 flex flex-col justify-between rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-8">
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-xs font-semibold text-[#B45309] dark:text-amber-400 truncate">
-                      Grego Koiné Bíblico · Offline + Sync Firebase
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setDarkMode((d) => !d)}
-                      aria-label={darkMode ? 'Alternar para tema claro' : 'Alternar para tema escuro'}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E0D8] dark:border-slate-700 px-2.5 py-1.5 text-xs font-medium text-[#57534E] dark:text-slate-300 hover:bg-[#FAF8F4] dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
-                    >
-                      {darkMode ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-                      {darkMode ? 'Tema Claro' : 'Tema Escuro'}
-                    </button>
-                  </div>
-
-                  <h1 className="mt-4 font-display text-4xl md:text-5xl font-bold leading-tight text-[#1C1917] dark:text-white [text-wrap:balance]">
-                    Do alfabeto à exegese direta nos manuscritos gregos
-                  </h1>
-
-                  <p className="mt-4 text-sm md:text-base leading-relaxed text-[#57534E] dark:text-slate-300">
-                    Um seminário completo de Grego Koiné no seu navegador e celular: curso teológico em 4 módulos, áudios em pronúncia Erasmiana e Koiné Reconstruída, cinco jogos morfológicos, bancada interlinear SBLGNT com SM-2 Strong e sincronização Firebase entre dispositivos.
-                  </p>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <InternalLink
-                    href="/curso"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#1D4E89] px-5 py-3 text-sm font-semibold text-white hover:bg-[#163C6A] transition-colors"
-                  >
-                    Começar Módulo 1
-                    <ArrowRight className="h-4 w-4" />
-                  </InternalLink>
-                  <InternalLink
-                    href="/laboratorio/interlinear"
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#D8D1C5] dark:border-slate-700 bg-[#FAF8F4] dark:bg-slate-950 px-5 py-3 text-sm font-semibold text-[#1C1917] dark:text-slate-100 hover:border-[#1D4E89] transition-colors"
-                  >
-                    Abrir Leitor SBLGNT
-                  </InternalLink>
-                  <InternalLink
-                    href="/dashboard"
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#D8D1C5] dark:border-slate-700 px-4 py-3 text-sm font-semibold text-[#1D4E89] dark:text-blue-300 hover:border-[#1D4E89] transition-colors"
-                  >
-                    Dashboard & Sync
-                  </InternalLink>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6 rounded-xl border border-[#E5E0D8] dark:border-slate-800 overflow-hidden bg-[#1C1917] min-h-[280px]">
-                {!heroImgFailed ? (
-                  <img
-                    src={HERO_IMAGE_PATH}
-                    alt="Manuscrito grego antigo aberto sobre mesa de estudo em madeira"
-                    referrerPolicy="no-referrer"
-                    onError={() => setHeroImgFailed(true)}
-                    className="w-full h-full object-cover min-h-[280px] lg:h-full"
-                  />
-                ) : (
-                  <div className="w-full h-full min-h-[280px] flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#1D4E89] to-[#0F294A] text-[#FAF8F4]">
-                    <span className="font-greek text-5xl font-bold">Ἐν ἀρχῇ ἦν ὁ λόγος</span>
-                    <span className="mt-2 text-xs text-blue-100/80">Koiné Studio · Arquivo Local</span>
-                  </div>
-                )}
-              </div>
-            </section>
-
-            {/* Full-Width 4-Column Progress Strip below Hero */}
-            <section
-              aria-label="Resumo do Progresso Offline"
-              className="grid grid-cols-2 lg:grid-cols-4 gap-4"
-            >
-              <InternalLink
-                href="/curso"
-                className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-[#1D4E89] transition-colors"
+        <nav aria-label="Navegação principal" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+          {NAV_ITEMS.map((item) => {
+            const active = isItemActive(location.pathname, item);
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={`min-h-12 rounded-xl px-3.5 flex items-center gap-3 text-sm font-semibold transition-colors ${
+                  active
+                    ? 'bg-gold text-navy shadow-sm'
+                    : 'text-parchment/85 hover:bg-white/10 hover:text-parchment'
+                }`}
               >
-                <span className="text-xs text-[#57534E] dark:text-slate-400">Lições Concluídas</span>
-                <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#1C1917] dark:text-white">
-                  {completedCount}/{totalLessons}
-                </div>
-                <span className="mt-1 block text-xs text-[#57534E] dark:text-slate-400">
-                  4 módulos progressivos
-                </span>
-              </InternalLink>
+                <item.icon className="h-5 w-5 shrink-0" />
+                {item.label}
+              </NavLink>
+            );
+          })}
 
-              <InternalLink
-                href="/laboratorio/vocabulario-sm2"
-                className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-[#1D4E89] transition-colors"
-              >
-                <span className="text-xs text-[#57534E] dark:text-slate-400">Revisões SM-2 Hoje</span>
-                <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#B45309] dark:text-amber-400">
-                  {dueFlashcards}
-                </div>
-                <span className="mt-1 block text-xs text-[#57534E] dark:text-slate-400">
-                  de {lexicon.length} vocábulos Strong
-                </span>
-              </InternalLink>
-
-              <InternalLink
-                href="/laboratorio/interlinear"
-                className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-[#1D4E89] transition-colors"
-              >
-                <span className="text-xs text-[#57534E] dark:text-slate-400">Versículos SBLGNT</span>
-                <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#1C1917] dark:text-white">
-                  {verses.length}
-                </div>
-                <span className="mt-1 block text-xs text-[#57534E] dark:text-slate-400">
-                  salvos no IndexedDB local
-                </span>
-              </InternalLink>
-
-              <InternalLink
-                href="/dashboard"
-                className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-[#1D4E89] transition-colors"
-              >
-                <span className="text-xs text-[#57534E] dark:text-slate-400">
-                  Painel & Sincronização
-                </span>
-                <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#1D4E89] dark:text-blue-400">
-                  {authUser ? 'Conectado' : 'Local'}
-                </div>
-                <span className="mt-1 block text-xs text-[#57534E] dark:text-slate-400">
-                  Ver gráficos, proficiência e emblemas →
-                </span>
-              </InternalLink>
-            </section>
-
-            {/* Three Pillars Quick Access */}
-            <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between">
-                <div>
-                  <BookOpen className="h-5 w-5 text-[#1D4E89] dark:text-blue-400" />
-                  <h2 className="mt-3 font-display text-2xl font-bold text-[#1C1917] dark:text-white">
-                    1. Arquitetura do Curso
-                  </h2>
-                  <p className="mt-2 text-sm text-[#57534E] dark:text-slate-400 leading-relaxed">
-                    Alfabeto e fonética com áudio Erasmiano/Koiné, tabelas interativas das 3 declinações, sistema verbal completo e sintaxe exegética do NT.
-                  </p>
-                </div>
-                <InternalLink
-                  href="/curso"
-                  className="mt-5 inline-block text-left text-xs font-bold text-[#1D4E89] dark:text-blue-400 hover:underline"
-                >
-                  Explorar os 4 módulos →
-                </InternalLink>
-              </div>
-
-              <div className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between">
-                <div>
-                  <Gamepad2 className="h-5 w-5 text-[#B45309] dark:text-amber-400" />
-                  <h2 className="mt-3 font-display text-2xl font-bold text-[#1C1917] dark:text-white">
-                    2. Cinco Jogos de Fixação
-                  </h2>
-                  <p className="mt-2 text-sm text-[#57534E] dark:text-slate-400 leading-relaxed">
-                    Caça-palavras morfológico, quebra-cabeça SBLGNT, memória de paradigmas, transliteração relâmpago e detetive de raízes etimológicas.
-                  </p>
-                </div>
-                <InternalLink
-                  href="/jogos"
-                  className="mt-5 inline-block text-left text-xs font-bold text-[#1D4E89] dark:text-blue-400 hover:underline"
-                >
-                  Abrir arena de jogos →
-                </InternalLink>
-              </div>
-
-              <div className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between">
-                <div>
-                  <Languages className="h-5 w-5 text-[#1D4E89] dark:text-blue-400" />
-                  <h2 className="mt-3 font-display text-2xl font-bold text-[#1C1917] dark:text-white">
-                    3. Bancada de Tradução
-                  </h2>
-                  <p className="mt-2 text-sm text-[#57534E] dark:text-slate-400 leading-relaxed">
-                    Leitor interlinear palavra por palavra, modo Tradução às Cegas com comparação lado a lado (Literal vs. Almeida) e flashcards SM-2 Strong.
-                  </p>
-                </div>
-                <div className="mt-5 flex flex-wrap items-center gap-4">
-                  <InternalLink
-                    href="/laboratorio/interlinear"
-                    className="text-xs font-bold text-[#1D4E89] dark:text-blue-400 hover:underline"
-                  >
-                    Leitor Interlinear →
-                  </InternalLink>
-                  <InternalLink
-                    href="/laboratorio/traducao-cegas"
-                    className="text-xs font-bold text-[#B45309] dark:text-amber-400 hover:underline"
-                  >
-                    Tradução às Cegas →
-                  </InternalLink>
-                  <InternalLink
-                    href="/laboratorio/vocabulario-sm2"
-                    className="text-xs font-bold text-[#1C1917] dark:text-slate-200 hover:underline"
-                  >
-                    Caderno SM-2 →
-                  </InternalLink>
-                </div>
-              </div>
-            </section>
-          </div>
-        ) : route.page === 'dashboard' ? (
-          <DashboardView
-            user={authUser}
-            authLoading={authLoading}
-            syncing={syncing}
-            lastSyncedAt={lastSyncedAt}
-            syncMessage={syncMessage}
-            authError={authError}
-            onSignInGoogle={handleSignInGoogle}
-            onSignOut={handleSignOut}
-            onSyncNow={handleSyncNow}
-            lexicon={lexicon}
-            srsCards={srsCards}
-            completedLessons={completedLessons}
-            blindTranslations={blindTranslations}
-            gameStats={gameStats}
-            dailyActivity={dailyActivity}
-          />
-        ) : route.page === 'curso' ? (
-          <CourseView
-            initialModuleId={route.moduleId}
-            completedLessons={completedLessons}
-            onCompleteLesson={handleCompleteLesson}
-          />
-        ) : route.page === 'jogos' ? (
-          <GamesHubView
-            initialGameId={route.gameId}
-            gameStats={gameStats}
-            onRecordScore={handleRecordGameScore}
-          />
-        ) : (
-          <TranslationLabView
-            verses={verses}
-            lexicon={lexicon}
-            srsCards={srsCards}
-            blindTranslations={blindTranslations}
-            initialSubTab={route.labMode}
-            onSaveBlindTranslation={handleSaveBlindTranslation}
-            onUpdateSrsCard={handleUpdateSrsCard}
-            onAddWordToSrs={handleAddWordToSrs}
-            onImportVerses={handleImportVerses}
-          />
-        )}
-      </main>
-
-      {/* Mobile Bottom Tab Bar (Thumb Zone Ergonomics, 56px + 56px header = 13.2% <= 15% cap) */}
-      <nav
-        aria-label="Navegação Mobile"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 h-14 border-t border-[#E5E0D8] dark:border-slate-800 bg-[#FAF8F4]/95 dark:bg-[#111318]/95 backdrop-blur-md grid grid-cols-5 items-center"
-      >
-        {navItems.map(({ id, href, mobileLabel, Icon }) => {
-          const active = route.page === id;
-          return (
-            <InternalLink
-              key={id}
-              href={href}
-              aria-current={active ? 'page' : undefined}
-              className={`h-full flex flex-col items-center justify-center text-[11px] font-medium whitespace-nowrap ${
-                active
-                  ? 'text-[#1D4E89] dark:text-blue-400 font-semibold'
-                  : 'text-[#57534E] dark:text-slate-400'
+          <div className="pt-4 mt-4 border-t border-white/10 space-y-1">
+            <NavLink
+              to="/traducao"
+              className={`min-h-11 rounded-xl px-3.5 flex items-center gap-3 text-xs font-semibold ${
+                location.pathname === '/traducao' ? 'text-gold-light bg-white/10' : 'text-on-dark-muted hover:text-parchment hover:bg-white/5'
               }`}
             >
-              <Icon className="h-5 w-5 mb-0.5" />
-              <span>{mobileLabel}</span>
-            </InternalLink>
-          );
-        })}
-      </nav>
+              <PenLine className="h-4 w-4" /> Tradução às Cegas
+            </NavLink>
+            <NavLink
+              to="/definicoes"
+              className={`min-h-11 rounded-xl px-3.5 flex items-center gap-3 text-xs font-semibold ${
+                location.pathname === '/definicoes' ? 'text-gold-light bg-white/10' : 'text-on-dark-muted hover:text-parchment hover:bg-white/5'
+              }`}
+            >
+              <Settings className="h-4 w-4" /> Definições & Backup
+            </NavLink>
+          </div>
+        </nav>
+
+        <div className="p-4 border-t border-white/10 space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-xl bg-white/[0.07] px-3 py-2">
+              <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-on-dark-muted">
+                <Flame className="h-3 w-3 text-gold-light" /> Sequência
+              </span>
+              <strong className="font-mono text-lg text-gold-light tabular-nums">{streak}d</strong>
+            </div>
+            <div className="rounded-xl bg-white/[0.07] px-3 py-2">
+              <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-on-dark-muted">
+                <Sparkles className="h-3 w-3 text-gold-light" /> XP
+              </span>
+              <strong className="font-mono text-lg text-gold-light tabular-nums">{snapshot.xpTotal.toLocaleString('pt-PT')}</strong>
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <PWAInstallButton compact />
+            <button
+              type="button"
+              onClick={() => updateSetting('theme', resolvedDark ? 'light' : 'dark')}
+              aria-label={resolvedDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+              className="h-10 w-10 rounded-xl border border-white/15 inline-flex items-center justify-center text-gold-light hover:bg-white/10"
+            >
+              {resolvedDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+          </div>
+          <p className="text-[10px] text-on-dark-muted/80">100% local-first · Sem conta obrigatória</p>
+        </div>
+      </aside>
+
+      {/* COLUNA PRINCIPAL */}
+      <div className="flex-1 min-w-0 flex flex-col min-h-dvh">
+        {/* TOPBAR MOBILE */}
+        <header className="md:hidden sticky top-0 z-30 bg-header text-parchment border-b border-white/10 pt-[env(safe-area-inset-top)]">
+          <div className="px-3.5 h-16 flex items-center justify-between gap-2">
+            <BrandMark size={34} />
+            <div className="flex items-center gap-1.5">
+              <span
+                title="Sequência de dias"
+                className="h-9 inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 text-xs font-bold text-gold-light tabular-nums"
+              >
+                <Flame className="h-3.5 w-3.5" />
+                {streak}
+              </span>
+              <LinkToXp xp={snapshot.xpTotal} />
+              <button
+                type="button"
+                onClick={() => updateSetting('theme', resolvedDark ? 'light' : 'dark')}
+                aria-label={resolvedDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+                className="h-10 w-10 rounded-xl inline-flex items-center justify-center text-gold-light hover:bg-white/10"
+              >
+                {resolvedDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {error && (
+          <div role="alert" className="mx-4 mt-4 rounded-xl border border-danger/40 bg-danger-soft px-4 py-3 text-sm text-danger">
+            Erro na base de dados local: {error}
+          </div>
+        )}
+
+        <main
+          id="conteudo"
+          className="flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-10"
+        >
+          {!snapshot.ready && !error ? (
+            <div className="py-20 flex flex-col items-center justify-center gap-4 text-center" role="status">
+              <img src="/brand/epignosis-mark-96.webp" alt="" className="h-16 w-16 rounded-2xl ring-2 ring-gold/50 shadow" />
+              <p className="font-display text-2xl font-bold text-fg">A preparar o seu Scriptorium…</p>
+              <p className="text-xs text-muted">A abrir o corpus e o caderno SM-2 locais.</p>
+            </div>
+          ) : (
+          <Suspense
+            fallback={
+              <div className="py-16 text-center text-sm text-muted" role="status">
+                A abrir o pergaminho…
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<DashboardView />} />
+              <Route path="/licoes" element={<CourseView />} />
+              <Route path="/curso/:nivelId/:moduloId/:licaoId/:passo?" element={<LessonPlayerPage />} />
+              <Route path="/nivelamento" element={<PlacementTestPage />} />
+              <Route path="/jogos" element={<GamesHubView />} />
+              <Route path="/jogos/:jogoId" element={<GameRunnerPage />} />
+              <Route path="/vocabulario/:aba?" element={<VocabularyPage />} />
+              <Route path="/traducao" element={<TranslationLabView initialMode="blind" />} />
+              <Route path="/perfil" element={<ProfilePage />} />
+              <Route path="/definicoes" element={<SettingsPage />} />
+              {/* Rotas antigas mantidas como alias para não quebrar links guardados */}
+              <Route path="/curso" element={<Navigate to="/licoes" replace />} />
+              <Route path="/laboratorio" element={<Navigate to="/traducao" replace />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+          )}
+        </main>
+
+        {/* BOTTOM NAV MOBILE — 5 abas */}
+        <nav
+          aria-label="Navegação principal"
+          className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-header text-parchment border-t border-white/10 pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="grid grid-cols-5">
+            {NAV_ITEMS.map((item) => {
+              const active = isItemActive(location.pathname, item);
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  aria-current={active ? 'page' : undefined}
+                  className={`min-h-[60px] flex flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-semibold transition-colors ${
+                    active ? 'text-gold-light' : 'text-on-dark-muted hover:text-parchment'
+                  }`}
+                >
+                  <span
+                    className={`h-8 w-12 rounded-full inline-flex items-center justify-center ${
+                      active ? 'bg-gold/20' : ''
+                    }`}
+                  >
+                    <item.icon className="h-5 w-5" />
+                  </span>
+                  <span className="leading-none">{item.label}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
 
       <OfflineIndicator />
     </div>
+  );
+}
+
+function LinkToXp({ xp }: { xp: number }) {
+  return (
+    <NavLink
+      to="/perfil"
+      title="Ver XP e medalhas"
+      className="h-9 inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 text-xs font-bold text-gold-light tabular-nums"
+    >
+      <Sparkles className="h-3.5 w-3.5" />
+      {xp >= 1000 ? `${(xp / 1000).toFixed(1)}k` : xp}
+    </NavLink>
+  );
+}
+
+export default function App() {
+  useEffect(() => {
+    void initializeNativeShell();
+  }, []);
+
+  const Router = isNativeApp() ? HashRouter : BrowserRouter;
+
+  return (
+    <SettingsProvider>
+      <ProgressProvider>
+        <Router>
+          <AppShell />
+        </Router>
+      </ProgressProvider>
+    </SettingsProvider>
   );
 }

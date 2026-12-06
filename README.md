@@ -1,230 +1,140 @@
-# Koiné Studio — Grego Bíblico & Exegese
+# Epignósis Koiné — Grego Bíblico & Exegese
 
-> **Plataforma Progressive Web App (PWA) 100% offline-first para o estudo completo do Grego Koiné do Novo Testamento**, com banco de dados local **IndexedDB (Dexie.js)** e sincronização multi-dispositivo opcional via **Firebase Auth + Cloud Firestore**.
+> **ἐπίγνωσις τῆς ἀληθείας** — Plataforma **local-first** (PWA Web + app Android nativo Capacitor 8) em português (pt-PT) para aprender a ler o Novo Testamento em Grego Koiné: do alfabeto politónico à sintaxe exegética e crítica textual, **100% offline**, sem conta obrigatória e sem Firebase.
 
-[![CI — Koiné Studio](https://img.shields.io/badge/CI-GitHub%20Actions-1D4E89)](#integração-contínua-ci)
-[![PWA Offline](https://img.shields.io/badge/PWA-100%25%20Offline-0F766E)](#arquitetura-offline--pwa)
-[![TypeScript](https://img.shields.io/badge/TypeScript-React%2019-3178C6)](#stack-técnica)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-B45309)](./LICENSE)
-
----
-
-## Visão Geral
-
-O **Koiné Studio** transforma o navegador ou smartphone em um seminário portátil de Grego Koiné Bíblico. Todo o currículo, dicionário léxico Strong, corpus SBLGNT, áudios fonéticos sintetizados via Web Audio API e o histórico de repetição espaçada (SM-2) funcionam **sem conexão com a internet** no IndexedDB local.
-
-Quando você quiser continuar seus estudos entre diferentes celulares ou computadores, basta conectar sua conta Google no **Dashboard** para mesclar e sincronizar todo o progresso com o **Firebase Firestore**.
+[![CI](https://img.shields.io/badge/CI-tsc%20%C2%B7%20eslint%20%C2%B7%2041%20testes%20%C2%B7%20build-4A0D18)](#verificação-e-ci)
+[![Android](https://img.shields.io/badge/Android-Capacitor%208%20%C2%B7%20API%2024%E2%80%9336-2E5B3E)](./docs/ANDROID_RELEASE.md)
+[![Offline](https://img.shields.io/badge/Dados-100%25%20Local--First-7A5312)](#arquitetura-local-first)
+[![License](https://img.shields.io/badge/Código-Apache--2.0-06142E)](./LICENSE)
 
 ---
 
-## Funcionalidades Principais
+## O que há de novo na v1.0.0
 
-### 1. Arquitetura do Curso (4 Módulos Progressivos)
-Currículo teológico estruturado em 4 módulos e 16 lições interativas com questionários de fixação:
-- **Módulo 1 — Alfabeto e Fonética**: Maiúsculas (unciais) e minúsculas, sigma final (`σ`/`ς`), gama nasal, ditongos, espíritos áspero/brando e acentos politônicos (agudo, grave, circunflexo). Comparador de áudio nativo em pronúncia **Erasmiana** e **Koiné Reconstruída**.
-- **Módulo 2 — Morfologia Nominal**: Estudo das três declinações, cinco casos (Nominativo, Genitivo, Dativo, Acusativo e Vocativo), artigos, adjetivos e pronomes com **tabela interativa clicável** por terminação e gênero.
-- **Módulo 3 — O Sistema Verbal Grego**: Tempos (Presente, Imperfeito, Futuro, Aoristo, Perfeito e Mais-que-perfeito), vozes (Ativa, Média, Passiva) e modos (Indicativo, Subjuntivo, Optativo, Imperativo, Infinitivo e Particípio), com decomposição morfema por morfema de `λύω`.
-- **Módulo 4 — Sintaxe Avançada e Exegese**: Genitivo subjetivo vs. objetivo, usos adverbiais e substantivos dos particípios, orações condicionais (1ª a 4ª classes) e análise de discurso no Novo Testamento.
-
-### 2. Cinco Jogos Educativos de Fixação
-Minijogos desenhados para evitar fadiga gramatical e acelerar o reconhecimento morfológico:
-1. **Caça-Palavras Morfológico** (`/jogos/word_search`): Encontre na grade a forma grega exata correspondente a uma descrição gramatical (ex.: Aoristo Ativo Indicativo de `λύω` → `ἔλυσα`).
-2. **Quebra-Cabeça de Ordem de Palavras (SBLGNT)** (`/jogos/word_order`): Reconstrua versículos embaralhados na ordem do texto crítico SBLGNT observando terminações de caso e ênfase sintática.
-3. **Jogo da Memória de Paradigmas** (`/jogos/memory`): Associe formas gregas flexionadas à sua análise morfológica exata.
-4. **Desafio de Transliteração Relâmpago** (`/jogos/blitz`): Arcade cronometrado onde palavras gregas descem na tela e você digita a transliteração correta antes que atinjam a base.
-5. **Detetive de Raízes (Etimologia)** (`/jogos/roots`): Conecte palavras derivadas no Novo Testamento a partir de uma raiz grega (ex.: `γραφ-`, `πιστ-`, `σω-`).
-
-### 3. Laboratório de Tradução Bíblica Offline
-- **Leitor Interlinear Inteligente** (`/laboratorio/interlinear`): Corpus pré-carregado do SBLGNT + importação de arquivos `.json` (SBLGNT / MorphGNT). Ao tocar em qualquer palavra grega, exibe lema, código Strong, análise morfológica completa, frequência no NT e definição léxica, permitindo enviá-la com um clique ao caderno SM-2.
-- **Modo "Tradução às Cegas"** (`/laboratorio/traducao-cegas`): Exibe o texto grego puro sem tradução; após registrar sua própria tradução em português, compara lado a lado com a **Tradução Literal (Morfossintática)** e a **Tradução Clássica (Almeida)**.
-- **Caderno de Vocabulário SM-2 por Frequência & Strong** (`/laboratorio/vocabulario-sm2`): Algoritmo de repetição espaçada **SuperMemo-2 (SM-2)** indexado por lema e código Strong (`G3056`, `G26`, etc.), organizado em 5 faixas de frequência no NT:
-  - Núcleo (`50+` ocorrências — cobre ~80% do NT)
-  - Frequente (`20–49×`)
-  - Intermediário (`10–19×`)
-  - Raro (`2–9×`)
-  - *Hapax Legomena* (`1×`)
-
-### 4. Dashboard de Proficiência, Emblemas e Sync Firebase
-- **Autenticação Google + Merge Bidirecional** (`/dashboard`): Login seguro via Firebase Auth (`signInWithPopup`) com mesclagem inteligente entre o IndexedDB local e o Cloud Firestore, preservando o progresso feito offline em qualquer smartphone.
-- **Gráfico de Progresso Diário**: Visualização interativa dos últimos **7 ou 14 dias** de revisões SM-2, lições concluídas, traduções e jogos, além de contagem de sequência diária (*streak*).
-- **Nível de Proficiência por Módulo**: Cálculo automático em porcentagem e classificação (`Iniciante`, `Aprendiz`, `Intermediário`, `Proficiente`, `Exegeta`).
-- **Sistema de Emblemas (8 Conquistas)**:
-  - *Primeiro Logos*, *Coluna do Seminário*, *Guardião do Léxico*, *Léxico Vivo*, *Caçador de Hapax*, *Escriba da Koiné*, *Atleta da Morfologia* e *Constância Exegética*.
+- **Identidade Scriptorium**: paleta pergaminho `#F5EAD2` · bordô `#4A0D18` · ouro `#D4A548` · navy `#06142E`, tipografia offline (Gentium Plus com `greek-ext` politónico, Cormorant Garamond, Plus Jakarta Sans, JetBrains Mono), tema claro/escuro/sistema com contraste AA e alvos de toque ≥ 44–48 px.
+- **Remoção total do Firebase** em runtime, testes, scripts e shell Android (ficheiros antigos arquivados apenas para referência histórica em `docs/archive/firebase/`).
+- **Base de dados local Dexie v6** com migração transacional para chaves **Strong canónicas** (`G3056`, não lemas ambíguos), fusão de duplicados, deduplicação concorrente de seed e livro-razão de XP (`xpLedger`) idempotente.
+- **`react-router` v8** com 5 abas (`Início · Lições · Jogos · Vocabulário · Perfil`), `BrowserRouter` na PWA e `HashRouter` no WebView Android.
+- **Shell Android nativo** `ao.martinhossmadureira.epignosiskoine` com SQLite FTS5 imutável (read-only), edge-to-edge, botão Voltar, háptica, TTS nativo (`el-GR` + instalador de voz), notificações locais com verificação de alarme exato, keep-awake, SAF/Documentos para backups e verificador manual de atualizações.
 
 ---
 
-## Rotas e Hiperligações Internas
+## Funcionalidades
 
-A aplicação utiliza roteamento client-side com hiperligações semânticas (`<a href="...">`) e `history.pushState`, com `navigateFallback: '/index.html'` no Service Worker para funcionar offline em qualquer rota:
+### 1. Currículo em 5 Níveis · 12 Módulos · 35 Lições (4 passos por lição)
+Rota: `/curso/:nivelId/:moduloId/:licaoId/:passo` (`exposicao → laboratorio → leitura → quiz`). O passo atual fica persistido; **"Continuar lição"** retoma exatamente onde parou.
 
-| Rota | Tela |
-| :--- | :--- |
-| `/` | Página inicial com visão geral e atalhos |
-| `/dashboard` | Painel de progresso diário, proficiência, emblemas e login Firebase |
-| `/curso` | Curso progressivo de Grego Koiné (módulo padrão) |
-| `/curso/:moduleId` | Acesso direto a um módulo (`mod1`, `mod2`, `mod3`, `mod4`) |
-| `/jogos` e `/jogos/:gameId` | Arena de jogos (`word_search`, `word_order`, `memory`, `blitz`, `roots`) |
-| `/laboratorio/interlinear` | Leitor interlinear SBLGNT + importador JSON |
-| `/laboratorio/traducao-cegas` | Oficina de Tradução às Cegas |
-| `/laboratorio/vocabulario-sm2` | Flashcards SM-2 por frequência e código Strong |
+1. **Nível 1 — Fundamentos de Leitura**: alfabeto uncial/minúsculo, sigma final `ς`, ditongos próprios/impróprios, espíritos, silabação, acentuação, Erasmiano vs Koiné Reconstruída.
+2. **Nível 2 — Morfologia Nominal**: artigo, 1ª/2ª/3ª declinações, casos, adjetivos e pronomes com tabelas interativas e treino na grelha.
+3. **Nível 3 — Sistema Verbal**: tempos, vozes, modos, verbos contratos, `-μι` e as 6 partes principais com montador morfêmico de `λύω`.
+4. **Nível 4 — Sintaxe Exegética**: genitivo subjetivo/objetivo, dativo, regra de Colwell, particípios adverbiais/substantivos, *constructio ad sensum*, aspeto verbal.
+5. **Nível 5 — Lexicologia & Crítica Textual**: campos semânticos, *hapax legomena*, *nomina sacra*, 1Tm 3:16, Mc 16:9–20, Jo 7:53–8:11, numeração LXX/TM e introdução a 1 Clemente/Didaquê.
+
+Inclui **Teste de Nivelamento** (`/nivelamento`) com 10 perguntas diagnósticas (2 por nível) que recomenda o ponto de entrada. Aprovação por lição exige **≥ 70%**; **100%** concede bónus único de perfeição.
+
+### 2. Arena de Jogos (8 jogos jogáveis + 15 na rota v1.1–v1.5)
+- **Tinta do Escriba** (`tinta`) — 6 gotas de tinta; palavras de João 1, *hapax* e resgate dos seus cartões SM-2 em risco, com ronda bónus de grafia politónica no `<GreekKeyboard />`.
+- **Caça-Palavras Morfológico** (`word_search`) — grelha 8×8 por toque início→fim (ou passo a passo em linha reta).
+- **Ordem das Palavras SBLGNT** (`word_order`) — reconstrução de cláusulas reais do NT.
+- **Memória Bíblica** (`memory`) — pares Forma ↔ Análise Morfológica ou Lema ↔ Glosa.
+- **Transliteração Relâmpago** (`blitz`) — física em `requestAnimationFrame` com `transform` direto no DOM (zero re-render a 60 fps), modo Teclado Latino e modo **Toque 4-botões** para telemóvel.
+- **Detetive de Raízes** (`roots`) — famílias lexicais Strong sem falsos cognatos.
+- **Desafio Diário** (`diario`) — 7 perguntas determinísticas por data local (fonética, morfologia, léxico e sintaxe) + partilha em quadrados 🟨⬛ sem spoilers.
+- **Palavra do Dia** (`palavra-do-dia`) — lema diário com áudio, nota exegética, versículo do corpus e revisão SM-2 imediata.
+
+Os erros com código Strong reduzem ligeiramente a facilidade (EF − 0,10, mín. 1,30) e trazem o cartão para revisão. O catálogo completo de expansão (RPG *Guardiões da Koiné*, *Crítico do Códice*, *Cirurgia Verbal*, *Ditado Cego*, etc.) está em `src/games/registry.ts`.
+
+### 3. Leitor Interlinear, Tradução às Cegas & SM-2
+- **Interlinear SBLGNT/MorphGNT**: glossas e transliteração alternáveis; toque numa palavra para ouvir, ver lema Strong, análise morfológica real (inclui `RC`, graus comparativo/superlativo, particípios, pronomes), frequência no NT e adicionar ao SM-2. No Android, pesquisa também no **SQLite FTS5 nativo** (incluindo colunas sem diacríticos gregos).
+- **Tradução às Cegas**: guardar rascunho **não** revela o gabarito; "Revelar gabarito" é explícito; "Nova tentativa" recomeça com gabarito oculto sem duplicar XP. Importação offline de JSON MorphGNT suportada.
+- **SM-2 por Strong**: frente/verso Grego→PT ou PT→Grego, atalhos de teclado (`Espaço`, `1–4`), lapso reaprende em **10 minutos** (em vez de saltar 24 h), filtros por classe gramatical e 5 faixas de frequência no NT.
+- **Teclado Politónico `<GreekKeyboard />`**: 7 marcas cumulativas (espírito brando/áspero, agudo/grave/circunflexo, iota subscrito, diérese), normalização **NFC**, unciais e sigma final `ς` automático. Modo estrito por defeito, com opção de letras base em Definições.
+
+### 4. Economia de XP anti-farm
+- Lição concluída (1.ª vez): **40 XP** + **20 XP** se 100%; tradução às cegas (1.ª gravação): **15 XP**; nivelamento: **30 XP**.
+- Revisões SM-2: **2 XP/revisão** até **120 XP/dia**.
+- Jogos: `⌊pontos / 4⌋` se duração ≥ 4 s, máx. **120 XP/jogo/dia** e **300 XP/dia** no total de jogos.
+- Desafio Diário: `25 + 5×acertos + 15 (se 7/7)` uma única vez por data local.
 
 ---
 
-## Stack Técnica
-
-- **Frontend**: React 19 + TypeScript + Vite 8 + Tailwind CSS v4
-- **PWA Offline**: `vite-plugin-pwa` (Workbox precaching de assets, fontes e fallback SPA offline)
-- **Banco Local**: Dexie.js v4 (IndexedDB `KoineStudioOfflineDB`, schema v2)
-- **Nuvem & Auth**: Firebase Authentication (Google Sign-In) + Cloud Firestore com regras validadas por ESLint (`@firebase/eslint-plugin-security-rules`)
-- **Áudio**: Web Speech API (`el-GR`) + síntese Web Audio API para fonética e efeitos sonoros
-- **Testes**: `node:test` nativo executado via `tsx`
-
----
-
-## Estrutura do Projeto
+## Arquitetura Local-First
 
 ```text
-.
-├── .github/
-│   ├── ISSUE_TEMPLATE/          # Templates de bug e sugestão
-│   ├── PULL_REQUEST_TEMPLATE.md # Checklist para Pull Requests
-│   └── workflows/ci.yml         # Pipeline CI (testes, tsc, eslint rules e build)
-├── public/                      # Ícones PWA (SVG, PNG 192/512, maskable, favicon)
-├── src/
-│   ├── assets/images/           # Imagens locais empacotadas no build
-│   ├── components/
-│   │   ├── games/               # TransliterationBlitz.tsx
-│   │   ├── CourseView.tsx       # Curso em 4 módulos + tabelas interativas
-│   │   ├── DashboardView.tsx    # Gráficos diários, proficiência, emblemas e Auth
-│   │   ├── ErrorBoundary.tsx    # Tratamento resiliente de erros Firestore/UI
-│   │   ├── GamesHubView.tsx     # Hub dos 5 jogos educativos
-│   │   ├── PWAControls.tsx      # Botão de instalação PWA e status offline
-│   │   └── TranslationLabView.tsx # Interlinear, Tradução às Cegas e SM-2
-│   ├── data/
-│   │   ├── courseData.ts        # Lições, alfabeto, ditongos e paradigmas
-│   │   ├── gamesData.ts         # Desafios de jogos e rodadas SBLGNT
-│   │   ├── lexiconData.ts       # Léxico inicial com Strong e frequência no NT
-│   │   └── sblgntCorpus.ts      # Passagens pré-carregadas do NT grego
-│   ├── db/
-│   │   └── koineDb.ts           # Dexie IndexedDB v2 (verses, lexicon, srsCards, dailyActivity...)
-│   ├── lib/
-│   │   ├── dashboardMetrics.ts  # Séries diárias, streaks, proficiência e emblemas (+ .test.ts)
-│   │   ├── firebase.ts          # Inicialização Firebase Auth/Firestore e handleFirestoreError
-│   │   ├── firebaseSync.ts      # Merge bidirecional Dexie <-> Firestore
-│   │   ├── greekAudio.ts        # Pronúncia Erasmiana/Koiné e SFX
-│   │   ├── greekGamesLogic.ts   # Gerador de caça-palavras, ordem, memória e raízes (+ .test.ts)
-│   │   ├── greekPhonetics.ts    # Transliteração e parser diacrítico politônico (+ .test.ts)
-│   │   ├── morphGntParser.ts    # Decodificador morfológico MorphGNT e importador JSON (+ .test.ts)
-│   │   ├── router.ts            # Roteador SPA com hiperligações internas
-│   │   └── sm2.ts               # Algoritmo SM-2 com normalização Strong (+ .test.ts)
-│   ├── App.tsx
-│   ├── index.css
-│   └── main.tsx
-├── eslint.config.js             # Configuração ESLint para firestore.rules
-├── firebase-applet-config.json  # Configuração pública do projeto Firebase Web
-├── firebase-blueprint.json      # Schema documental das coleções Firestore
-├── firestore.rules              # Regras de segurança com validação estrita por usuário
-├── security_spec.md             # Matriz de invariantes e casos adversariais
-├── vite.config.ts               # Configuração Vite + VitePWA
-└── package.json
+┌────────────────────────────── UI React 19 + Tailwind v4 (@theme) ─────────────────────────────┐
+│  App.tsx (5 abas) · LessonPlayerPage · Games (Registry) · VocabularyPage · SettingsPage       │
+└───────────────┬───────────────────────────────────────────┬───────────────────────────────────┘
+                │ useProgress (liveQuery)                   │ SettingsContext
+                ▼                                           ▼
+   ProgressRepository (contrato único)           Preferences nativo / localStorage
+   src/repositories/progressRepository.ts
+                │
+                ▼ (mutável — única fonte de verdade do progresso)
+   Dexie v6 (IndexedDB `KoineStudioOfflineDB`)   CapacitorSQLite READ-ONLY (imutável no APK)
+   srsCards(&strongs) · lessonProgress ·         epignosis_corpus.db (node:sqlite + FTS5)
+   blindTranslations · gameRuns · xpLedger ·     verses · tokens · lexicon · verses_fts
+   dailyChallenges · dailyActivity · userStats   (nunca guarda dados do utilizador)
 ```
+
+- Uma futura sincronização opcional (ex.: Supabase) pode implementar `ProgressRepository` sem alterar os ecrãs — **não está ativa** por decisão do produto.
+- Backups versionados (`format: 'epignosis-koine-backup'`, `version: 1`, máx. 25 MB) com validação estrita, **Merge** (preserva melhores notas/cartões mais avançados) e **Replace**, gerando sempre um **snapshot de segurança** pré-importação.
 
 ---
 
-## Como Executar Localmente
+## Rotas
+
+| Rota | Ecrã |
+| :--- | :--- |
+| `/` | Início — hero manuscrito, continuar lição, Palavra do Dia, Desafio Diário, KPIs, série 7 dias, proficiência e medalhas |
+| `/licoes` | Currículo completo por nível e módulo |
+| `/curso/:nivelId/:moduloId/:licaoId/:passo` | Lição em 4 passos |
+| `/nivelamento` | Teste diagnóstico de 10 perguntas |
+| `/jogos` e `/jogos/:jogoId` | Catálogo e runner de jogos (HUD, tempo ativo, resultado e XP) |
+| `/vocabulario/sm2` · `/vocabulario/lexico` · `/vocabulario/interlinear` | Revisão SM-2, dicionário Strong e leitor |
+| `/traducao` | Tradução às cegas |
+| `/perfil` · `/definicoes` | Perfil/medalhas e preferências/backup/atualizações |
+
+---
+
+## Desenvolvimento
 
 ### Pré-requisitos
-- **Node.js 20+** (recomendado Node 22 LTS)
-- **npm 10+**
-
-### Passo a passo
+- **Node.js ≥ 22.13.0** (recomendado **22.22.0+** LTS) e **npm 10+**.
+- Para Android local: **JDK 21** + **Android SDK 36** (ou Android Studio).
 
 ```bash
-# 1. Clone o repositório
-git clone https://github.com/SEU-USUARIO/koine-studio.git
-cd koine-studio
-
-# 2. Instale as dependências
-npm install
-
-# 3. (Opcional) Configure variáveis de ambiente para produção/hosting
-cp .env.example .env
-
-# 4. Inicie o servidor de desenvolvimento na porta 3000
-npm run dev
+npm ci
+npm run dev          # http://localhost:3000
+npm run verify       # typecheck + eslint + testes + build PWA
 ```
 
-Acesse `http://localhost:3000` no navegador.
-
-### Scripts Disponíveis
+### Scripts
 
 | Comando | Descrição |
 | :--- | :--- |
-| `npm run dev` | Inicia o servidor Vite na porta `3000` |
-| `npm test` | Executa todos os testes unitários em `src/lib/*.test.ts` |
-| `npm run lint` | Verifica a tipagem estrita com `tsc --noEmit` |
-| `npm run lint:rules` | Audita `firestore.rules` com `@firebase/eslint-plugin-security-rules` |
-| `npm run build` | Gera o bundle de produção e Service Worker PWA em `dist/` |
-| `npm run preview` | Pré-visualiza localmente o build gerado em `dist/` |
+| `npm run dev` | Servidor Vite (porta 3000, `0.0.0.0`) |
+| `npm run typecheck` / `npm run lint` | `tsc --noEmit` estrito / ESLint 10 + `react-hooks` 7 |
+| `npm test` | 41 testes `node:test` via `tsx` (ortografia, fonética, MorphGNT, SM-2, métricas, jogos, currículo, diário, Dexie v6 e repositório) |
+| `npm run build` / `npm run build:native` | Build PWA (com Service Worker) / build WebView nativo (sem SW) |
+| `npm run verify` | Pipeline completo de verificação usado no CI |
+| `npm run brand:build` | Reconstrói ícones PWA/marca/hero a partir de `docs/brand/` (`sharp`) |
+| `npm run corpus:build` | Compila `dist-corpus/epignosis_corpus.db` (`node:sqlite`, FTS5, validação de FKs/integridade) |
+| `npm run cap:sync` | Corpus + build nativo + injeção do `.db` em `dist/assets/databases` + `cap sync android` + `native:icons` |
+| `npm run assets:generate` | Ícones adaptativos e splash Android (`@capacitor/assets`) |
+| `npm run signing:setup` / `npm run signing:secrets` | Gera keystore release fora do Git / publica os 4 GitHub Secrets |
 
 ---
 
-## Configuração do Firebase (Para Forks / Novo Projeto)
+## Android & Releases Assinados
 
-O repositório já inclui `firebase-applet-config.json` e `firestore.rules` configurados para a instância principal. Se você fizer um **fork** para usar seu próprio projeto Firebase:
+Consulte o guia completo em **[`docs/ANDROID_RELEASE.md`](./docs/ANDROID_RELEASE.md)**.
 
-1. Copie `firebase-applet-config.example.json` para `firebase-applet-config.json` com as credenciais Web públicas do seu Console Firebase.
-2. No Console Firebase, ative **Authentication → Google** e **Cloud Firestore**.
-3. Adicione o domínio onde hospedará o app em **Authentication → Settings → Authorized domains**.
-4. Implante as regras de segurança contidas em `firestore.rules`:
-   ```bash
-   firebase deploy --only firestore:rules
-   ```
-
-> **Segurança**: Todas as coleções (`private/profile`, `srsCards`, `lessonProgress`, `blindTranslations`, `dailyActivity`, `gameStats`) ficam isoladas sob `/users/{userId}/...`, exigindo `request.auth.uid == userId`, `email_verified == true`, validação estrita de schema e carimbo temporal do servidor (`request.time`).
+Resumo: após `npm run signing:setup && npm run signing:secrets` na sua máquina, publicar uma tag (`git tag v1.0.0 && git push origin v1.0.0`) executa `.github/workflows/android-release.yml`, que verifica tudo, compila e assina **`arm64-v8a`**, **`armeabi-v7a`**, **`universal`** (APK) + **`AAB`**, valida as assinaturas com `apksigner`/`jarsigner`, gera **`SHA256SUMS.txt`** e publica diretamente no **GitHub Release**.
 
 ---
 
-## Importação de Corpus SBLGNT / MorphGNT (JSON)
+## Licenciamento e Fontes
 
-No **Leitor Interlinear** (`/laboratorio/interlinear`), você pode importar novos capítulos ou livros do Novo Testamento em formato JSON offline usando a estrutura abaixo:
-
-```json
-[
-  {
-    "id": "ROM.8.1",
-    "bookOrder": 45,
-    "chapter": 8,
-    "verse": 1,
-    "refLabel": "Romanos 8:1",
-    "greekText": "Οὐδὲν ἄρα νῦν κατάκριμα τοῖς ἐν Χριστῷ Ἰησοῦ.",
-    "literalPt": "Nenhuma, portanto, agora condenação aos em Cristo Jesus.",
-    "almeidaPt": "Portanto, agora nenhuma condenação há para os que estão em Cristo Jesus.",
-    "notesPt": "Dativo de referência/união mística com ἐν Χριστῷ.",
-    "tokens": [
-      {
-        "surface": "κατάκριμα",
-        "lemma": "κατάκριμα",
-        "strongs": "G2631",
-        "morphCode": "N-NSN",
-        "glossPt": "condenação",
-        "lexiconDef": "Sentença penal condenatória ou punição decorrente.",
-        "freqNT": 3
-      }
-    ]
-  }
-]
-```
-
----
-
-## Deploy e Integração Contínua (CI)
-
-- **GitHub Actions**: O workflow `.github/workflows/ci.yml` executa automaticamente `npm test`, `npm run lint`, `npm run lint:rules` e `npm run build` a cada `push` ou `pull_request` na branch `main`.
-- **Hospedagem Estática / PWA**: Como toda a lógica roda no cliente + IndexedDB + Firebase SDK, você pode publicar a pasta `dist/` gerada por `npm run build` diretamente no **Firebase Hosting**, **Vercel**, **Netlify** ou **Cloudflare Pages**, configurando fallback de rotas SPA para `/index.html`.
-
----
-
-## Licença
-
-Distribuído sob a licença **Apache-2.0**. Consulte o arquivo [LICENSE](./LICENSE) para mais detalhes.
+- Código da aplicação: **Apache-2.0** ([`LICENSE`](./LICENSE)).
+- Textos, dados morfológicos, traduções, fontes e marca: ver **[`NOTICE.md`](./NOTICE.md)**.
+- **Não** são incluídos NA28/UBS5 nem Rahlfs-Hanhart. NT em SBLGNT (licença SBL/Logos royalty-free com atribuição) + análises MorphGNT + edições em domínio público (WH/TR/Tischendorf/RP, Swete/Van Ess LXX) + Almeida (domínio público); Pais Apostólicos First1KGreek sob CC BY-SA 4.0 quando incluídos.

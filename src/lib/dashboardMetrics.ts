@@ -1,10 +1,11 @@
 import type { CourseModule } from '../data/courseData';
 import type { LexiconEntry } from '../data/lexiconData';
-import type {
-  BlindTranslationRecord,
-  DailyActivityRecord,
-  GameStatRecord,
-  LessonProgressRecord,
+import {
+  lookupSrsCard,
+  type BlindTranslationRecord,
+  type DailyActivityRecord,
+  type GameStatRecord,
+  type LessonProgressRecord,
 } from '../db/koineDb';
 import type { SrsCardState } from './sm2';
 
@@ -130,7 +131,7 @@ export function calculateModuleProficiencies(
   srsCards: Record<string, SrsCardState>
 ): ModuleProficiency[] {
   const reviewedStrongCount = lexicon.filter((e) => {
-    const card = srsCards[e.lemma];
+    const card = lookupSrsCard(srsCards, e);
     return Boolean(card && (card.repetitions >= 1 || card.lastReviewed));
   }).length;
   const vocabRatio = lexicon.length > 0 ? Math.min(1, reviewedStrongCount / Math.min(20, lexicon.length)) : 0;
@@ -199,11 +200,11 @@ export function evaluateBadges(params: {
     (c) => c.repetitions >= 2 && c.interval >= 6
   ).length;
 
-  const hapaxReviewed = lexicon.filter(
-    (entry) =>
-      entry.freqNT === 1 &&
-      Boolean(srsCards[entry.lemma] && (srsCards[entry.lemma].repetitions >= 1 || srsCards[entry.lemma].lastReviewed))
-  ).length;
+  const hapaxReviewed = lexicon.filter((entry) => {
+    if (entry.freqNT !== 1) return false;
+    const card = lookupSrsCard(srsCards, entry);
+    return Boolean(card && (card.repetitions >= 1 || card.lastReviewed));
+  }).length;
 
   const blindCount = Object.keys(blindTranslations).length;
   const topGameScore = Object.values(gameStats).reduce(

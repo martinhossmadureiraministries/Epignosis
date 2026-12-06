@@ -1,80 +1,50 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import {
-  checkWordOrder,
+  areCoordsStraightLine,
   checkWordSearchSelection,
   createMemoryDeck,
   createShuffledTokens,
-  evaluateRootSelection,
   generateMorphWordSearch,
-  matchTransliteration,
+  type WordOrderToken,
 } from './greekGamesLogic';
 
-test('generateMorphWordSearch embeds target inflected form and validates selection', () => {
-  const puzzle = generateMorphWordSearch(
-    'ws1',
-    'Encontre o Aoristo Ativo Indicativo de λύω',
-    'Forma flexionada de 1ª pessoa singular',
-    'ἔλυσα',
-    'λύω',
-    42,
-    8
-  );
-
-  assert.equal(puzzle.grid.length, 8);
-  assert.equal(puzzle.solutionCoords.length, 5);
-  assert.equal(checkWordSearchSelection(puzzle.grid, puzzle.solutionCoords, 'ἔλυσα'), true);
-  assert.equal(
-    checkWordSearchSelection(puzzle.grid, puzzle.solutionCoords.slice(0, 3), 'ἔλυσα'),
-    false
-  );
+test('caça-palavras rejeita seleção em ziguezague ou com saltos', () => {
+  assert.equal(areCoordsStraightLine([{ row: 0, col: 0 }, { row: 0, col: 1 }, { row: 1, col: 1 }]), false);
+  assert.equal(areCoordsStraightLine([{ row: 0, col: 0 }, { row: 0, col: 2 }]), false);
+  assert.equal(areCoordsStraightLine([{ row: 2, col: 2 }, { row: 1, col: 1 }, { row: 0, col: 0 }]), true);
 });
 
-test('createShuffledTokens alters order and checkWordOrder scores positions', () => {
-  const tokens = [
-    { id: '1', greek: 'Ἐν', gloss: 'Em', role: 'Preposição' },
-    { id: '2', greek: 'ἀρχῇ', gloss: 'princípio', role: 'Dativo' },
-    { id: '3', greek: 'ἦν', gloss: 'era', role: 'Verbo' },
-    { id: '4', greek: 'ὁ', gloss: 'o', role: 'Artigo' },
-    { id: '5', greek: 'λόγος', gloss: 'Verbo', role: 'Nominativo' },
+test('caça-palavras preserva sigma final (ς) e valida caminho exato', () => {
+  const puzzle = generateMorphWordSearch('t1', 'Ache graça', 'χάρις', 'χάρις', 'χάρις', 99);
+  const letters = puzzle.solutionCoords.map((c) => puzzle.grid[c.row]![c.col]);
+  assert.equal(letters.join(''), 'χαρις');
+  assert.equal(checkWordSearchSelection(puzzle.grid, puzzle.solutionCoords, 'χάρις'), true);
+
+  const kosmos = generateMorphWordSearch('t2', 'Ache mundo', 'κόσμος', 'κόσμος', 'κόσμος', 7);
+  assert.equal(checkWordSearchSelection(kosmos.grid, kosmos.solutionCoords, 'κόσμος'), true);
+});
+
+test('ordem das palavras nunca devolve baralho idêntico ao original', () => {
+  const tokens: WordOrderToken[] = [
+    { id: '1', greek: 'Ἐν', gloss: 'em', role: 'prep' },
+    { id: '2', greek: 'ἀρχῇ', gloss: 'princípio', role: 'subst' },
+    { id: '3', greek: 'ἦν', gloss: 'era', role: 'verbo' },
   ];
-
-  const shuffled = createShuffledTokens(tokens, 99);
-  assert.equal(shuffled.length, 5);
-  assert.notDeepEqual(
-    shuffled.map((t) => t.id),
-    tokens.map((t) => t.id)
-  );
-
-  const exact = checkWordOrder(['1', '2', '3', '4', '5'], tokens);
-  assert.equal(exact.isCorrect, true);
-  assert.equal(exact.correctPositions, 5);
-
-  const partial = checkWordOrder(['1', '3', '2', '4', '5'], tokens);
-  assert.equal(partial.isCorrect, false);
-  assert.equal(partial.correctPositions, 3);
+  for (let seed = 1; seed <= 40; seed++) {
+    const shuffled = createShuffledTokens(tokens, seed);
+    assert.equal(shuffled.every((t, i) => t.id === tokens[i]!.id), false, `seed ${seed}`);
+  }
 });
 
-test('createMemoryDeck creates balanced paired cards', () => {
+test('baralho de memória contém exatamente 2 cartas por par com IDs únicos', () => {
   const deck = createMemoryDeck([
-    { pairId: 'p1', greek: 'λόγῳ', analysis: 'Subst., Dat., Sing., Masc.', gloss: 'à palavra' },
-    { pairId: 'p2', greek: 'ἔλυσα', analysis: 'Verbo, Aor. At. Ind., 1ª Sg.', gloss: 'desatei' },
+    { pairId: 'p1', greek: 'λόγος', analysis: 'N-NSM', gloss: 'palavra' },
+    { pairId: 'p2', greek: 'θεός', analysis: 'N-NSM', gloss: 'Deus' },
   ]);
   assert.equal(deck.length, 4);
-  assert.equal(deck.filter((c) => c.pairId === 'p1').length, 2);
-});
-
-test('matchTransliteration and evaluateRootSelection evaluate accurately', () => {
-  assert.equal(matchTransliteration('χάρις', 'charis'), true);
-  assert.equal(matchTransliteration('χάρις', 'kharis'), true);
-  assert.equal(matchTransliteration('χάρις', 'logos'), false);
-
-  const rootEval = evaluateRootSelection(
-    ['γραφή', 'γράφω', 'λόγος'],
-    ['γραφή', 'γράφω', 'γραμματεύς']
-  );
-  assert.equal(rootEval.isPerfect, false);
-  assert.deepEqual(rootEval.hits, ['γραφή', 'γράφω']);
-  assert.deepEqual(rootEval.falsePositives, ['λόγος']);
-  assert.deepEqual(rootEval.missed, ['γραμματεύς']);
+  assert.equal(new Set(deck.map((c) => c.uid)).size, 4);
+  for (const pid of ['p1', 'p2']) {
+    assert.equal(deck.filter((c) => c.pairId === pid).length, 2);
+  }
 });

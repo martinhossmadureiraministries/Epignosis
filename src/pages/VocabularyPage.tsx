@@ -1,0 +1,563 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Brain, Check, Eye, RotateCcw, Search, Volume2 } from 'lucide-react';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
+import TranslationLabView from '../components/TranslationLabView';
+import { Card, PageHeader, Pill, PrimaryButton, ProgressBar, SecondaryButton } from '../components/ui/primitives';
+import { useSettings } from '../contexts/SettingsContext';
+import type { LexiconEntry } from '../data/lexiconData';
+import { useProgress } from '../hooks/useProgress';
+import { stripGreekDiacritics } from '../lib/greekPhonetics';
+import {
+  classifyFrequencyTier,
+  getTierLabel,
+  isCardDue,
+  previewNextIntervalDays,
+  type FrequencyTier,
+  type SrsCardState,
+} from '../lib/sm2';
+import { hapticsAdapter } from '../native/haptics';
+import { ttsAdapter } from '../native/tts';
+
+type VocabTab = 'sm2' | 'lexico' | 'interlinear';
+
+function normText(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function formatPreview(days: number, quality: number): string {
+  if (quality < 3) return '10 min';
+  if (days <= 0) return '<1d';
+  return `${days}d`;
+}
+
+function SrsReviewPanel() {
+  const { snapshot, repo } = useProgress();
+  const { settings } = useSettings();
+  const [direction, setDirection] = useState<'gr-pt' | 'pt-gr'>('gr-pt');
+  const [includeNew, setIncludeNew] = useState(true);
+  const [queue, setQueue] = useState<string[] | null>(null);
+  const [qIdx, setQIdx] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const [sessionStats, setSessionStats] = useState({ done: 0, hits: 0, lapses: 0 });
+  const [startXp, setStartXp] = useState(0);
+
+  const dueReviews = useMemo(
+    () =>
+      Object.values(snapshot.srsCards)
+        .filter((c) => Boolean(c.lastReviewed) && isCardDue(c))
+        .sort((a, b) => a.nextReview - b.nextReview),
+    [snapshot.srsCards],
+  );
+  const newEntries = useMemo(
+    () =>
+      snapshot.lexicon
+        .filter((e) => !snapshot.srsCards[e.strongs]?.lastReviewed)
+        .sort((a, b) => b.freqNT - a.freqNT),
+    [snapshot.lexicon, snapshot.srsCards],
+  );
+  const mastered = useMemo(
+    () => Object.values(snapshot.srsCards).filter((c) => c.repetitions >= 2 && c.interval >= 6).length,
+    [snapshot.srsCards],
+  );
+
+  const startSession = () => {
+    const dueKeys = dueReviews.map((c) => c.strongs);
+    const newKeys = includeNew ? newEntries.slice(0, 10).map((e) => e.strongs) : [];
+    const combined = [...dueKeys, ...newKeys];
+    if (combined.length === 0) return;
+    setStartXp(snapshot.xpTotal);
+    setQueue(combined);
+    setQIdx(0);
+    setRevealed(false);
+    setSessionStats({ done: 0, hits: 0, lapses: 0 });
+  };
+
+  const activeKey = queue?.[qIdx];
+  const activeCard: SrsCardState | undefined = activeKey ? snapshot.srsCards[activeKey] : undefined;
+  const activeEntry: LexiconEntry | undefined = activeKey
+    ? snapshot.lexicon.find((e) => e.strongs === activeKey)
+    : undefined;
+
+  const gradeCard = useCallback(
+    async (quality: 0 | 3 | 4 | 5) => {
+      if (!revealed || !activeCard || !queue) return;
+      void hapticsAdapter.selection();
+      await repo.reviewSrsCard(activeCard, quality);
+      const ok = quality >= 3;
+      setSessionStats((s) => ({ done: s.done + 1, hits: s.hits + (ok ? 1 : 0), lapses: s.lapses + (ok ? 0 : 1) }));
+      setRevealed(false);
+
+      if (!ok) {
+        // Reaparece no fim da fila atual para reaprendizagem imediata (uma vez)
+        const alreadyRequeued = queue.filter((k) => k === activeCard.strongs).length > 1;
+        if (!alreadyRequeued && queue.length < 80) {
+          setQueue((q) => (q ? [...q, activeCard.strongs] : q));
+        }
+      }
+      setQIdx((i) => i + 1);
+    },
+    [revealed, activeCard, queue, repo],
+  );
+
+  // Atalhos: Espaço revela; 1=Errei, 2=Difícil, 3=Bom, 4=Fácil
+  useEffect(() => {
+    if (!queue) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement | null)?.matches('input, textarea, select')) return;
+      if (e.code === 'Space' && !revealed) {
+        e.preventDefault();
+        setRevealed(true);
+      } else if (revealed) {
+        if (e.key === '1') void gradeCard(0);
+        else if (e.key === '2') void gradeCard(3);
+        else if (e.key === '3') void gradeCard(4);
+        else if (e.key === '4') void gradeCard(5);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [queue, revealed, gradeCard]);
+
+  if (queue) {
+    if (!activeKey || !activeCard) {
+      return (
+        <Card className="p-6 sm:p-8 text-center space-y-4 max-w-xl mx-auto">
+          <div className="mx-auto h-16 w-16 rounded-2xl bg-success-soft text-success dark:bg-emerald-900/40 dark:text-emerald-200 flex items-center justify-center">
+            <Check className="h-8 w-8" />
+          </div>
+          <h2 className="font-display text-3xl font-bold text-fg">Sessão concluída!</h2>
+          <p className="text-sm text-muted">
+            {sessionStats.done} revisões · {sessionStats.hits} recordadas · {sessionStats.lapses} reaprendidas.
+            {snapshot.xpTotal > startXp
+              ? ` Ganhou +${snapshot.xpTotal - startXp} XP nesta sessão.`
+              : ' Limite diário de XP em revisões SM-2 já atingido (máx. 120 XP/dia).'}
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <SecondaryButton onClick={() => setQueue(null)}>Voltar ao resumo</SecondaryButton>
+            <Link
+              to="/jogos/tinta"
+              className="tap-target inline-flex items-center rounded-xl bg-burgundy px-5 text-sm font-semibold text-parchment dark:bg-gold dark:text-navy"
+            >
+              Jogar Tinta do Escriba →
+            </Link>
+          </div>
+        </Card>
+      );
+    }
+
+    return (
+      <div className="max-w-2xl mx-auto space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <Pill tone="burgundy">
+            Cartão {Math.min(qIdx + 1, queue.length)}/{queue.length}
+          </Pill>
+          <button
+            type="button"
+            onClick={() => setQueue(null)}
+            className="min-h-9 text-xs font-semibold text-muted underline"
+          >
+            Terminar sessão
+          </button>
+        </div>
+        <ProgressBar value={qIdx} max={queue.length} tone="burgundy" />
+
+        <Card className="overflow-hidden">
+          <div className="bg-navy text-parchment p-6 sm:p-8 text-center min-h-[200px] flex flex-col items-center justify-center relative">
+            <span className="absolute top-3 left-4 text-[10px] uppercase tracking-widest text-on-dark-muted">
+              {direction === 'gr-pt' ? 'Grego → Português' : 'Português → Grego'} · {activeCard.strongs}
+            </span>
+            {direction === 'gr-pt' ? (
+              <h2 className="font-greek text-5xl sm:text-6xl font-bold text-gold-light leading-tight">{activeCard.lemma}</h2>
+            ) : (
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-gold-light leading-tight">
+                {activeEntry?.glossPt ?? 'Lema grego?'}
+              </h2>
+            )}
+            <p className="text-xs text-on-dark-muted mt-3">{activeEntry?.pos ?? ''}</p>
+          </div>
+
+          <div className="p-5 sm:p-6 space-y-4">
+            {!revealed ? (
+              <PrimaryButton className="w-full min-h-14 text-base" onClick={() => setRevealed(true)}>
+                <Eye className="h-5 w-5" /> Revelar resposta <span className="hidden sm:inline opacity-70 text-xs">(Espaço)</span>
+              </PrimaryButton>
+            ) : (
+              <>
+                <div className="text-center space-y-2">
+                  {direction === 'pt-gr' && (
+                    <p className="font-greek text-4xl font-bold text-burgundy dark:text-gold">{activeCard.lemma}</p>
+                  )}
+                  <p className="font-display italic text-lg text-muted">
+                    {activeEntry?.transliteration ?? ''}
+                  </p>
+                  <p className="font-display text-2xl font-bold text-fg">{activeEntry?.glossPt ?? activeCard.lemma}</p>
+                  {activeEntry?.definitionPt && (
+                    <p className="text-sm text-fg/85 max-w-lg mx-auto leading-relaxed">{activeEntry.definitionPt}</p>
+                  )}
+                  {activeEntry?.exampleGreek && (
+                    <p className="text-sm text-muted pt-1">
+                      <strong>{activeEntry.exampleRef}:</strong>{' '}
+                      <span className="font-greek text-lg text-fg">{activeEntry.exampleGreek}</span>
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void ttsAdapter.speak({
+                        text: activeEntry?.exampleGreek || activeCard.lemma,
+                        lang: 'el-GR',
+                        fallbackSystem: settings.pronunciation,
+                      })
+                    }
+                    className="min-h-10 inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy dark:text-gold"
+                  >
+                    <Volume2 className="h-4 w-4" /> Ouvir pronúncia
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-line">
+                  {(
+                    [
+                      { q: 0 as const, label: 'Errei', key: '1', cls: 'border-danger/40 text-danger hover:bg-danger-soft' },
+                      { q: 3 as const, label: 'Difícil', key: '2', cls: 'border-gold/50 text-gold-deep dark:text-gold hover:bg-gold/10' },
+                      { q: 4 as const, label: 'Bom', key: '3', cls: 'border-burgundy/40 text-burgundy dark:text-gold-light hover:bg-burgundy/5' },
+                      { q: 5 as const, label: 'Fácil', key: '4', cls: 'border-success/40 text-success dark:text-emerald-300 hover:bg-success-soft' },
+                    ] as const
+                  ).map((b) => (
+                    <button
+                      key={b.q}
+                      type="button"
+                      onClick={() => void gradeCard(b.q)}
+                      className={`min-h-14 rounded-xl border-2 bg-card px-2 py-2 text-center font-semibold transition-colors ${b.cls}`}
+                    >
+                      <span className="block text-sm font-bold">{b.label}</span>
+                      <span className="block font-mono text-[11px] opacity-80 mt-0.5">
+                        {formatPreview(previewNextIntervalDays(activeCard, b.q), b.q)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <Card className="p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Devidos hoje</p>
+          <p className="font-display text-4xl font-bold text-burgundy dark:text-gold mt-1 tabular-nums">{dueReviews.length}</p>
+          <p className="text-xs text-muted">Cartões já estudados na data de revisão</p>
+        </Card>
+        <Card className="p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Novos no léxico</p>
+          <p className="font-display text-4xl font-bold text-fg mt-1 tabular-nums">{newEntries.length}</p>
+          <p className="text-xs text-muted">Ordenados por frequência no NT (até 10/sessão)</p>
+        </Card>
+        <Card className="p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Dominados</p>
+          <p className="font-display text-4xl font-bold text-success dark:text-emerald-300 mt-1 tabular-nums">{mastered}</p>
+          <p className="text-xs text-muted">Intervalo ≥ 6 dias (repetição ≥ 2)</p>
+        </Card>
+      </div>
+
+      <Card className="p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-fg">Sessão de Repetição Espaçada</h2>
+            <p className="text-sm text-muted mt-0.5">
+              Algoritmo SM-2 por código Strong. +2 XP por revisão (máx. 120 XP/dia).
+            </p>
+          </div>
+          <Brain className="h-7 w-7 text-burgundy dark:text-gold" />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex rounded-xl border border-line p-1 bg-card-alt/30">
+            <button
+              type="button"
+              aria-pressed={direction === 'gr-pt'}
+              onClick={() => setDirection('gr-pt')}
+              className={`min-h-10 rounded-lg px-3 text-xs font-semibold ${
+                direction === 'gr-pt' ? 'bg-burgundy text-parchment dark:bg-gold dark:text-navy' : 'text-muted'
+              }`}
+            >
+              Grego → Português
+            </button>
+            <button
+              type="button"
+              aria-pressed={direction === 'pt-gr'}
+              onClick={() => setDirection('pt-gr')}
+              className={`min-h-10 rounded-lg px-3 text-xs font-semibold ${
+                direction === 'pt-gr' ? 'bg-burgundy text-parchment dark:bg-gold dark:text-navy' : 'text-muted'
+              }`}
+            >
+              Português → Grego
+            </button>
+          </div>
+
+          <label className="min-h-11 inline-flex items-center gap-2 text-sm text-fg cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={includeNew}
+              onChange={(e) => setIncludeNew(e.target.checked)}
+              className="h-4 w-4 accent-burgundy dark:accent-gold"
+            />
+            Incluir até 10 palavras novas
+          </label>
+        </div>
+
+        <PrimaryButton onClick={startSession} disabled={dueReviews.length === 0 && (!includeNew || newEntries.length === 0)}>
+          <RotateCcw className="h-4 w-4" />
+          {dueReviews.length === 0 && !includeNew
+            ? 'Nenhuma revisão devida agora'
+            : `Iniciar sessão (${dueReviews.length + (includeNew ? Math.min(10, newEntries.length) : 0)} cartões)`}
+        </PrimaryButton>
+      </Card>
+    </div>
+  );
+}
+
+const TIER_FILTERS: Array<{ id: FrequencyTier | 'all'; label: string }> = [
+  { id: 'all', label: 'Todas' },
+  { id: 'core_50plus', label: 'Núcleo 50+' },
+  { id: 'frequent_20_49', label: '20–49×' },
+  { id: 'intermediate_10_19', label: '10–19×' },
+  { id: 'rare_2_9', label: '2–9×' },
+  { id: 'hapax', label: 'Hapax (1×)' },
+];
+
+function LexiconBrowser() {
+  const { snapshot } = useProgress();
+  const { settings } = useSettings();
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState('');
+  const [tier, setTier] = useState<FrequencyTier | 'all'>('all');
+  const [pos, setPos] = useState<string>('all');
+  const [selectedStrongs, setSelectedStrongs] = useState<string>(
+    () => searchParams.get('strongs') ?? 'G3056',
+  );
+
+  const posOptions = useMemo(
+    () => [...new Set(snapshot.lexicon.map((e) => e.pos))].sort((a, b) => a.localeCompare(b, 'pt')),
+    [snapshot.lexicon],
+  );
+
+  const filtered = useMemo(() => {
+    const rawQ = query.trim();
+    const q = normText(rawQ);
+    const strongQ = rawQ.replace(/^[Gg]/, '');
+    return snapshot.lexicon.filter((e) => {
+      if (tier !== 'all' && classifyFrequencyTier(e.freqNT) !== tier) return false;
+      if (pos !== 'all' && e.pos !== pos) return false;
+      if (!q) return true;
+      return (
+        stripGreekDiacritics(e.lemma).includes(stripGreekDiacritics(rawQ)) ||
+        (stripGreekDiacritics(e.exampleGreek).includes(stripGreekDiacritics(rawQ)) && /[\u0370-\u03ff]/i.test(rawQ)) ||
+        normText(e.glossPt).includes(q) ||
+        normText(e.definitionPt).includes(q) ||
+        normText(e.transliteration).includes(q) ||
+        e.strongs.toLowerCase().includes(q) ||
+        (/^\d+$/.test(strongQ) && e.strongs === `G${Number.parseInt(strongQ, 10)}`)
+      );
+    });
+  }, [snapshot.lexicon, query, tier, pos]);
+
+  const selected =
+    filtered.find((e) => e.strongs === selectedStrongs) ?? filtered[0];
+  const selectedCard = selected ? snapshot.srsCards[selected.strongs] : undefined;
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_190px] gap-2">
+        <label className="relative block">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Pesquisar lema, glosa, transliteração ou Strong (ex.: logos, graça, 5485)…"
+            aria-label="Pesquisar no léxico Strong"
+            className="w-full min-h-12 rounded-xl border border-line bg-card pl-10 pr-3 text-sm text-fg focus:border-burgundy dark:focus:border-gold focus:outline-none"
+          />
+        </label>
+        <select
+          value={pos}
+          onChange={(e) => setPos(e.target.value)}
+          aria-label="Filtrar por classe gramatical"
+          className="min-h-12 rounded-xl border border-line bg-card px-3 text-sm text-fg"
+        >
+          <option value="all">Todas as classes</option>
+          {posOptions.map((p) => (
+            <option key={p} value={p}>{p}</option>
+          ))}
+        </select>
+      </div>
+
+      <div className="flex gap-1.5 overflow-x-auto pb-1">
+        {TIER_FILTERS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            aria-pressed={tier === t.id}
+            onClick={() => setTier(t.id)}
+            className={`min-h-10 shrink-0 rounded-xl px-3 text-xs font-semibold border ${
+              tier === t.id
+                ? 'border-burgundy bg-burgundy text-parchment dark:border-gold dark:bg-gold dark:text-navy'
+                : 'border-line bg-card text-muted hover:text-fg'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-4 items-start">
+        <Card className="overflow-hidden">
+          <div className="px-4 py-2.5 bg-card-alt/30 border-b border-line text-xs font-semibold text-muted">
+            {filtered.length} de {snapshot.lexicon.length} lemas Strong
+          </div>
+          <div className="max-h-[56dvh] overflow-y-auto divide-y divide-line">
+            {filtered.map((e) => {
+              const active = selected?.strongs === e.strongs;
+              const card = snapshot.srsCards[e.strongs];
+              return (
+                <button
+                  key={e.strongs}
+                  type="button"
+                  onClick={() => setSelectedStrongs(e.strongs)}
+                  aria-pressed={active}
+                  className={`w-full min-h-14 px-4 py-2.5 text-left flex items-center justify-between gap-3 ${
+                    active ? 'bg-burgundy-soft dark:bg-gold/15' : 'hover:bg-card-alt/25'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-greek text-2xl font-bold text-fg">{e.lemma}</span>
+                      <span className="font-mono text-[10px] text-muted">{e.strongs}</span>
+                    </div>
+                    <p className="text-xs text-muted truncate">{e.glossPt}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="block font-mono text-[11px] text-fg">{e.freqNT}×</span>
+                    {card?.lastReviewed ? (
+                      <span className="text-[10px] text-success dark:text-emerald-300 font-semibold">rep {card.repetitions}</span>
+                    ) : (
+                      <span className="text-[10px] text-muted">novo</span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+            {filtered.length === 0 && (
+              <p className="p-6 text-sm text-muted text-center">Nenhum lema corresponde aos filtros.</p>
+            )}
+          </div>
+        </Card>
+
+        {selected && (
+          <Card className="p-5 space-y-4 lg:sticky lg:top-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-burgundy dark:text-gold">
+                  {selected.strongs} · {selected.pos}
+                </p>
+                <h2 className="font-greek text-5xl font-bold text-fg mt-1">{selected.lemma}</h2>
+                <p className="font-display italic text-lg text-muted">{selected.transliteration}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void ttsAdapter.speak({ text: selected.lemma, lang: 'el-GR', fallbackSystem: settings.pronunciation })}
+                aria-label={`Ouvir ${selected.lemma}`}
+                className="tap-target rounded-xl border border-line text-burgundy dark:text-gold inline-flex items-center justify-center shrink-0"
+              >
+                <Volume2 className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              <Pill tone="gold">{getTierLabel(classifyFrequencyTier(selected.freqNT))}</Pill>
+              {selected.root && <Pill tone="neutral">Raiz: {selected.root}</Pill>}
+              {selectedCard?.lastReviewed ? (
+                <Pill tone="success">SM-2: rep {selectedCard.repetitions} · EF {selectedCard.easeFactor.toFixed(2)}</Pill>
+              ) : (
+                <Pill tone="neutral">Ainda não revisto</Pill>
+              )}
+            </div>
+
+            <div>
+              <p className="font-display text-2xl font-bold text-fg">{selected.glossPt}</p>
+              <p className="text-sm text-fg/90 leading-relaxed mt-1">{selected.definitionPt}</p>
+            </div>
+
+            <div className="rounded-xl border border-line bg-parchment-card dark:bg-navy p-4">
+              <p className="text-xs font-bold text-burgundy dark:text-gold">{selected.exampleRef}</p>
+              <p className="font-greek text-2xl text-fg mt-1">{selected.exampleGreek}</p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Link
+                to={`/traducao?q=${encodeURIComponent(selected.strongs)}`}
+                className="tap-target inline-flex items-center rounded-xl border border-line px-4 text-xs font-semibold text-fg hover:border-burgundy/50"
+              >
+                Ver no corpus →
+              </Link>
+            </div>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function VocabularyPage() {
+  const { aba } = useParams<{ aba?: string }>();
+  const navigate = useNavigate();
+  if (!aba) return <Navigate to="/vocabulario/sm2" replace />;
+  const tab: VocabTab = aba === 'lexico' || aba === 'interlinear' ? aba : 'sm2';
+
+  if (tab === 'interlinear') return <TranslationLabView initialMode="interlinear" />;
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        eyebrow="Léxico Strong & Frequência no NT"
+        title={tab === 'sm2' ? 'Revisão Espaçada (SM-2)' : 'Léxico Grego–Português'}
+        subtitle="Cada cartão é identificado pelo código Strong canónico — formas homógrafas nunca colidem."
+        right={
+          <div className="inline-flex rounded-xl border border-line p-1 bg-card">
+            <button
+              type="button"
+              aria-pressed={tab === 'sm2'}
+              onClick={() => void navigate('/vocabulario/sm2')}
+              className={`min-h-10 rounded-lg px-3.5 text-xs font-bold ${
+                tab === 'sm2' ? 'bg-burgundy text-parchment dark:bg-gold dark:text-navy' : 'text-muted'
+              }`}
+            >
+              Revisão SM-2
+            </button>
+            <button
+              type="button"
+              aria-pressed={tab === 'lexico'}
+              onClick={() => void navigate('/vocabulario/lexico')}
+              className={`min-h-10 rounded-lg px-3.5 text-xs font-bold ${
+                tab === 'lexico' ? 'bg-burgundy text-parchment dark:bg-gold dark:text-navy' : 'text-muted'
+              }`}
+            >
+              Dicionário Strong
+            </button>
+          </div>
+        }
+      />
+      {tab === 'sm2' ? <SrsReviewPanel /> : <LexiconBrowser />}
+    </div>
+  );
+}

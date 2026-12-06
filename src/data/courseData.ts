@@ -363,6 +363,8 @@ export interface LessonQuizQuestion {
   explanation: string;
 }
 
+export type CurriculumLevelId = 'n1' | 'n2' | 'n3' | 'n4' | 'n5';
+
 export interface CourseLesson {
   id: string;
   moduleId: string;
@@ -380,6 +382,15 @@ export interface CourseLesson {
     exegeticalNote: string;
   }>;
   quiz: LessonQuizQuestion[];
+  levelId?: CurriculumLevelId;
+  /** IDs de versículos do corpus (ex.: ['JHN.1.1']) exibidos no passo Leitura Interlinear. */
+  readingVerseIds?: string[];
+  /** Códigos Strong sugeridos para revisão SM-2 nesta lição. */
+  vocabStrongs?: string[];
+  /** IDs antigos de versões anteriores que apontam para esta mesma lição. */
+  legacyIds?: string[];
+  /** Versão em que a lição foi/será liberada. */
+  release?: '1.0.0' | '1.1' | '1.2' | '1.3' | '1.4' | '1.5';
 }
 
 export interface CourseModule {
@@ -389,6 +400,8 @@ export interface CourseModule {
   subtitle: string;
   description: string;
   lessons: CourseLesson[];
+  levelId?: CurriculumLevelId;
+  release?: '1.0.0' | '1.1' | '1.2' | '1.3' | '1.4' | '1.5';
 }
 
 export const COURSE_MODULES: CourseModule[] = [

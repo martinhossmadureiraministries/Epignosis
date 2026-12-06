@@ -1,0 +1,183 @@
+name: Release Android (APK + AAB assinados)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Versão (ex.: 1.0.0) — usado apenas em execução manual sem tag'
+        required: false
+        default: '1.0.0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-sign-publish:
+    name: Verificar · Compilar · Assinar · Publicar Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      APP_ID: ao.martinhossmadureira.epignosiskoine
+      GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" -Dorg.gradle.parallel=true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+          cache: npm
+
+      - name: Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Aceitar licenças e instalar SDK 36 / Build-Tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+
+      - name: Instalar dependências (npm ci reproduzível)
+        run: npm ci
+
+      - name: Resolver versão da release
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${{ inputs.version_name }}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "APP_VERSION_NAME=$VERSION" >> "$GITHUB_ENV"
+          echo "Versão a compilar: $VERSION"
+
+      - name: Verificação completa (TypeScript + ESLint + Testes + Build PWA)
+        run: npm run verify
+
+      - name: Gerar assets de marca, ícones Android e sincronizar Capacitor + SQLite
+        run: |
+          npm run brand:build
+          npm run assets:generate
+          npm run cap:sync
+
+      - name: Validar presença dos 4 Secrets de assinatura
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for pair in "ANDROID_KEYSTORE_BASE64:$KS_B64" "ANDROID_KEYSTORE_PASSWORD:$KS_PASS" "ANDROID_KEYSTORE_ALIAS:$KS_ALIAS" "ANDROID_KEY_PASSWORD:$KEY_PASS"; do
+            name="${pair%%:*}"
+            val="${pair#*:}"
+            if [ -z "$val" ]; then
+              echo "::error::Secret $name em falta. Configure com \`npm run signing:secrets\`."
+              exit 1
+            fi
+          done
+          echo "✓ Os 4 Secrets de assinatura estão presentes."
+
+      - name: Decodificar keystore para pasta temporária fora do workspace
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/epignosis-release.p12"
+          chmod 600 "$RUNNER_TEMP/epignosis-release.p12"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/epignosis-release.p12" >> "$GITHUB_ENV"
+
+      - name: Compilar APKs (arm64-v8a, armeabi-v7a, universal) + AAB assinados
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
+
+      - name: Preparar artefactos e verificar assinatura com apksigner / jarsigner
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.ver.outputs.version }}"
+          OUT="release-artifacts"
+          mkdir -p "$OUT"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+
+          for ABI in arm64-v8a armeabi-v7a universal; do
+            SRC="android/app/build/outputs/apk/release/app-${ABI}-release.apk"
+            if [ ! -f "$SRC" ]; then
+              echo "::error::APK assinado não encontrado: $SRC (Gradle deixou-o unsigned?)"
+              exit 1
+            fi
+            DEST="$OUT/Epignosis-Koine-v${VERSION}-${ABI}.apk"
+            cp "$SRC" "$DEST"
+            "$APKSIGNER" verify --verbose --print-certs "$DEST"
+          done
+
+          AAB_SRC="android/app/build/outputs/bundle/release/app-release.aab"
+          if [ ! -f "$AAB_SRC" ]; then
+            echo "::error::AAB não encontrado em $AAB_SRC"
+            exit 1
+          fi
+          AAB_DEST="$OUT/Epignosis-Koine-v${VERSION}-app-bundle.aab"
+          cp "$AAB_SRC" "$AAB_DEST"
+
+          # jarsigner devolve exit 0 mesmo em jars unsigned: verificamos explicitamente o output
+          JARSIGNER_OUT="$(jarsigner -verify "$AAB_DEST" 2>&1)"
+          echo "$JARSIGNER_OUT"
+          if echo "$JARSIGNER_OUT" | grep -qi "unsigned"; then
+            echo "::error::O AAB NÃO está assinado!"
+            exit 1
+          fi
+          echo "✓ AAB assinado verificado."
+
+          (cd "$OUT" && sha256sum *.apk *.aab > SHA256SUMS.txt)
+          cat "$OUT/SHA256SUMS.txt"
+
+      - name: Guardar artefactos no workflow (retenção 30 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: epignosis-koine-v${{ steps.ver.outputs.version }}-android
+          path: release-artifacts/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publicar diretamente no GitHub Release (apenas em tags v*)
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Epignósis Koiné v${{ steps.ver.outputs.version }}
+          generate_release_notes: true
+          body: |
+            ## Epignósis Koiné v${{ steps.ver.outputs.version }} — Android
+
+            ### Qual ficheiro instalar?
+            - **`Epignosis-Koine-v${{ steps.ver.outputs.version }}-arm64-v8a.apk`** — recomendado para a maioria dos telemóveis Android modernos (64-bit, menor tamanho).
+            - **`Epignosis-Koine-v${{ steps.ver.outputs.version }}-armeabi-v7a.apk`** — dispositivos Android 32-bit antigos.
+            - **`Epignosis-Koine-v${{ steps.ver.outputs.version }}-universal.apk`** — funciona em qualquer arquitetura Android (ficheiro maior).
+            - **`Epignosis-Koine-v${{ steps.ver.outputs.version }}-app-bundle.aab`** — Android App Bundle para distribuição em loja / Play App Signing.
+            - **`SHA256SUMS.txt`** — verificação de integridade: `sha256sum -c SHA256SUMS.txt`.
+
+            Requer **Android 7.0+ (API 24)**. 100% offline após instalação. Antes de atualizar por sideload de uma build não oficial, exporte um backup em **Perfil → Definições → Exportar backup**.
+          files: |
+            release-artifacts/*.apk
+            release-artifacts/*.aab
+            release-artifacts/SHA256SUMS.txt
+          fail_on_unmatched_files: true

@@ -1,0 +1,129 @@
+apply plugin: 'com.android.application'
+
+// Assinatura FORA do Git: lê keystore.properties (raiz ou android/) OU variáveis de ambiente (CI).
+def keystoreProps = new Properties()
+def keystorePropsFile = [
+    rootProject.file('../keystore.properties'),
+    rootProject.file('keystore.properties'),
+].find { it.exists() }
+if (keystorePropsFile != null) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
+
+def envOrProp = { String envKey, String propKey ->
+    def envVal = System.getenv(envKey)
+    if (envVal != null && !envVal.trim().isEmpty()) return envVal
+    def propVal = keystoreProps.getProperty(propKey)
+    return (propVal != null && !propVal.trim().isEmpty()) ? propVal : null
+}
+
+def storeFilePath = envOrProp('ANDROID_KEYSTORE_FILE', 'storeFile')
+def storePasswordVal = envOrProp('ANDROID_KEYSTORE_PASSWORD', 'storePassword')
+def keyAliasVal = envOrProp('ANDROID_KEY_ALIAS', 'keyAlias')
+def keyPasswordVal = envOrProp('ANDROID_KEY_PASSWORD', 'keyPassword')
+def hasReleaseSigning = storeFilePath != null && storePasswordVal != null && keyAliasVal != null && keyPasswordVal != null
+
+// Versão semântica -> versionCode = major*10000 + minor*100 + patch (1.0.0 -> 10000)
+def vName = System.getenv('APP_VERSION_NAME') ?: '1.0.0'
+def vParts = vName.tokenize('.')
+def baseVersionCode = (System.getenv('APP_VERSION_CODE') ?:
+    ((vParts[0].toInteger() * 10000) + (vParts[1].toInteger() * 100) + vParts[2].toInteger()).toString()).toInteger()
+
+android {
+    namespace = "ao.martinhossmadureira.epignosiskoine"
+    compileSdk = rootProject.ext.compileSdkVersion
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                def resolvedStore = file(storeFilePath)
+                if (!resolvedStore.exists()) {
+                    resolvedStore = rootProject.file(storeFilePath)
+                }
+                storeFile resolvedStore
+                storePassword storePasswordVal
+                keyAlias keyAliasVal
+                keyPassword keyPasswordVal
+            }
+        }
+    }
+
+    defaultConfig {
+        applicationId "ao.martinhossmadureira.epignosiskoine"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode baseVersionCode * 10
+        versionName vName
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+            // IMPORTANTE: NÃO comprimir .db para o SQLite conseguir abrir/copiar sem overhead extra
+            noCompress "db"
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+
+    // Splits por ABI + APK universal num único `./gradlew assembleRelease`
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a', 'universal'
+            universalApk true
+        }
+    }
+
+    // O AAB é universal único (a loja/distribuidor gera os splits otimizados por dispositivo)
+    bundle {
+        abi {
+            enableSplit false
+        }
+    }
+
+    // versionCode específico por ABI: universal=+0, armeabi-v7a=+1, arm64-v8a=+2
+    applicationVariants.all { variant ->
+        variant.outputs.each { output ->
+            def abiFilter = output.filters.find { it.filterType == 'ABI' }?.identifier
+            def abiOffset = 0
+            if (abiFilter == 'armeabi-v7a') abiOffset = 1
+            else if (abiFilter == 'arm64-v8a') abiOffset = 2
+            output.versionCodeOverride = (baseVersionCode * 10) + abiOffset
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+        release {
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn('Epignósis Koiné: release sem keystore.properties — APK/AAB ficará POR ASSINAR.')
+            }
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir {
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'

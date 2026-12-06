@@ -2,6 +2,7 @@ node_modules/
 build/
 dist/
 dev-dist/
+dist-corpus/
 coverage/
 .DS_Store
 *.log
@@ -11,3 +12,31 @@ coverage/
 .playwright-cli/
 .firebase/
 .aistudio/
+
+# Android local signing & build outputs — NUNCA commitar chaves privadas
+*.jks
+*.keystore
+*.p12
+*.p8
+key.properties
+keystore.properties
+android/keystore.properties
+keystore/
+signing/
+android/.gradle/
+android/.idea/
+android/local.properties
+android/app/build/
+android/build/
+android/capacitor-cordova-android-plugins/build/
+android/app/release/
+android/app/debug/
+*.apk
+*.aab
+
+# Artefactos gerados (SQLite nativo copiado de dist-corpus/)
+public/assets/databases/
+
+# Backups locais exportados pelo utilizador
+epignosis-backup-*.json
+epignosis-koine-backup-*.json

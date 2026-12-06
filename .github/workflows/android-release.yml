@@ -44,13 +44,22 @@ jobs:
           java-version: '21'
           cache: gradle
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Aceitar licenças e instalar SDK 36 / Build-Tools
+      - name: Preparar Android SDK 36 / Build-Tools (SDK nativo do runner ubuntu-24.04)
         run: |
-          yes | sdkmanager --licenses > /dev/null
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$SDK_ROOT"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$(command -v sdkmanager || find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort | tail -1 || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::sdkmanager não encontrado em $SDK_ROOT"
+            ls -la "$SDK_ROOT" || true
+            exit 1
+          fi
+          echo "Usando $SDKMANAGER (sdk_root=$SDK_ROOT)"
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          echo "✓ Android SDK 36 pronto."
 
       - name: Instalar dependências (npm ci reproduzível)
         run: npm ci
@@ -74,7 +83,17 @@ jobs:
         run: |
           npm run brand:build
           npm run assets:generate
+          # @capacitor/assets repõe #FFFFFF neste ficheiro; garantimos navy Scriptorium
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#06142E</color>\n</resources>\n' \
+            > android/app/src/main/res/values/ic_launcher_background.xml
           npm run cap:sync
+
+      - name: Pré-validar compilação Android nativa (Gradle + AAPT2 + R8/ProGuard + splits ABI)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleRelease
+          echo "✓ Compilação nativa Android validada (antes da assinatura)."
 
       - name: Resolver assinatura (Secret único ANDROID_SIGNING ou os 4 Secrets individuais)
         env:

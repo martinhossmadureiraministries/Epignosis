@@ -18,6 +18,12 @@
 -keep class net.sqlcipher.** { *; }
 -dontwarn net.sqlcipher.**
 
+# Google Tink / AndroidX Security Crypto (anotações compile-time ausentes em runtime)
+-keep class com.google.crypto.tink.** { *; }
+-dontwarn com.google.crypto.tink.**
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn javax.annotation.**
+
 # WebView JS interfaces
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;

@@ -10,12 +10,14 @@ const config: CapacitorConfig = {
     backgroundColor: '#06142E',
     allowMixedContent: false,
     captureInput: true,
-    webContentsDebuggingEnabled: false,
+    webContentsDebuggingEnabled: true,
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 600,
-      launchAutoHide: false,
+      // Failsafe nativo: mesmo que o WebView falhe, o splash nunca fica preso para sempre.
+      launchShowDuration: 1500,
+      launchAutoHide: true,
+      launchFadeOutDuration: 200,
       backgroundColor: '#06142E',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,

@@ -1,7 +1,7 @@
 {
   "name": "epignosis-koine",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Epignósis Koiné — Curso exaustivo de Grego Bíblico Koiné, arena de jogos, leitor interlinear SBLGNT e repetição espaçada SM-2. Local-first PWA e app Android nativo (Capacitor 8).",
   "type": "module",
   "engines": {
@@ -60,6 +60,7 @@
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "8.6.3",
     "@tailwindcss/vite": "^4.3.3",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -67,6 +68,7 @@
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.0.1",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",

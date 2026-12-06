@@ -1,0 +1,6 @@
+{
+  "name": "Koiné Studio — Grego Bíblico & Exegese",
+  "description": "Plataforma PWA 100% offline para estudo completo de Grego Koiné Bíblico: curso teológico progressivo, jogos morfológicos, leitor interlinear SBLGNT e vocabulário com repetição espaçada SM-2.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

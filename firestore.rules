@@ -1,0 +1,176 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.uid == userId
+        && isValidId(userId);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'updatedAt'])
+        && data.uid == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSrsCard(data, userId) {
+      return data.keys().hasAll(['ownerId', 'lemma', 'strongs', 'repetitions', 'interval', 'easeFactor', 'nextReview', 'lapses', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'lemma', 'strongs', 'repetitions', 'interval', 'easeFactor', 'nextReview', 'lastReviewed', 'lapses', 'updatedAt'])
+        && data.ownerId == userId
+        && data.lemma is string && data.lemma.size() >= 1 && data.lemma.size() <= 80
+        && data.strongs is string && data.strongs.size() >= 2 && data.strongs.size() <= 16 && data.strongs.matches('^G[0-9]{1,5}$')
+        && data.repetitions is number && data.repetitions >= 0 && data.repetitions <= 10000
+        && data.interval is number && data.interval >= 0 && data.interval <= 36500
+        && data.easeFactor is number && data.easeFactor >= 1.3 && data.easeFactor <= 10.0
+        && data.nextReview is number && data.nextReview >= 0
+        && (!('lastReviewed' in data) || (data.lastReviewed is number && data.lastReviewed >= 0))
+        && data.lapses is number && data.lapses >= 0 && data.lapses <= 10000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidLessonProgress(data, userId, lessonId) {
+      return data.keys().hasAll(['ownerId', 'lessonId', 'moduleId', 'completed', 'quizScore', 'completedAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'lessonId', 'moduleId', 'completed', 'quizScore', 'completedAt', 'updatedAt'])
+        && data.ownerId == userId
+        && data.lessonId == lessonId
+        && data.moduleId is string && data.moduleId.size() >= 1 && data.moduleId.size() <= 32 && data.moduleId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.completed is bool
+        && data.quizScore is number && data.quizScore >= 0 && data.quizScore <= 100
+        && data.completedAt is number && data.completedAt >= 0
+        && data.updatedAt == request.time;
+    }
+
+    function isValidBlindTranslation(data, userId) {
+      return data.keys().hasAll(['ownerId', 'verseId', 'userText', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'verseId', 'userText', 'updatedAt'])
+        && data.ownerId == userId
+        && data.verseId is string && data.verseId.size() >= 1 && data.verseId.size() <= 32 && data.verseId.matches('^[a-zA-Z0-9_.\\-]+$')
+        && data.userText is string && data.userText.size() >= 1 && data.userText.size() <= 2000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidDailyActivity(data, userId, dateKey) {
+      return data.keys().hasAll(['ownerId', 'dateKey', 'reviewsCount', 'lessonsCompleted', 'translationsSaved', 'gamesPlayed', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'dateKey', 'reviewsCount', 'lessonsCompleted', 'translationsSaved', 'gamesPlayed', 'updatedAt'])
+        && data.ownerId == userId
+        && data.dateKey == dateKey
+        && data.dateKey is string && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.reviewsCount is number && data.reviewsCount >= 0 && data.reviewsCount <= 5000
+        && data.lessonsCompleted is number && data.lessonsCompleted >= 0 && data.lessonsCompleted <= 200
+        && data.translationsSaved is number && data.translationsSaved >= 0 && data.translationsSaved <= 500
+        && data.gamesPlayed is number && data.gamesPlayed >= 0 && data.gamesPlayed <= 500
+        && data.updatedAt == request.time;
+    }
+
+    function isValidGameStat(data, userId, gameId) {
+      return data.keys().hasAll(['ownerId', 'gameId', 'bestScore', 'plays', 'lastPlayedAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'gameId', 'bestScore', 'plays', 'lastPlayedAt', 'updatedAt'])
+        && data.ownerId == userId
+        && data.gameId == gameId
+        && data.bestScore is number && data.bestScore >= 0 && data.bestScore <= 1000000
+        && data.plays is number && data.plays >= 0 && data.plays <= 100000
+        && data.lastPlayedAt is number && data.lastPlayedAt >= 0
+        && data.updatedAt == request.time;
+    }
+
+    match /users/{userId}/private/{docId} {
+      allow get: if isVerifiedOwner(userId) && docId == 'profile';
+      allow create: if isVerifiedOwner(userId) && docId == 'profile' && isValidUserProfile(incoming(), userId);
+      allow update: if isVerifiedOwner(userId)
+        && docId == 'profile'
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /users/{userId}/srsCards/{cardId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(cardId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(cardId) && isValidSrsCard(incoming(), userId);
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(cardId)
+        && isValidSrsCard(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().strongs == existing().strongs
+        && incoming().diff(existing()).affectedKeys().hasOnly(['lemma', 'repetitions', 'interval', 'easeFactor', 'nextReview', 'lastReviewed', 'lapses', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(cardId);
+    }
+
+    match /users/{userId}/lessonProgress/{lessonId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(lessonId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(lessonId) && isValidLessonProgress(incoming(), userId, lessonId);
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(lessonId)
+        && isValidLessonProgress(incoming(), userId, lessonId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().lessonId == existing().lessonId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['moduleId', 'completed', 'quizScore', 'completedAt', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /users/{userId}/blindTranslations/{verseDocId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(verseDocId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(verseDocId) && isValidBlindTranslation(incoming(), userId);
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(verseDocId)
+        && isValidBlindTranslation(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().verseId == existing().verseId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['userText', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(verseDocId);
+    }
+
+    match /users/{userId}/dailyActivity/{dateKey} {
+      allow get: if isVerifiedOwner(userId) && isValidId(dateKey);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(dateKey) && isValidDailyActivity(incoming(), userId, dateKey);
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(dateKey)
+        && isValidDailyActivity(incoming(), userId, dateKey)
+        && incoming().ownerId == existing().ownerId
+        && incoming().dateKey == existing().dateKey
+        && incoming().diff(existing()).affectedKeys().hasOnly(['reviewsCount', 'lessonsCompleted', 'translationsSaved', 'gamesPlayed', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /users/{userId}/gameStats/{gameId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(gameId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(gameId) && isValidGameStat(incoming(), userId, gameId);
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(gameId)
+        && isValidGameStat(incoming(), userId, gameId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().gameId == existing().gameId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['bestScore', 'plays', 'lastPlayedAt', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

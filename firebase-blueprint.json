@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile isolated under users/{userId}/private/profile",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "SrsCardDoc": {
+      "title": "SrsCardDoc",
+      "description": "SM-2 spaced repetition state for a Strong's Greek dictionary word",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lemma": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "strongs": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16,
+          "pattern": "^G[0-9]{1,5}$"
+        },
+        "repetitions": { "type": "number" },
+        "interval": { "type": "number" },
+        "easeFactor": { "type": "number" },
+        "nextReview": { "type": "number" },
+        "lastReviewed": { "type": "number" },
+        "lapses": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "lemma", "strongs", "repetitions", "interval", "easeFactor", "nextReview", "lapses", "updatedAt"]
+    },
+    "LessonProgressDoc": {
+      "title": "LessonProgressDoc",
+      "description": "Completed course lesson progress and quiz score",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lessonId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "moduleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "completed": { "type": "boolean" },
+        "quizScore": { "type": "number" },
+        "completedAt": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "lessonId", "moduleId", "completed", "quizScore", "completedAt", "updatedAt"]
+    },
+    "BlindTranslationDoc": {
+      "title": "BlindTranslationDoc",
+      "description": "User Portuguese blind translation saved per SBLGNT verse",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "verseId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_.\\-]+$"
+        },
+        "userText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "verseId", "userText", "updatedAt"]
+    },
+    "DailyActivityDoc": {
+      "title": "DailyActivityDoc",
+      "description": "Daily study activity metrics for dashboard chart",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "reviewsCount": { "type": "number" },
+        "lessonsCompleted": { "type": "number" },
+        "translationsSaved": { "type": "number" },
+        "gamesPlayed": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "reviewsCount", "lessonsCompleted", "translationsSaved", "gamesPlayed", "updatedAt"]
+    },
+    "GameStatDoc": {
+      "title": "GameStatDoc",
+      "description": "Best score and play count for each educational game",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "gameId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bestScore": { "type": "number" },
+        "plays": { "type": "number" },
+        "lastPlayedAt": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "gameId", "bestScore", "plays", "lastPlayedAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private PII user profile restricted strictly to the owner"
+    },
+    "/users/{userId}/srsCards/{cardId}": {
+      "schema": { "$ref": "#/entities/SrsCardDoc" },
+      "description": "SM-2 review intervals per Strong's word synced across user devices"
+    },
+    "/users/{userId}/lessonProgress/{lessonId}": {
+      "schema": { "$ref": "#/entities/LessonProgressDoc" },
+      "description": "Completed lessons and quiz scores per user"
+    },
+    "/users/{userId}/blindTranslations/{verseDocId}": {
+      "schema": { "$ref": "#/entities/BlindTranslationDoc" },
+      "description": "Saved Portuguese blind translations per user"
+    },
+    "/users/{userId}/dailyActivity/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyActivityDoc" },
+      "description": "Daily study counts powering the Dashboard progress chart"
+    },
+    "/users/{userId}/gameStats/{gameId}": {
+      "schema": { "$ref": "#/entities/GameStatDoc" },
+      "description": "High scores and play counts per minigame"
+    }
+  }
+}

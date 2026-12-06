@@ -92,9 +92,9 @@ jobs:
         run: |
           chmod +x gradlew
           LOG="$RUNNER_TEMP/gradle-prebuild.log"
-          if ! ./gradlew --no-daemon --stacktrace --console=plain :app:assembleRelease > "$LOG" 2>&1; then
-            TAIL="$(tail -n 60 "$LOG" | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g')"
-            printf '::error::Falha no Gradle assembleRelease (tail):%%0A%s\n' "$TAIL"
+          if ! ./gradlew --no-daemon --console=plain :app:assembleRelease > "$LOG" 2>&1; then
+            ERRS="$( { grep -E "ERROR|Error|error:|Missing class|Caused by|What went wrong|Execution failed" -A 1 "$LOG" | head -n 80; echo "---TAIL---"; tail -n 30 "$LOG"; } | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g' )"
+            printf '::error::Falha no Gradle assembleRelease:%%0A%s\n' "$ERRS"
             tail -n 80 "$LOG"
             exit 1
           fi

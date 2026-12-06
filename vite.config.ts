@@ -72,6 +72,9 @@ export default defineConfig(() => ({
   },
   build: {
     chunkSizeWarningLimit: 900,
+    // No APK offline o utilizador pode ter um Android System WebView mais antigo (sem Play Store):
+    // garantimos sintaxe compatível desde Chrome/WebView 80 (ES2020).
+    target: isNativeBuild ? ['chrome80', 'es2020'] : 'baseline-widely-available',
   },
   server: {
     host: '0.0.0.0',

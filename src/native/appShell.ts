@@ -4,6 +4,7 @@ import { Keyboard, KeyboardResize } from '@capacitor/keyboard';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { EdgeToEdge } from '@capawesome/capacitor-android-edge-to-edge-support';
+import { markAppBooted } from '../lib/bootSplash';
 import { isNativeApp } from './platform';
 import { listenNotificationDeepLinks } from './reminders';
 import { ttsAdapter } from './tts';
@@ -15,23 +16,26 @@ interface ShellNavigation {
   navigate: (path: string) => void;
 }
 
-export async function initializeNativeShell(): Promise<void> {
+/**
+ * Arranque nativo NÃO-BLOQUEANTE:
+ * - Esconde o SplashScreen imediatamente (com retry de segurança a 1,5s);
+ * - Plugins cosméticos (EdgeToEdge, StatusBar, Keyboard) correm isolados com `.catch()` individual:
+ *   nenhum deles pode impedir o splash de fechar ou deixar a app presa.
+ */
+export function initializeNativeShell(): void {
   if (!isNativeApp()) return;
-  try {
-    await EdgeToEdge.enable();
-    await EdgeToEdge.setBackgroundColor({ color: '#4A0D18' });
-    await StatusBar.setOverlaysWebView({ overlay: true });
-    await StatusBar.setStyle({ style: Style.Dark });
-    await Keyboard.setResizeMode({ mode: KeyboardResize.Native });
-  } catch {
-    // Plugins opcionais em ambientes parciais
-  } finally {
-    try {
-      await SplashScreen.hide();
-    } catch {
-      // noop
-    }
-  }
+
+  markAppBooted();
+  void SplashScreen.hide({ fadeOutDuration: 200 }).catch(() => {});
+  window.setTimeout(() => {
+    void SplashScreen.hide({ fadeOutDuration: 150 }).catch(() => {});
+  }, 1500);
+
+  void EdgeToEdge.enable().catch(() => {});
+  void EdgeToEdge.setBackgroundColor({ color: '#4A0D18' }).catch(() => {});
+  void StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
+  void StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
+  void Keyboard.setResizeMode({ mode: KeyboardResize.Native }).catch(() => {});
 }
 
 /** Liga botão físico/gesto "Voltar" do Android, deep links de notificação e paragem de TTS ao sair. */
@@ -74,9 +78,9 @@ export function useNativeAppShell(nav: ShellNavigation, dark: boolean): void {
     const stopNotif = listenNotificationDeepLinks(nav.navigate);
 
     return () => {
-      void backSub.then((h) => h.remove());
-      void stateSub.then((h) => h.remove());
-      void urlSub.then((h) => h.remove());
+      void backSub.then((h) => h.remove()).catch(() => {});
+      void stateSub.then((h) => h.remove()).catch(() => {});
+      void urlSub.then((h) => h.remove()).catch(() => {});
       stopNotif();
     };
     // nav é estável por uso de refs no chamador
@@ -85,8 +89,8 @@ export function useNativeAppShell(nav: ShellNavigation, dark: boolean): void {
 
   useEffect(() => {
     if (!isNativeApp()) return;
-    void StatusBar.setStyle({ style: dark ? Style.Dark : Style.Dark });
-    void EdgeToEdge.setStatusBarColor({ color: dark ? '#041024' : '#4A0D18' });
-    void EdgeToEdge.setNavigationBarColor({ color: dark ? '#06142E' : '#F5EAD2' });
+    void StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
+    void EdgeToEdge.setStatusBarColor({ color: dark ? '#041024' : '#4A0D18' }).catch(() => {});
+    void EdgeToEdge.setNavigationBarColor({ color: dark ? '#06142E' : '#F5EAD2' }).catch(() => {});
   }, [dark]);
 }

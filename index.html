@@ -34,26 +34,154 @@
       #boot-splash {
         position: fixed; inset: 0; z-index: 9999;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 18px; background: radial-gradient(circle at 50% 38%, #102A54 0%, #06142E 70%);
+        gap: 18px; padding: 24px; text-align: center;
+        background: radial-gradient(circle at 50% 38%, #102A54 0%, #06142E 70%);
         color: #F5EAD2; font-family: Georgia, serif; transition: opacity 240ms ease;
       }
-      #boot-splash.hidden { opacity: 0; pointer-events: none; }
+      #boot-splash.hidden { opacity: 0; pointer-events: none; visibility: hidden; }
       #boot-splash img { width: 108px; height: 108px; border-radius: 26px; box-shadow: 0 12px 36px rgba(0,0,0,.4); }
-      #boot-splash span { letter-spacing: .06em; font-size: 1.15rem; color: #E6C16A; }
+      #boot-splash .boot-title { letter-spacing: .06em; font-size: 1.15rem; color: #E6C16A; }
+      #boot-splash .boot-error-box { max-width: 520px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+      #boot-splash .boot-error-detail {
+        font-family: monospace; font-size: 11px; line-height: 1.45; color: #F5EAD2;
+        background: rgba(0,0,0,.35); border: 1px solid rgba(230,193,106,.3); border-radius: 10px;
+        padding: 10px 12px; max-height: 180px; overflow: auto; word-break: break-word; text-align: left; width: 100%;
+      }
+      #boot-splash .boot-retry {
+        min-height: 46px; padding: 0 22px; border-radius: 12px; border: 0;
+        background: #D4A548; color: #06142E; font-weight: 700; font-size: 15px; cursor: pointer;
+      }
     </style>
   </head>
   <body>
     <div id="boot-splash" aria-hidden="true">
       <img src="/brand/epignosis-mark.webp" alt="" />
-      <span>Epignósis Koiné</span>
+      <span class="boot-title">Epignósis Koiné</span>
     </div>
     <div id="root"></div>
-    <script>
-      // Aplica tema antes da pintura inicial para evitar flash de tema errado
-      try {
-        var saved = localStorage.getItem('ek-settings');
-        if (saved && JSON.parse(saved).theme === 'dark') document.documentElement.classList.add('dark');
-      } catch (e) {}
+    <script id="ek-boot-watchdog">
+      // ES5 PURO de propósito: tem de correr mesmo em Android System WebViews antigos.
+      // 1) Aplica o tema antes da pintura inicial.
+      // 2) Se o bundle JS falhar (WebView desatualizado, erro de asset ou exceção no arranque),
+      //    NUNCA deixa o utilizador preso num splash silencioso: mostra o erro e botão de recarregar.
+      (function () {
+        window.__EK_BOOTED__ = false;
+        window.__EK_BOOT_ERRORS__ = [];
+
+        try {
+          var saved = localStorage.getItem('ek-settings');
+          if (saved && JSON.parse(saved).theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+
+        function forceNativeSplashHide() {
+          try {
+            var cap = window.Capacitor;
+            if (cap && cap.Plugins && cap.Plugins.SplashScreen && cap.Plugins.SplashScreen.hide) {
+              var p = cap.Plugins.SplashScreen.hide({ fadeOutDuration: 150 });
+              if (p && typeof p['catch'] === 'function') p['catch'](function () {});
+            }
+          } catch (e) {}
+        }
+
+        function describeError(err) {
+          if (!err) return '';
+          if (typeof err === 'string') return err;
+          if (err.message) {
+            var m = String(err.message);
+            return err.name && m.indexOf(err.name) === -1 ? err.name + ': ' + m : m;
+          }
+          if (err.reason) return describeError(err.reason);
+          try { return String(err); } catch (e) { return 'Erro desconhecido'; }
+        }
+
+        function recordBootError(msg) {
+          if (!msg) return;
+          window.__EK_BOOT_ERRORS__.push(msg);
+          if (window.__EK_BOOT_ERRORS__.length > 4) window.__EK_BOOT_ERRORS__.shift();
+        }
+
+        function renderBootFailure() {
+          if (window.__EK_BOOTED__) return;
+          forceNativeSplashHide();
+          var splash = document.getElementById('boot-splash');
+          if (!splash || document.getElementById('boot-retry')) return;
+          splash.className = '';
+          splash.setAttribute('aria-hidden', 'false');
+
+          var box = document.createElement('div');
+          box.className = 'boot-error-box';
+
+          var heading = document.createElement('div');
+          heading.className = 'boot-title';
+          heading.textContent = 'Não foi possível iniciar o Epignósis Koiné';
+          box.appendChild(heading);
+
+          var hint = document.createElement('div');
+          hint.style.fontSize = '13px';
+          hint.style.lineHeight = '1.5';
+          hint.textContent =
+            'Toque em "Tentar novamente". Se continuar, atualize o "Android System WebView" e o Google Chrome na Play Store e volte a abrir a app.';
+          box.appendChild(hint);
+
+          if (window.__EK_BOOT_ERRORS__.length > 0) {
+            var detail = document.createElement('pre');
+            detail.className = 'boot-error-detail';
+            detail.id = 'boot-error-detail';
+            detail.textContent = window.__EK_BOOT_ERRORS__.join('\n');
+            box.appendChild(detail);
+          }
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.id = 'boot-retry';
+          btn.className = 'boot-retry';
+          btn.textContent = 'Tentar novamente';
+          btn.onclick = function () { window.location.reload(); };
+          box.appendChild(btn);
+
+          splash.innerHTML = '';
+          splash.appendChild(box);
+        }
+
+        window.__EK_SHOW_BOOT_FAILURE__ = renderBootFailure;
+
+        window.addEventListener(
+          'error',
+          function (ev) {
+            if (window.__EK_BOOTED__) return;
+            var target = ev.target;
+            if (target && target !== window && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
+              var src = target.src || target.href || 'recurso local';
+              recordBootError('Falha ao carregar ' + src);
+              renderBootFailure();
+              return;
+            }
+            var msg = describeError(ev.error || ev.message);
+            if (ev.filename) msg += ' (' + ev.filename + ':' + ev.lineno + ')';
+            recordBootError(msg);
+            // SyntaxError em bundle ES module impede main.tsx de correr: mostra já o diagnóstico.
+            if (ev.error && ev.error.name === 'SyntaxError') {
+              renderBootFailure();
+            }
+          },
+          true
+        );
+
+        window.addEventListener('unhandledrejection', function (ev) {
+          if (window.__EK_BOOTED__) return;
+          recordBootError('Promise rejeitada: ' + describeError(ev.reason));
+        });
+
+        window.setTimeout(function () {
+          forceNativeSplashHide();
+          if (!window.__EK_BOOTED__) {
+            recordBootError('Tempo limite de arranque excedido (bundle não sinalizou __EK_BOOTED__).');
+            renderBootFailure();
+          }
+        }, 5000);
+      })();
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,3 +1,7 @@
+import { CORPUS_LEXICON_SUPPLEMENT } from './corpusLexiconSupplement';
+import { normalizeGreekNFC } from '../lib/greekOrthography';
+import { getSrsKey } from '../lib/sm2';
+
 export interface LexiconEntry {
   lemma: string;
   strongs: string;
@@ -11,7 +15,7 @@ export interface LexiconEntry {
   exampleGreek: string;
 }
 
-export const INITIAL_LEXICON: LexiconEntry[] = [
+const CORE_LEXICON: LexiconEntry[] = [
   // Núcleo 50+ no NT (cobrem ~80% do texto)
   {
     lemma: 'ὁ, ἡ, τό',
@@ -553,10 +557,30 @@ export const INITIAL_LEXICON: LexiconEntry[] = [
     strongs: 'G1967',
     transliteration: 'epiousios',
     glossPt: 'necessário para hoje / do dia seguinte',
-    definitionPt: 'Famoso hapax legomenon da Oração do Pai Nosso (Mt 6:11 / Lc 11:3): o pão suficiente para a subsistência diária.',
+    definitionPt: 'Dis legomenon no NT (Mt 6:11 / Lc 11:3; raríssimo na literatura grega antiga): o pão suficiente para a subsistência diária ou do dia que vem.',
     pos: 'Adjetivo',
     freqNT: 2,
     exampleRef: 'Mt 6:11',
     exampleGreek: 'τὸν ἄρτον ἡμῶν τὸν ἐπιούσιον',
   },
 ];
+
+function buildUnifiedLexicon(): LexiconEntry[] {
+  const byKey = new Map<string, LexiconEntry>();
+  for (const entry of [...CORE_LEXICON, ...CORPUS_LEXICON_SUPPLEMENT]) {
+    const lemma = normalizeGreekNFC(entry.lemma);
+    const strongs = getSrsKey(entry.strongs, lemma);
+    if (!byKey.has(strongs)) {
+      byKey.set(strongs, {
+        ...entry,
+        lemma,
+        strongs,
+        exampleGreek: normalizeGreekNFC(entry.exampleGreek),
+      });
+    }
+  }
+  return [...byKey.values()];
+}
+
+/** Léxico unificado e deduplicado por Strong (núcleo + todos os lemas do corpus SBLGNT). */
+export const INITIAL_LEXICON: LexiconEntry[] = buildUnifiedLexicon();

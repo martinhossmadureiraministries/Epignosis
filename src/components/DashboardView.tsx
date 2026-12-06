@@ -1,575 +1,340 @@
-import React, { useMemo, useState } from 'react';
-import type { User } from 'firebase/auth';
+import { useMemo } from 'react';
 import {
+  ArrowRight,
   Award,
   BookOpen,
-  CheckCircle2,
-  Cloud,
+  Brain,
+  CalendarCheck,
   Flame,
-  Layers,
-  Lock,
-  LogIn,
-  LogOut,
-  RefreshCw,
+  Gamepad2,
+  GraduationCap,
+  PenLine,
+  ScrollText,
+  Sparkles,
+  Volume2,
 } from 'lucide-react';
-import { COURSE_MODULES } from '../data/courseData';
-import type { LexiconEntry } from '../data/lexiconData';
-import type {
-  BlindTranslationRecord,
-  DailyActivityRecord,
-  GameStatRecord,
-  LessonProgressRecord,
-} from '../db/koineDb';
-import {
-  buildDailySeries,
-  calculateModuleProficiencies,
-  calculateStreak,
-  evaluateBadges,
-} from '../lib/dashboardMetrics';
-import { InternalLink } from '../lib/router';
-import { isCardDue, type SrsCardState } from '../lib/sm2';
+import { Link } from 'react-router';
+import { useSettings } from '../contexts/SettingsContext';
+import { ALL_LESSONS, ALL_MODULES, getContinueLocation, getLessonRecord, isLessonCompleted } from '../data/curriculum';
+import { toLocalDateKey } from '../db/koineDb';
+import { useProgress } from '../hooks/useProgress';
+import { buildDailySeries, calculateModuleProficiencies, calculateStreak, evaluateBadges } from '../lib/dashboardMetrics';
+import { isCardDue } from '../lib/sm2';
+import { getWordOfTheDay } from '../lib/wordOfTheDay';
+import { ttsAdapter } from '../native/tts';
+import heroImg from '../assets/images/koine-manuscript-hero.webp';
+import { Card, Pill, ProgressBar } from './ui/primitives';
 
-interface DashboardViewProps {
-  user: User | null;
-  authLoading: boolean;
-  syncing: boolean;
-  lastSyncedAt: number | null;
-  syncMessage: string | null;
-  authError: string | null;
-  onSignInGoogle: () => Promise<void>;
-  onSignOut: () => Promise<void>;
-  onSyncNow: () => Promise<void>;
-  lexicon: LexiconEntry[];
-  srsCards: Record<string, SrsCardState>;
-  completedLessons: Record<string, LessonProgressRecord>;
-  blindTranslations: Record<string, BlindTranslationRecord>;
-  gameStats: Record<string, GameStatRecord>;
-  dailyActivity: Record<string, DailyActivityRecord>;
-}
+const QUICK_LINKS = [
+  { to: '/vocabulario/sm2', icon: Brain, label: 'Revisão SM-2', desc: 'Cartões Strong devidos hoje' },
+  { to: '/vocabulario/interlinear', icon: ScrollText, label: 'Leitor Interlinear', desc: 'SBLGNT palavra por palavra' },
+  { to: '/traducao', icon: PenLine, label: 'Tradução às Cegas', desc: 'Traduza antes de ver o gabarito' },
+  { to: '/jogos', icon: Gamepad2, label: 'Arena de Jogos', desc: '8 treinos interativos' },
+];
 
-export const DashboardView: React.FC<DashboardViewProps> = ({
-  user,
-  authLoading,
-  syncing,
-  lastSyncedAt,
-  syncMessage,
-  authError,
-  onSignInGoogle,
-  onSignOut,
-  onSyncNow,
-  lexicon,
-  srsCards,
-  completedLessons,
-  blindTranslations,
-  gameStats,
-  dailyActivity,
-}) => {
-  const [chartDays, setChartDays] = useState<7 | 14>(14);
-  const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null);
+export default function DashboardView() {
+  const { snapshot } = useProgress();
+  const { settings } = useSettings();
+  const todayKey = useMemo(() => toLocalDateKey(), []);
 
-  const dailySeries = useMemo(
-    () => buildDailySeries(dailyActivity, chartDays),
-    [dailyActivity, chartDays]
+  const { entry: wotd } = useMemo(() => getWordOfTheDay(todayKey), [todayKey]);
+  const continueInfo = useMemo(
+    () => getContinueLocation(snapshot.completedLessons),
+    [snapshot.completedLessons],
   );
-
-  const activeDay = useMemo(() => {
-    if (selectedDayKey) {
-      const found = dailySeries.find((d) => d.dateKey === selectedDayKey);
-      if (found) return found;
-    }
-    return dailySeries[dailySeries.length - 1];
-  }, [dailySeries, selectedDayKey]);
-
-  const maxChartTotal = useMemo(
-    () => Math.max(4, ...dailySeries.map((d) => d.totalActions)),
-    [dailySeries]
+  const lessonsDone = useMemo(
+    () => ALL_LESSONS.filter((l) => isLessonCompleted(snapshot.completedLessons, l)).length,
+    [snapshot.completedLessons],
   );
-
-  const streak = useMemo(() => calculateStreak(dailyActivity), [dailyActivity]);
-
-  const moduleProficiencies = useMemo(
-    () => calculateModuleProficiencies(COURSE_MODULES, completedLessons, lexicon, srsCards),
-    [completedLessons, lexicon, srsCards]
+  const streak = useMemo(
+    () => calculateStreak(snapshot.dailyActivity, new Date()),
+    [snapshot.dailyActivity],
   );
-
+  const dueCount = useMemo(
+    () => Object.values(snapshot.srsCards).filter((c) => Boolean(c.lastReviewed) && isCardDue(c)).length,
+    [snapshot.srsCards],
+  );
+  const newCardsCount = useMemo(
+    () => snapshot.lexicon.filter((e) => !snapshot.srsCards[e.strongs]?.lastReviewed).length,
+    [snapshot.lexicon, snapshot.srsCards],
+  );
+  const dailySeries = useMemo(() => buildDailySeries(snapshot.dailyActivity, 7), [snapshot.dailyActivity]);
+  const maxDailyActions = Math.max(1, ...dailySeries.map((d) => d.totalActions));
+  const proficiencies = useMemo(
+    () => calculateModuleProficiencies(ALL_MODULES, snapshot.completedLessons, snapshot.lexicon, snapshot.srsCards),
+    [snapshot.completedLessons, snapshot.lexicon, snapshot.srsCards],
+  );
   const badges = useMemo(
     () =>
       evaluateBadges({
-        modules: COURSE_MODULES,
-        completedLessons,
-        lexicon,
-        srsCards,
-        blindTranslations,
-        gameStats,
-        dailyActivity,
+        modules: ALL_MODULES,
+        completedLessons: snapshot.completedLessons,
+        lexicon: snapshot.lexicon,
+        srsCards: snapshot.srsCards,
+        blindTranslations: snapshot.blindTranslations,
+        gameStats: snapshot.gameStats,
+        dailyActivity: snapshot.dailyActivity,
       }),
-    [completedLessons, lexicon, srsCards, blindTranslations, gameStats, dailyActivity]
+    [snapshot],
   );
+  const unlockedBadges = badges.filter((b) => b.unlocked).length;
+  const dailySaved = snapshot.dailyChallenges[todayKey];
+  const overallPct = ALL_LESSONS.length ? Math.round((lessonsDone / ALL_LESSONS.length) * 100) : 0;
 
-  const unlockedCount = badges.filter((b) => b.unlocked).length;
-  const totalLessons = COURSE_MODULES.reduce((acc, m) => acc + m.lessons.length, 0);
-  const completedCount = Object.values(completedLessons).filter((l) => l.completed).length;
-  const reviewedStrongsCount = Object.values(srsCards).filter(
-    (c) => c.repetitions >= 1 || Boolean(c.lastReviewed)
-  ).length;
-  const masteredStrongsCount = Object.values(srsCards).filter(
-    (c) => c.repetitions >= 2 && c.interval >= 6
-  ).length;
-  const dueCount = lexicon.filter((e) => isCardDue(srsCards[e.lemma])).length;
+  const continueRecord = getLessonRecord(snapshot.completedLessons, continueInfo.location.lesson);
 
   return (
-    <div className="space-y-8" data-testid="dashboard-view">
-      {/* Top Header + Firebase Account & Sync */}
-      <section className="border-b border-[#E5E0D8] dark:border-slate-800 pb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div>
-          <p className="text-xs font-medium text-[#B45309] dark:text-amber-400">
-            Painel Acadêmico & Sincronização em Nuvem
-          </p>
-          <h1 className="font-display text-3xl md:text-4xl font-bold text-[#1C1917] dark:text-white mt-1">
-            Dashboard de Proficiência Koiné
-          </h1>
-          <p className="mt-1.5 text-sm text-[#57534E] dark:text-slate-400">
-            Acompanhe sua evolução diária, domínio por módulo, vocabulário Strong (SM-2) e emblemas conquistados.
-          </p>
-        </div>
+    <div className="space-y-6">
+      {/* HERO — Códice & Scriptorium */}
+      <section className="relative overflow-hidden rounded-3xl border border-navy-border bg-navy text-parchment shadow-lg">
+        <img
+          src={heroImg}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-35 mix-blend-luminosity"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#06142E] via-[#06142E]/90 to-[#4A0D18]/55" />
+        <div className="relative z-10 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-6 items-center">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Pill tone="gold">Scriptorium · v1.0.0</Pill>
+              {snapshot.placementLevel && <Pill tone="neutral">Nível recomendado: {snapshot.placementLevel}</Pill>}
+            </div>
+            <div>
+              <p className="font-greek text-2xl sm:text-3xl text-gold-light">ἐπίγνωσις τῆς ἀληθείας</p>
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.08] mt-1 [text-wrap:balance]">
+                Bem-vindo ao seu Scriptorium, {settings.displayName}.
+              </h1>
+              <p className="mt-2 text-sm sm:text-base text-on-dark-muted max-w-xl leading-relaxed">
+                Leia o Novo Testamento no grego original: fonética, morfologia, sintaxe exegética e crítica textual — 100% offline.
+              </p>
+            </div>
 
-        {/* Firebase Auth & Sync Card */}
-        <div
-          data-testid="firebase-auth-card"
-          className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 lg:min-w-[360px] max-w-md"
-        >
-          {authLoading ? (
-            <p className="text-xs text-[#57534E] dark:text-slate-400">
-              Verificando sessão Firebase...
-            </p>
-          ) : user ? (
-            <div className="space-y-3">
+            <div className="rounded-2xl border border-white/15 bg-white/[0.06] backdrop-blur-sm p-4 max-w-xl">
+              <div className="flex items-center justify-between gap-2 text-xs text-on-dark-muted">
+                <span>
+                  Continuar · Nível {continueInfo.location.level.number} · {continueInfo.location.lesson.code}
+                </span>
+                <span>{lessonsDone}/{ALL_LESSONS.length} lições</span>
+              </div>
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-parchment mt-1">
+                {continueInfo.location.lesson.title}
+              </h2>
+              <ProgressBar value={overallPct} className="mt-2.5" label="Progresso global do curso" />
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <Link
+                  to={continueInfo.path}
+                  className="tap-target inline-flex items-center gap-2 rounded-xl bg-gold px-5 text-sm font-bold text-navy hover:bg-gold-light transition-colors shadow"
+                >
+                  {continueRecord?.completed ? 'Rever lição' : lessonsDone === 0 ? 'Começar agora' : 'Continuar lição'}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  to="/nivelamento"
+                  className="tap-target inline-flex items-center gap-2 rounded-xl border border-white/25 px-4 text-xs font-semibold text-parchment hover:bg-white/10"
+                >
+                  <GraduationCap className="h-4 w-4" />
+                  {snapshot.placementLevel ? 'Refazer nivelamento' : 'Teste de nivelamento (10 Qs)'}
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Cartões diários */}
+          <div className="grid grid-cols-1 gap-3">
+            <Link
+              to="/jogos/palavra-do-dia"
+              className="group rounded-2xl border border-gold/35 bg-[#2B0710]/75 backdrop-blur-sm p-4 hover:border-gold transition-colors"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold-light">
+                  Palavra do Dia · {wotd.strongs}
+                </span>
+                <button
+                  type="button"
+                  aria-label={`Ouvir ${wotd.lemma}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    void ttsAdapter.speak({ text: wotd.lemma, lang: 'el-GR', fallbackSystem: settings.pronunciation });
+                  }}
+                  className="h-9 w-9 rounded-lg border border-gold/30 text-gold-light inline-flex items-center justify-center hover:bg-white/10"
+                >
+                  <Volume2 className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="mt-1 flex items-baseline gap-3 flex-wrap">
+                <span className="font-greek text-4xl font-bold text-parchment">{wotd.lemma}</span>
+                <span className="font-display italic text-lg text-gold-light">{wotd.transliteration}</span>
+              </div>
+              <p className="text-sm text-parchment/85 mt-1 line-clamp-1">{wotd.glossPt}</p>
+              <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-gold-light group-hover:underline">
+                Ver nota exegética <ArrowRight className="h-3 w-3" />
+              </span>
+            </Link>
+
+            <Link
+              to="/jogos/diario"
+              className="group rounded-2xl border border-white/15 bg-[#0D2142]/85 backdrop-blur-sm p-4 hover:border-gold/60 transition-colors"
+            >
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  {user.photoURL ? (
-                    <img
-                      src={user.photoURL}
-                      alt={user.displayName ?? 'Foto do perfil'}
-                      referrerPolicy="no-referrer"
-                      className="h-9 w-9 rounded-full border border-[#E5E0D8] dark:border-slate-700 shrink-0"
-                    />
-                  ) : (
-                    <div className="h-9 w-9 rounded-full bg-[#1D4E89] text-white flex items-center justify-center text-xs font-bold shrink-0">
-                      {(user.displayName ?? user.email ?? 'K')[0].toUpperCase()}
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <div className="text-sm font-bold text-[#1C1917] dark:text-white truncate">
-                      {user.displayName || 'Estudante Koiné'}
-                    </div>
-                    <div className="text-xs text-[#57534E] dark:text-slate-400 truncate">
-                      {user.email}
-                    </div>
-                  </div>
-                </div>
-                <Cloud className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={syncing}
-                  onClick={onSyncNow}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#1D4E89] disabled:opacity-50 px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#163C6A] transition-colors"
-                >
-                  <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
-                  {syncing ? 'Sincronizando...' : 'Sincronizar Agora'}
-                </button>
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8D1C5] dark:border-slate-700 px-3 py-2 text-xs font-semibold text-[#57534E] dark:text-slate-300 hover:bg-[#FAF8F4] dark:hover:bg-slate-800 transition-colors"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Sair
-                </button>
-              </div>
-
-              {(syncMessage || lastSyncedAt) && (
-                <p className="text-[11px] text-[#57534E] dark:text-slate-400">
-                  {syncMessage
-                    ? syncMessage
-                    : `Sincronizado às ${new Date(lastSyncedAt!).toLocaleTimeString('pt-BR', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}`}
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h2 className="text-sm font-bold text-[#1C1917] dark:text-white">
-                    Sincronização Multi-Dispositivo
-                  </h2>
-                  <p className="mt-0.5 text-xs text-[#57534E] dark:text-slate-400 leading-relaxed">
-                    Conecte sua conta Google para salvar seu progresso na nuvem e continuar em qualquer smartphone.
-                  </p>
-                </div>
-                <Cloud className="h-4 w-4 text-[#1D4E89] dark:text-blue-400 shrink-0 mt-0.5" />
-              </div>
-
-              <button
-                type="button"
-                onClick={onSignInGoogle}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#1D4E89] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#163C6A] transition-colors"
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                Entrar com Google para Sincronizar
-              </button>
-            </div>
-          )}
-
-          {authError && (
-            <p className="mt-2 text-xs text-red-700 dark:text-red-400">{authError}</p>
-          )}
-        </div>
-      </section>
-
-      {/* 4 Summary Metric Cards */}
-      <section aria-label="Indicadores Gerais" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-          <div className="flex items-center justify-between gap-2 text-xs text-[#57534E] dark:text-slate-400">
-            <span>Léxico Strong</span>
-            <Layers className="h-4 w-4 text-[#1D4E89] dark:text-blue-400 shrink-0" />
-          </div>
-          <div className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#1C1917] dark:text-white">
-            {reviewedStrongsCount}/{lexicon.length}
-          </div>
-          <p className="mt-1 text-xs text-[#57534E] dark:text-slate-400 tabular-nums">
-            {masteredStrongsCount} dominadas (intervalo ≥ 6d)
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-          <div className="flex items-center justify-between text-xs text-[#57534E] dark:text-slate-400">
-            <span>Revisões Pendentes</span>
-            <BookOpen className="h-4 w-4 text-[#B45309] dark:text-amber-400" />
-          </div>
-          <div className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#B45309] dark:text-amber-400">
-            {dueCount}
-          </div>
-          <InternalLink
-            href="/laboratorio/vocabulario-sm2"
-            className="mt-1 inline-block text-xs font-semibold text-[#1D4E89] dark:text-blue-400 hover:underline"
-          >
-            Revisar vocabulário SM-2 →
-          </InternalLink>
-        </div>
-
-        <div className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-          <div className="flex items-center justify-between text-xs text-[#57534E] dark:text-slate-400">
-            <span>Lições Concluídas</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-          </div>
-          <div className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#1C1917] dark:text-white">
-            {completedCount}/{totalLessons}
-          </div>
-          <InternalLink
-            href="/curso"
-            className="mt-1 inline-block text-xs font-semibold text-[#1D4E89] dark:text-blue-400 hover:underline"
-          >
-            Continuar currículo →
-          </InternalLink>
-        </div>
-
-        <div className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
-          <div className="flex items-center justify-between text-xs text-[#57534E] dark:text-slate-400">
-            <span>Sequência Diária</span>
-            <Flame className="h-4 w-4 text-[#B45309] dark:text-amber-400" />
-          </div>
-          <div className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#1C1917] dark:text-white">
-            {streak} {streak === 1 ? 'dia' : 'dias'}
-          </div>
-          <p className="mt-1 text-xs text-[#57534E] dark:text-slate-400 tabular-nums">
-            {unlockedCount}/{badges.length} emblemas desbloqueados
-          </p>
-        </div>
-      </section>
-
-      {/* Daily Progress Chart & Selected Day Breakdown */}
-      <section
-        aria-label="Gráfico de Progresso Diário"
-        className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-6"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E0D8] dark:border-slate-800 pb-4">
-          <div>
-            <h2 className="font-display text-2xl font-bold text-[#1C1917] dark:text-white">
-              Progresso Diário de Estudo
-            </h2>
-            <p className="text-xs text-[#57534E] dark:text-slate-400 mt-0.5">
-              Histórico local e sincronizado de revisões Strong (SM-2), lições, traduções e jogos.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-1 rounded-lg border border-[#E5E0D8] dark:border-slate-800 bg-[#FAF8F4] dark:bg-slate-950 p-1">
-            {([7, 14] as const).map((days) => (
-              <button
-                key={days}
-                type="button"
-                onClick={() => setChartDays(days)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  chartDays === days
-                    ? 'bg-[#1D4E89] text-white'
-                    : 'text-[#57534E] dark:text-slate-300 hover:text-[#1C1917]'
-                }`}
-              >
-                Últimos {days} dias
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Interactive Column Chart */}
-        <div className="mt-6" data-testid="daily-progress-chart">
-          <div className="grid grid-cols-7 sm:grid-cols-14 gap-2 items-end min-h-[176px] pt-4">
-            {dailySeries.map((day) => {
-              const revH = Math.round((day.reviewsCount / maxChartTotal) * 100);
-              const lesH = Math.round(((day.lessonsCompleted * 3) / maxChartTotal) * 100);
-              const extraH = Math.round(
-                ((day.translationsSaved * 2 + day.gamesPlayed) / maxChartTotal) * 100
-              );
-              const isSelected = activeDay?.dateKey === day.dateKey;
-              return (
-                <button
-                  key={day.dateKey}
-                  type="button"
-                  onClick={() => setSelectedDayKey(day.dateKey)}
-                  aria-label={`${day.shortLabel}: ${day.reviewsCount} revisões, ${day.lessonsCompleted} lições`}
-                  className={`group flex flex-col items-center justify-end h-24 sm:h-40 rounded-lg px-1 py-1 transition-colors ${
-                    isSelected
-                      ? 'bg-[#EEF4FB] dark:bg-blue-950/30'
-                      : 'hover:bg-[#FAF8F4] dark:hover:bg-slate-800/50'
-                  } ${chartDays === 7 ? 'col-span-1 sm:col-span-2' : ''}`}
-                >
-                  <div className="w-full max-w-[26px] flex-1 flex flex-col justify-end gap-0.5">
-                    {day.totalActions === 0 ? (
-                      <div className="w-full h-1 rounded-full bg-[#E5E0D8] dark:bg-slate-800" />
-                    ) : (
-                      <>
-                        {extraH > 0 && (
-                          <div
-                            style={{ height: `${Math.max(8, extraH)}%` }}
-                            className="w-full rounded-t bg-[#B45309] dark:bg-amber-500"
-                          />
-                        )}
-                        {lesH > 0 && (
-                          <div
-                            style={{ height: `${Math.max(8, lesH)}%` }}
-                            className="w-full bg-emerald-700 dark:bg-emerald-500"
-                          />
-                        )}
-                        {revH > 0 && (
-                          <div
-                            style={{ height: `${Math.max(8, revH)}%` }}
-                            className="w-full rounded-b bg-[#1D4E89] dark:bg-blue-400"
-                          />
-                        )}
-                      </>
-                    )}
-                  </div>
-                  <span className="mt-2 font-mono text-[10px] tabular-nums text-[#57534E] dark:text-slate-400">
-                    {day.shortLabel}
+                <div className="flex items-center gap-3">
+                  <span className="h-11 w-11 rounded-xl bg-gold/15 text-gold-light inline-flex items-center justify-center shrink-0">
+                    <CalendarCheck className="h-5 w-5" />
                   </span>
-                </button>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-on-dark-muted">
+                      Desafio Diário · 7 perguntas
+                    </p>
+                    <p className="font-display text-xl font-bold text-parchment">
+                      {dailySaved ? `${dailySaved.score}/${dailySaved.totalItems} hoje (+${dailySaved.xpAwarded} XP)` : 'Ainda por jogar hoje'}
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="h-4 w-4 text-gold-light group-hover:translate-x-0.5 transition-transform" />
+              </div>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* KPIs reais do IndexedDB */}
+      <section aria-label="Resumo de progresso" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { icon: Sparkles, label: 'XP Total', value: snapshot.xpTotal.toLocaleString('pt-PT'), sub: 'Economia anti-farm ativa' },
+          { icon: Flame, label: 'Sequência', value: `${streak} ${streak === 1 ? 'dia' : 'dias'}`, sub: `Recorde: ${Math.max(streak, snapshot.longestStreak)} dias` },
+          { icon: Brain, label: 'SM-2 devidos', value: String(dueCount), sub: `${newCardsCount} novos por estrear no léxico` },
+          { icon: BookOpen, label: 'Lições', value: `${lessonsDone}/${ALL_LESSONS.length}`, sub: `${ALL_MODULES.length} módulos · 5 níveis` },
+        ].map((kpi) => (
+          <Card key={kpi.label} className="p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-muted">{kpi.label}</span>
+              <kpi.icon className="h-4 w-4 text-burgundy dark:text-gold" />
+            </div>
+            <p className="font-display text-3xl font-bold text-fg mt-1 tabular-nums">{kpi.value}</p>
+            <p className="text-[11px] text-muted mt-0.5">{kpi.sub}</p>
+          </Card>
+        ))}
+      </section>
+
+      {/* Atalhos rápidos */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {QUICK_LINKS.map((q) => (
+          <Link
+            key={q.to}
+            to={q.to}
+            className="group rounded-2xl border border-line bg-card p-4 hover:border-burgundy/50 dark:hover:border-gold/60 transition-colors"
+          >
+            <span className="h-10 w-10 rounded-xl bg-burgundy-soft text-burgundy dark:bg-gold/15 dark:text-gold inline-flex items-center justify-center">
+              <q.icon className="h-5 w-5" />
+            </span>
+            <h3 className="font-display text-lg font-bold text-fg mt-2.5 flex items-center justify-between gap-1">
+              {q.label}
+              <ArrowRight className="h-4 w-4 text-muted group-hover:translate-x-0.5 transition-transform" />
+            </h3>
+            <p className="text-xs text-muted mt-0.5">{q.desc}</p>
+          </Link>
+        ))}
+      </section>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Atividade dos últimos 7 dias */}
+        <Card className="p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-fg">Ritmo do Escriba</h2>
+              <p className="text-xs text-muted">Ações de estudo nos últimos 7 dias (revisões, lições, traduções e jogos)</p>
+            </div>
+            <Pill tone="gold">{dailySeries.reduce((a, d) => a + d.totalActions, 0)} ações</Pill>
+          </div>
+          <div className="grid grid-cols-7 gap-2 h-40 items-end pt-2">
+            {dailySeries.map((d) => {
+              const h = d.totalActions === 0 ? 6 : Math.max(14, Math.round((d.totalActions / maxDailyActions) * 100));
+              return (
+                <div key={d.dateKey} className="flex flex-col items-center justify-end h-full gap-1.5">
+                  <span className="font-mono text-[11px] text-fg font-semibold">{d.totalActions || ''}</span>
+                  <div
+                    title={`${d.dateKey}: ${d.reviewsCount} revisões, ${d.lessonsCompleted} lições, ${d.translationsSaved} traduções, ${d.gamesPlayed} jogos`}
+                    style={{ height: `${h}%` }}
+                    className={`w-full max-w-9 rounded-t-lg transition-all ${
+                      d.totalActions > 0
+                        ? 'bg-gradient-to-t from-burgundy to-gold dark:from-[#7A5312] dark:to-gold-light'
+                        : 'bg-black/10 dark:bg-white/10'
+                    }`}
+                  />
+                  <span className="text-[10px] font-semibold text-muted">{d.shortLabel}</span>
+                </div>
               );
             })}
           </div>
+        </Card>
 
-          {/* Legend & Selected Day Detail Strip */}
-          <div className="mt-5 pt-4 border-t border-[#E5E0D8] dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="flex flex-wrap items-center gap-4 text-[#57534E] dark:text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#1D4E89] dark:bg-blue-400" />
-                Revisões SM-2
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-emerald-700 dark:bg-emerald-500" />
-                Lições
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#B45309] dark:bg-amber-500" />
-                Traduções & Jogos
-              </span>
+        {/* Proficiência por módulo */}
+        <Card className="p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-fg">Proficiência por Módulo</h2>
+              <p className="text-xs text-muted">Combina conclusão (75%), média no quiz (15%) e léxico SM-2 (10%)</p>
             </div>
-
-            {activeDay && (
-              <div className="font-mono text-xs tabular-nums text-[#1C1917] dark:text-slate-200">
-                <strong>{activeDay.shortLabel}</strong>: {activeDay.reviewsCount} rev ·{' '}
-                {activeDay.lessonsCompleted} liç · {activeDay.translationsSaved} trad ·{' '}
-                {activeDay.gamesPlayed} jogos
-              </div>
-            )}
+            <Link to="/licoes" className="text-xs font-bold text-burgundy dark:text-gold hover:underline min-h-9 inline-flex items-center">
+              Ver curso →
+            </Link>
           </div>
-        </div>
-      </section>
-
-      {/* Module Proficiency Section */}
-      <section aria-label="Proficiência por Módulo do Curso" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl font-bold text-[#1C1917] dark:text-white">
-              Nível de Proficiência por Módulo
-            </h2>
-            <p className="text-xs text-[#57534E] dark:text-slate-400">
-              Calculado a partir das lições concluídas, acertos nos questionários e domínio léxico Strong.
-            </p>
-          </div>
-          <InternalLink
-            href="/curso"
-            className="text-xs font-bold text-[#1D4E89] dark:text-blue-400 hover:underline"
-          >
-            Ver currículo completo →
-          </InternalLink>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4" data-testid="module-proficiency-grid">
-          {moduleProficiencies.map((mod) => (
-            <div
-              key={mod.moduleId}
-              className="rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-4"
-            >
-              <div>
+          <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+            {proficiencies.map((p) => (
+              <div key={p.moduleId} className="space-y-1">
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-mono text-[#57534E] dark:text-slate-400">
-                    Módulo {mod.number} · {mod.lessonsDone}/{mod.lessonsTotal} lições
+                  <span className="font-semibold text-fg truncate">
+                    M{p.number} · {p.title}
                   </span>
-                  <span className="font-semibold text-[#1D4E89] dark:text-blue-300">
-                    {mod.levelLabel}
-                  </span>
-                </div>
-
-                <div className="mt-1.5 flex items-baseline justify-between gap-3">
-                  <h3 className="font-display text-xl font-bold text-[#1C1917] dark:text-white">
-                    {mod.title}
-                  </h3>
-                  <span className="font-mono text-lg font-bold tabular-nums text-[#1C1917] dark:text-white">
-                    {mod.proficiencyPct}%
+                  <span className="text-muted shrink-0">
+                    {p.levelLabel} · <strong className="text-fg">{p.proficiencyPct}%</strong>
                   </span>
                 </div>
-
-                <div
-                  className="mt-3 h-2 w-full rounded-full bg-[#FAF8F4] dark:bg-slate-800 overflow-hidden border border-[#E5E0D8]/60 dark:border-slate-700"
-                  role="progressbar"
-                  aria-valuenow={mod.proficiencyPct}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                >
-                  <div
-                    style={{ width: `${mod.proficiencyPct}%` }}
-                    className="h-full rounded-full bg-[#1D4E89] dark:bg-blue-400 transition-all duration-300"
-                  />
-                </div>
+                <ProgressBar value={p.proficiencyPct} className="h-1.5" tone="burgundy" />
               </div>
+            ))}
+          </div>
+        </Card>
+      </div>
 
-              <div className="flex items-center justify-between text-xs pt-2 border-t border-[#E5E0D8]/70 dark:border-slate-800">
-                <span className="text-[#57534E] dark:text-slate-400 font-mono tabular-nums">
-                  Média nos quizzes: {mod.avgQuizScore}%
-                </span>
-                <InternalLink
-                  href={`/curso/${mod.moduleId}`}
-                  className="font-bold text-[#1D4E89] dark:text-blue-400 hover:underline"
-                >
-                  Abrir módulo →
-                </InternalLink>
+      {/* Medalhas */}
+      <Card className="p-5 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-fg inline-flex items-center gap-2">
+              <Award className="h-5 w-5 text-burgundy dark:text-gold" /> Medalhas do Scriptorium
+            </h2>
+            <p className="text-xs text-muted">Conquistas calculadas a partir do seu progresso real local</p>
+          </div>
+          <Pill tone="gold">
+            {unlockedBadges}/{badges.length}
+          </Pill>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {badges.map((b) => (
+            <div
+              key={b.id}
+              className={`rounded-xl border p-3.5 ${
+                b.unlocked
+                  ? 'border-gold/50 bg-gold/10'
+                  : 'border-line bg-card-alt/20 opacity-80'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted">{b.category}</span>
+                {b.unlocked ? <Pill tone="success">Desbloqueada</Pill> : (
+                  <span className="font-mono text-[10px] text-muted">
+                    {b.progressCurrent}/{b.progressTarget}
+                  </span>
+                )}
               </div>
+              <h3 className="font-display text-lg font-bold text-fg mt-1">{b.title}</h3>
+              <p className="text-xs text-muted mt-0.5 leading-snug">{b.description}</p>
             </div>
           ))}
         </div>
-      </section>
-
-      {/* Badges / Emblemas System */}
-      <section aria-label="Sistema de Emblemas" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl font-bold text-[#1C1917] dark:text-white">
-              Emblemas & Conquistas Koiné
-            </h2>
-            <p className="text-xs text-[#57534E] dark:text-slate-400">
-              Desbloqueie emblemas concluindo desafios gramaticais, jogos e metas de vocabulário Strong.
-            </p>
-          </div>
-          <span className="font-mono text-xs font-semibold text-[#B45309] dark:text-amber-400 tabular-nums">
-            {unlockedCount} de {badges.length} conquistados
-          </span>
-        </div>
-
-        <div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
-          data-testid="badges-grid"
-        >
-          {badges.map((badge) => {
-            const pct = Math.min(
-              100,
-              Math.round((badge.progressCurrent / Math.max(1, badge.progressTarget)) * 100)
-            );
-            return (
-              <div
-                key={badge.id}
-                data-unlocked={badge.unlocked ? 'true' : 'false'}
-                className={`rounded-xl border p-5 flex flex-col justify-between gap-3 transition-colors ${
-                  badge.unlocked
-                    ? 'border-[#B45309]/40 bg-[#FEF9EE] dark:bg-amber-950/20 dark:border-amber-700/50'
-                    : 'border-[#E5E0D8] dark:border-slate-800 bg-white dark:bg-slate-900'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-medium text-[#57534E] dark:text-slate-400">
-                      {badge.category}
-                    </span>
-                    {badge.unlocked ? (
-                      <Award className="h-5 w-5 text-[#B45309] dark:text-amber-400 shrink-0" />
-                    ) : (
-                      <Lock className="h-4 w-4 text-[#A8A29E] dark:text-slate-600 shrink-0" />
-                    )}
-                  </div>
-
-                  <h3 className="mt-2 font-display text-lg font-bold text-[#1C1917] dark:text-white">
-                    {badge.title}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#57534E] dark:text-slate-400">
-                    {badge.description}
-                  </p>
-                </div>
-
-                <div className="pt-2 border-t border-[#E5E0D8]/70 dark:border-slate-800">
-                  <div className="flex items-center justify-between text-[11px] font-mono tabular-nums mb-1.5">
-                    <span
-                      className={
-                        badge.unlocked
-                          ? 'font-bold text-[#B45309] dark:text-amber-400'
-                          : 'text-[#57534E] dark:text-slate-400'
-                      }
-                    >
-                      {badge.unlocked ? 'Desbloqueado' : 'Em progresso'}
-                    </span>
-                    <span className="text-[#57534E] dark:text-slate-400">
-                      {badge.progressCurrent}/{badge.progressTarget}
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full rounded-full bg-[#E5E0D8] dark:bg-slate-800 overflow-hidden">
-                    <div
-                      style={{ width: `${pct}%` }}
-                      className={`h-full rounded-full ${
-                        badge.unlocked
-                          ? 'bg-[#B45309] dark:bg-amber-400'
-                          : 'bg-[#1D4E89] dark:bg-blue-400'
-                      }`}
-                    />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      </Card>
     </div>
   );
-};
+}

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Epignósis Koiné</string>
+    <string name="title_activity_main">Epignósis Koiné</string>
+    <string name="package_name">ao.martinhossmadureira.epignosiskoine</string>
+    <string name="custom_url_scheme">ao.martinhossmadureira.epignosiskoine</string>
+    <string name="deep_link_scheme">epignosis</string>
+</resources>

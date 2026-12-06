@@ -1,23 +1,28 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Download, Smartphone, WifiOff } from 'lucide-react';
 import { useOnlineStatus, usePWAInstall } from '../hooks/usePWAInstall';
+import { isNativeApp } from '../native/platform';
 
-export const PWAInstallButton: React.FC<{ onFallbackGuide?: () => void }> = ({
-  onFallbackGuide,
-}) => {
+export function PWAInstallButton({ compact = false }: { compact?: boolean }) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
 
-  if (isInstalled) {
-    return null;
+  if (isNativeApp()) return null;
+
+  if (isInstalled && compact) {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+        <Smartphone className="h-3.5 w-3.5" /> App instalada
+      </span>
+    );
   }
 
   if (isInstallable) {
     return (
       <button
         type="button"
-        onClick={install}
-        className="inline-flex items-center gap-2 rounded-lg bg-[#1D4E89] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#163C6A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4E89] whitespace-nowrap shrink-0"
+        onClick={() => void install()}
+        className="tap-target inline-flex items-center gap-2 rounded-xl border border-gold/40 bg-gold/15 px-3.5 text-xs font-semibold text-gold-light hover:bg-gold/25 whitespace-nowrap shrink-0"
       >
         <Download className="h-3.5 w-3.5" />
         Instalar App
@@ -29,50 +34,49 @@ export const PWAInstallButton: React.FC<{ onFallbackGuide?: () => void }> = ({
     <>
       <button
         type="button"
-        onClick={() => {
-          if (onFallbackGuide && !isIOS) {
-            setShowGuide(true);
-          } else {
-            setShowGuide(true);
-          }
-        }}
-        className="inline-flex items-center gap-2 rounded-lg border border-[#D8D1C5] dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-[#1C1917] dark:text-slate-100 transition-colors hover:bg-[#F3EFE6] dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+        onClick={() => setShowGuide(true)}
+        className="tap-target inline-flex items-center gap-2 rounded-xl border border-white/20 px-3 text-xs font-semibold text-parchment/90 hover:bg-white/10 whitespace-nowrap shrink-0"
       >
-        <Smartphone className="h-3.5 w-3.5 text-[#1D4E89] dark:text-blue-400" />
-        Modo Offline PWA
+        <Smartphone className="h-3.5 w-3.5 text-gold-light" />
+        {compact ? 'Offline' : 'Instalar / Offline'}
       </button>
 
       {showGuide && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="pwa-guide-title"
+          onClick={() => setShowGuide(false)}
         >
-          <div className="w-full max-w-md rounded-xl border border-[#E5E0D8] dark:border-slate-800 bg-[#FAF8F4] dark:bg-slate-900 p-6 shadow-xl">
-            <h3
-              id="pwa-guide-title"
-              className="font-display text-2xl font-bold text-[#1C1917] dark:text-white"
-            >
-              Instalar Koiné Studio Offline
+          <div
+            className="w-full max-w-md rounded-2xl border border-line bg-card p-6 shadow-xl text-fg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="pwa-guide-title" className="font-display text-2xl font-bold">
+              {isInstalled ? 'Epignósis Koiné instalado' : 'Instalar Epignósis Koiné Offline'}
             </h3>
-            {isIOS ? (
-              <ol className="mt-3 space-y-2 text-sm text-[#44403C] dark:text-slate-300 list-decimal list-inside">
-                <li>Toque no botão <strong>Compartilhar</strong> na barra do Safari.</li>
-                <li>Role para baixo e escolha <strong>Adicionar à Tela de Início</strong>.</li>
-                <li>Todo o corpus SBLGNT, dicionário e lições funcionarão 100% sem internet.</li>
+            {isInstalled ? (
+              <p className="mt-3 text-sm text-muted">
+                A aplicação já está instalada. Fontes, corpus, lições, jogos e revisões SM-2 funcionam offline.
+              </p>
+            ) : isIOS ? (
+              <ol className="mt-3 space-y-2 text-sm text-muted list-decimal list-inside">
+                <li>Toque no botão <strong>Partilhar</strong> na barra do Safari.</li>
+                <li>Escolha <strong>Adicionar ao Ecrã Principal</strong>.</li>
+                <li>Todo o corpus, dicionário e lições funcionarão sem internet.</li>
               </ol>
             ) : (
-              <ol className="mt-3 space-y-2 text-sm text-[#44403C] dark:text-slate-300 list-decimal list-inside">
-                <li>No menu do navegador (Chrome, Edge ou Android), clique em <strong>Instalar Koiné Studio</strong> ou no ícone de instalação na barra de endereço.</li>
-                <li>O Service Worker armazena automaticamente o aplicativo e os recursos em cache local.</li>
-                <li>Seus avanços, traduções e revisões SM-2 permanecem salvos no banco IndexedDB do dispositivo.</li>
+              <ol className="mt-3 space-y-2 text-sm text-muted list-decimal list-inside">
+                <li>No menu do navegador (Chrome, Edge), escolha <strong>Instalar Epignósis Koiné</strong>.</li>
+                <li>O Service Worker guarda fontes, corpus e interface em cache local.</li>
+                <li>O progresso fica gravado no IndexedDB deste dispositivo — faça backups periódicos em Perfil.</li>
               </ol>
             )}
             <button
               type="button"
               onClick={() => setShowGuide(false)}
-              className="mt-5 w-full rounded-lg bg-[#1D4E89] py-2.5 text-sm font-semibold text-white hover:bg-[#163C6A] transition-colors"
+              className="mt-5 w-full tap-target rounded-xl bg-burgundy text-sm font-semibold text-parchment dark:bg-gold dark:text-navy"
             >
               Entendido
             </button>
@@ -81,19 +85,19 @@ export const PWAInstallButton: React.FC<{ onFallbackGuide?: () => void }> = ({
       )}
     </>
   );
-};
+}
 
-export const OfflineIndicator: React.FC = () => {
+export function OfflineIndicator() {
   const isOnline = useOnlineStatus();
   if (isOnline) return null;
 
   return (
     <div
       role="status"
-      className="fixed bottom-20 md:bottom-4 left-4 z-40 flex items-center gap-2 rounded-lg border border-amber-700/30 bg-[#B45309] px-3 py-1.5 text-xs font-medium text-white shadow-lg"
+      className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-4 left-4 z-40 flex items-center gap-2 rounded-xl border border-gold/40 bg-navy px-3 py-1.5 text-xs font-medium text-parchment shadow-lg"
     >
-      <WifiOff className="h-3.5 w-3.5" />
-      <span>Modo Offline Ativo — Banco local IndexedDB operando normalmente</span>
+      <WifiOff className="h-3.5 w-3.5 text-gold" />
+      <span>Modo offline ativo — base local a funcionar normalmente</span>
     </div>
   );
-};
+}

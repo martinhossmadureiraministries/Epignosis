@@ -1,36 +1,60 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-PT">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Koiné Studio — Grego Bíblico & Exegese</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0"
+    />
+    <title>Epignósis Koiné — Grego Bíblico & Exegese</title>
     <meta
       name="description"
-      content="Plataforma PWA 100% offline para estudo completo de Grego Koiné Bíblico: curso teológico progressivo, jogos morfológicos, leitor interlinear SBLGNT e vocabulário SM-2."
+      content="Currículo exaustivo de Grego Koiné em 5 níveis — do alfabeto politónico à leitura do NT, LXX e Pais Apostólicos — com arena de jogos, leitor interlinear SBLGNT e repetição espaçada SM-2. 100% local-first e offline."
     />
-    <meta property="og:title" content="Koiné Studio — Grego Bíblico & Exegese" />
+    <meta property="og:title" content="Epignósis Koiné — Grego Bíblico & Exegese" />
     <meta
       property="og:description"
-      content="Estude Grego Koiné do alfabeto à exegese avançada com banco de dados local offline, áudios fonéticos, jogos educativos e leitor interlinear SBLGNT."
+      content="Do alfabeto à exegese direta nos manuscritos gregos: 5 níveis filológicos, jogos morfológicos, laboratório interlinear SBLGNT e vocabulário SM-2 Strong."
     />
     <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#1D4E89" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#4A0D18" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#06142E" media="(prefers-color-scheme: dark)" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Koiné Studio" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Epignósis Koiné" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <style>
+      /* Fundo imediato antes do CSS carregar (evita flash branco no WebView Android) */
+      html { background-color: #F5EAD2; }
+      html.dark { background-color: #06142E; }
+      #boot-splash {
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 18px; background: radial-gradient(circle at 50% 38%, #102A54 0%, #06142E 70%);
+        color: #F5EAD2; font-family: Georgia, serif; transition: opacity 240ms ease;
+      }
+      #boot-splash.hidden { opacity: 0; pointer-events: none; }
+      #boot-splash img { width: 108px; height: 108px; border-radius: 26px; box-shadow: 0 12px 36px rgba(0,0,0,.4); }
+      #boot-splash span { letter-spacing: .06em; font-size: 1.15rem; color: #E6C16A; }
+    </style>
   </head>
   <body>
+    <div id="boot-splash" aria-hidden="true">
+      <img src="/brand/epignosis-mark.webp" alt="" />
+      <span>Epignósis Koiné</span>
+    </div>
     <div id="root"></div>
+    <script>
+      // Aplica tema antes da pintura inicial para evitar flash de tema errado
+      try {
+        var saved = localStorage.getItem('ek-settings');
+        if (saved && JSON.parse(saved).theme === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

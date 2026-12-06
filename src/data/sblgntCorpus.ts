@@ -1,6 +1,8 @@
-import type { NtVerse } from '../lib/morphGntParser';
+import { compareVersesCanonically, type NtVerse } from '../lib/morphGntParser';
+import { normalizeGreekNFC } from '../lib/greekOrthography';
+import { getSrsKey } from '../lib/sm2';
 
-export const SBLGNT_CORPUS: NtVerse[] = [
+const RAW_SBLGNT_CORPUS: NtVerse[] = [
   {
     id: 'JHN.1.1',
     book: 'João',
@@ -2149,3 +2151,21 @@ export const SBLGNT_CORPUS: NtVerse[] = [
     ],
   },
 ];
+
+/** Corpus em ordem canónica estrita, texto NFC e chaves Strong canónicas. */
+export const SBLGNT_CORPUS: NtVerse[] = [...RAW_SBLGNT_CORPUS]
+  .map((v) => ({
+    ...v,
+    corpusId: v.corpusId ?? ('nt' as const),
+    greekText: normalizeGreekNFC(v.greekText),
+    tokens: v.tokens.map((t) => {
+      const lemma = normalizeGreekNFC(t.lemma);
+      return {
+        ...t,
+        surface: normalizeGreekNFC(t.surface),
+        lemma,
+        strongs: getSrsKey(t.strongs, lemma),
+      };
+    }),
+  }))
+  .sort(compareVersesCanonically);

@@ -84,7 +84,7 @@ test('calculateModuleProficiencies computes percentage and level per module', ()
   );
 
   const profs = calculateModuleProficiencies(COURSE_MODULES, completedLessons, INITIAL_LEXICON, {});
-  assert.equal(profs.length, 4);
+  assert.equal(profs.length, COURSE_MODULES.length);
   assert.equal(profs[0].lessonsDone, mod1Lessons.length);
   assert.ok(profs[0].proficiencyPct >= 85);
   assert.equal(profs[1].lessonsDone, 0);

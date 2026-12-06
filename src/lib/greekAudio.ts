@@ -187,10 +187,11 @@ export function playGameSfx(type: 'hit' | 'miss' | 'win'): void {
   } else if (type === 'miss') {
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(220, now);
-    osc.frequency.linearRampToValueAtTime(140, now + 0.15);
-    g.gain.setValueAtTime(0.1, now);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(233.08, now);
+    osc.frequency.exponentialRampToValueAtTime(174.61, now + 0.14);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.08, now + 0.012);
     g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
     osc.connect(g);
     g.connect(ctx.destination);

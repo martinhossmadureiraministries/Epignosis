@@ -175,7 +175,11 @@ jobs:
           for ABI in arm64-v8a armeabi-v7a universal; do
             SRC="android/app/build/outputs/apk/release/app-${ABI}-release.apk"
             if [ ! -f "$SRC" ]; then
-              echo "::error::APK assinado não encontrado: $SRC (Gradle deixou-o unsigned?)"
+              SRC="$(find android/app/build/outputs/apk/release -maxdepth 1 -name "*${ABI}*release*.apk" ! -name "*unsigned*" -type f | head -1 || true)"
+            fi
+            if [ -z "$SRC" ] || [ ! -f "$SRC" ]; then
+              echo "::error::APK assinado para ${ABI} não encontrado em android/app/build/outputs/apk/release/ (Gradle deixou-o unsigned?)"
+              ls -la android/app/build/outputs/apk/release/ || true
               exit 1
             fi
             DEST="$OUT/Epignosis-Koine-v${VERSION}-${ABI}.apk"

@@ -79,7 +79,8 @@ npm run android:apk
 ```bash
 npm run cap:sync
 cd android
-./gradlew :app:assembleRelease :app:bundleRelease
+./gradlew :app:assembleRelease
+./gradlew -PdisableAbiSplits=true :app:bundleRelease
 ```
 
 Saídas em `android/app/build/outputs/`:

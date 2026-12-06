@@ -62,13 +62,16 @@ android {
         }
     }
 
-    // Splits por ABI + APK universal num único `./gradlew assembleRelease`
+    // Splits por ABI + APK universal em `./gradlew assembleRelease`.
+    // No AAB (`./gradlew bundleRelease -PdisableAbiSplits=true`) desativamos splits para evitar
+    // o bug AGP 8.13 (Multiple shrunk-resources files / issuetracker 402800800).
+    def disableAbiSplits = project.hasProperty('disableAbiSplits')
     splits {
         abi {
-            enable true
+            enable !disableAbiSplits
             reset()
             include 'arm64-v8a', 'armeabi-v7a', 'universal'
-            universalApk true
+            universalApk !disableAbiSplits
         }
     }
 

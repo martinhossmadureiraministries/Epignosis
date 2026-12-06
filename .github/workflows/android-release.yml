@@ -87,21 +87,9 @@ jobs:
             > android/app/src/main/res/values/ic_launcher_background.xml
           npm run cap:sync
 
-      - name: Pré-validar compilação Android nativa (Gradle + AAPT2 + R8/ProGuard + splits ABI)
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          LOG="$RUNNER_TEMP/gradle-prebuild.log"
-          if ! ./gradlew --no-daemon --console=plain :app:assembleRelease > "$LOG" 2>&1; then
-            ERRS="$( { grep -E "ERROR|Error|error:|Missing class|Caused by|What went wrong|Execution failed" -A 1 "$LOG" | head -n 80; echo "---TAIL---"; tail -n 30 "$LOG"; } | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g' )"
-            printf '::error::Falha no Gradle assembleRelease:%%0A%s\n' "$ERRS"
-            tail -n 80 "$LOG"
-            exit 1
-          fi
-          tail -n 12 "$LOG"
-          echo "✓ Compilação nativa Android validada (antes da assinatura)."
-
       - name: Resolver assinatura (Secret único ANDROID_SIGNING ou os 4 Secrets individuais)
+        id: signing
+        continue-on-error: true
         env:
           ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -122,7 +110,7 @@ jobs:
             name="${pair%%:*}"
             val="${pair#*:}"
             if [ -z "$val" ]; then
-              echo "::error::$name em falta. Adicione o Secret ANDROID_SIGNING (3 linhas) ou os 4 Secrets ANDROID_* em Settings → Secrets and variables → Actions, e depois clique em 'Re-run failed jobs'."
+              echo "::warning::$name em falta — segue validação de compilação sem assinatura."
               exit 1
             fi
           done
@@ -149,22 +137,59 @@ jobs:
           } > "$RUNNER_TEMP/signing.env"
           echo "✓ Material de assinatura validado e pronto em \$RUNNER_TEMP."
 
-      - name: Compilar APKs (arm64-v8a, armeabi-v7a, universal) + AAB assinados
+      - name: Pré-validar compilação Android sem assinatura (apenas quando faltam Secrets)
+        if: steps.signing.outcome != 'success'
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          LOG="$RUNNER_TEMP/gradle-prebuild.log"
+          if ! ./gradlew --no-daemon --console=plain :app:assembleRelease > "$LOG" 2>&1; then
+            ERRS="$( { grep -E "ERROR|Error|error:|Missing class|Caused by|What went wrong|Execution failed" -A 1 "$LOG" | head -n 80; echo "---TAIL---"; tail -n 30 "$LOG"; } | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g' )"
+            printf '::error::Falha no Gradle assembleRelease:%%0A%s\n' "$ERRS"
+            tail -n 80 "$LOG"
+            exit 1
+          fi
+          tail -n 12 "$LOG"
+
+      - name: Exigir assinatura para publicar Release
+        if: steps.signing.outcome != 'success'
+        run: |
+          echo "::error::Compilação validada, mas falta o Secret ANDROID_SIGNING (3 linhas) ou os 4 Secrets ANDROID_* em Settings → Secrets and variables → Actions."
+          exit 1
+
+      - name: Compilar APKs assinados (arm64-v8a, armeabi-v7a, universal)
+        if: steps.signing.outcome == 'success'
         working-directory: android
         run: |
           set -euo pipefail
           source "$RUNNER_TEMP/signing.env"
           chmod +x gradlew
-          LOG="$RUNNER_TEMP/gradle-signed.log"
-          if ! ./gradlew --no-daemon --console=plain :app:assembleRelease :app:bundleRelease > "$LOG" 2>&1; then
-            TAIL="$(tail -n 60 "$LOG" | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g')"
-            printf '::error::Falha no Gradle assinado (tail):%%0A%s\n' "$TAIL"
+          LOG="$RUNNER_TEMP/gradle-signed-apk.log"
+          if ! ./gradlew --no-daemon --console=plain :app:assembleRelease > "$LOG" 2>&1; then
+            ERRS="$( { grep -E "ERROR|Error|error:|Missing class|Caused by|What went wrong|Execution failed" -A 1 "$LOG" | head -n 80; echo "---TAIL---"; tail -n 30 "$LOG"; } | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g' )"
+            printf '::error::Falha no Gradle assembleRelease assinado:%%0A%s\n' "$ERRS"
+            tail -n 80 "$LOG"
+            exit 1
+          fi
+          tail -n 12 "$LOG"
+
+      - name: Compilar AAB assinado (universal, sem splits ABI)
+        if: steps.signing.outcome == 'success'
+        working-directory: android
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/signing.env"
+          LOG="$RUNNER_TEMP/gradle-signed-aab.log"
+          if ! ./gradlew --no-daemon --console=plain -PdisableAbiSplits=true :app:bundleRelease > "$LOG" 2>&1; then
+            ERRS="$( { grep -E "ERROR|Error|error:|Missing class|Caused by|What went wrong|Execution failed" -A 1 "$LOG" | head -n 80; echo "---TAIL---"; tail -n 30 "$LOG"; } | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g' )"
+            printf '::error::Falha no Gradle bundleRelease assinado:%%0A%s\n' "$ERRS"
             tail -n 80 "$LOG"
             exit 1
           fi
           tail -n 12 "$LOG"
 
       - name: Preparar artefactos e verificar assinatura com apksigner / jarsigner
+        if: steps.signing.outcome == 'success'
         run: |
           set -euo pipefail
           VERSION="${{ steps.ver.outputs.version }}"
@@ -208,6 +233,7 @@ jobs:
           cat "$OUT/SHA256SUMS.txt"
 
       - name: Guardar artefactos no workflow (retenção 30 dias)
+        if: steps.signing.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: epignosis-koine-v${{ steps.ver.outputs.version }}-android
@@ -216,7 +242,7 @@ jobs:
           retention-days: 30
 
       - name: Publicar diretamente no GitHub Release (apenas em tags v*)
-        if: github.ref_type == 'tag'
+        if: steps.signing.outcome == 'success' && github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}

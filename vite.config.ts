@@ -77,7 +77,10 @@ export default defineConfig(() => ({
     host: '0.0.0.0',
     allowedHosts: ['.e2b.app'],
     hmr: process.env.DISABLE_HMR !== 'true',
-    watch: process.env.DISABLE_HMR === 'true' ? null : {},
+    watch:
+      process.env.DISABLE_HMR === 'true'
+        ? null
+        : { ignored: ['**/android/**', '**/dist/**', '**/dist-corpus/**'] },
   },
   preview: {
     host: '0.0.0.0',

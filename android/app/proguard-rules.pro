@@ -1,10 +1,9 @@
 # Capacitor Bridge & Plugins (auto-discovery e bridges JS)
 -keep class com.getcapacitor.** { *; }
--keepclassmembers class * {
-    @com.getcapacitor.PluginMethod public *;
-    @com.getcapacitor.CapacitorPlugin <init>*;
-}
 -keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+-keepclassmembers class * {
+    @com.getcapacitor.annotation.PluginMethod public *;
+}
 -keepclasseswithmembernames class * {
     native <methods>;
 }
@@ -13,6 +12,11 @@
 -keep class community.capacitor.** { *; }
 -keep class com.getcapacitor.community.** { *; }
 -keep class com.capawesome.** { *; }
+-dontwarn com.getcapacitor.community.**
+
+# SQLCipher (usado internamente por @capacitor-community/sqlite)
+-keep class net.sqlcipher.** { *; }
+-dontwarn net.sqlcipher.**
 
 # WebView JS interfaces
 -keepclassmembers class * {
@@ -20,5 +24,5 @@
 }
 
 # Stack traces legíveis em relatórios locais
--keepattributes SourceFile,LineNumberTable
+-keepattributes SourceFile,LineNumberTable,*Annotation*
 -renamesourcefileattribute SourceFile

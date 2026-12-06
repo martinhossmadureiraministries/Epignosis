@@ -25,20 +25,19 @@ jobs:
     timeout-minutes: 40
     env:
       APP_ID: ao.martinhossmadureira.epignosiskoine
-      GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" -Dorg.gradle.parallel=true
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Node.js 22 LTS
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22.22.0'
           cache: npm
 
       - name: Java 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -92,7 +91,14 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleRelease
+          LOG="$RUNNER_TEMP/gradle-prebuild.log"
+          if ! ./gradlew --no-daemon --stacktrace --console=plain :app:assembleRelease > "$LOG" 2>&1; then
+            TAIL="$(tail -n 60 "$LOG" | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g')"
+            printf '::error::Falha no Gradle assembleRelease (tail):%%0A%s\n' "$TAIL"
+            tail -n 80 "$LOG"
+            exit 1
+          fi
+          tail -n 12 "$LOG"
           echo "✓ Compilação nativa Android validada (antes da assinatura)."
 
       - name: Resolver assinatura (Secret único ANDROID_SIGNING ou os 4 Secrets individuais)
@@ -149,7 +155,14 @@ jobs:
           set -euo pipefail
           source "$RUNNER_TEMP/signing.env"
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
+          LOG="$RUNNER_TEMP/gradle-signed.log"
+          if ! ./gradlew --no-daemon --console=plain :app:assembleRelease :app:bundleRelease > "$LOG" 2>&1; then
+            TAIL="$(tail -n 60 "$LOG" | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g')"
+            printf '::error::Falha no Gradle assinado (tail):%%0A%s\n' "$TAIL"
+            tail -n 80 "$LOG"
+            exit 1
+          fi
+          tail -n 12 "$LOG"
 
       - name: Preparar artefactos e verificar assinatura com apksigner / jarsigner
         run: |

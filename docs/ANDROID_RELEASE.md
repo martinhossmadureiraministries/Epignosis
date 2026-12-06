@@ -45,6 +45,25 @@ O script envia (sem imprimir valores no terminal):
 
 Pode confirmar a existência (sem ver os valores) com `gh secret list`.
 
+### Alternativa sem computador (1 único Secret pelo navegador do telemóvel)
+Se não tiver acesso a um terminal, pode adicionar **um único Secret** chamado **`ANDROID_SIGNING`** em
+**GitHub → Settings → Secrets and variables → Actions → New repository secret**, com exatamente **3 linhas**:
+1. `base64` do ficheiro `epignosis-release.p12` (numa só linha);
+2. `storePassword` (= `keyPassword`);
+3. `epignosis-upload` (o `keyAlias`).
+
+Se o workflow já tiver corrido e parado por falta de secrets, basta abrir o run em **Actions** e tocar em
+**Re-run failed jobs** — os secrets são lidos novamente no re-run, sem precisar de nova tag.
+Para reconstituir os ficheiros locais a partir desse bloco de 3 linhas (num futuro PC):
+```bash
+mkdir -p signing && chmod 700 signing
+sed -n '1p' ANDROID_SIGNING.txt | base64 -d > signing/epignosis-release.p12
+PASS="$(sed -n '2p' ANDROID_SIGNING.txt)"
+printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=epignosis-upload\nkeyPassword=%s\n' \
+  "$PWD/signing/epignosis-release.p12" "$PASS" "$PASS" > keystore.properties
+chmod 600 signing/epignosis-release.p12 keystore.properties
+```
+
 ---
 
 ## 3. Compilar localmente

@@ -232,8 +232,9 @@ jobs:
           (cd "$OUT" && sha256sum *.apk *.aab > SHA256SUMS.txt)
           cat "$OUT/SHA256SUMS.txt"
 
-      - name: Guardar artefactos no workflow (retenção 30 dias)
-        if: steps.signing.outcome == 'success'
+      - name: Guardar artefactos no workflow (apenas testes manuais sem tag; Release usa GitHub Releases)
+        if: steps.signing.outcome == 'success' && github.ref_type != 'tag'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: epignosis-koine-v${{ steps.ver.outputs.version }}-android

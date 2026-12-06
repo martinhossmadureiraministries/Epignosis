@@ -104,13 +104,22 @@ function uploadSecrets() {
     ANDROID_KEY_PASSWORD: props.keyPassword,
   };
 
-  for (const [name, value] of Object.entries(secrets)) {
-    if (!value) {
-      console.error(`✗ Valor vazio para ${name}.`);
-      process.exit(1);
+  if (process.argv.includes('--single')) {
+    const bundle = `${base64}\n${props.storePassword}\n${props.keyAlias}\n`;
+    execFileSync('gh', ['secret', 'set', 'ANDROID_SIGNING'], {
+      input: bundle,
+      stdio: ['pipe', 'inherit', 'inherit'],
+    });
+    console.log('✓ Secret único ANDROID_SIGNING atualizado no GitHub.');
+  } else {
+    for (const [name, value] of Object.entries(secrets)) {
+      if (!value) {
+        console.error(`✗ Valor vazio para ${name}.`);
+        process.exit(1);
+      }
+      execFileSync('gh', ['secret', 'set', name], { input: value, stdio: ['pipe', 'inherit', 'inherit'] });
+      console.log(`✓ Secret ${name} atualizado no GitHub.`);
     }
-    execFileSync('gh', ['secret', 'set', name], { input: value, stdio: ['pipe', 'inherit', 'inherit'] });
-    console.log(`✓ Secret ${name} atualizado no GitHub.`);
   }
   console.log('\nTudo pronto! Crie uma tag `git tag v1.0.0 && git push origin v1.0.0` para gerar APKs + AAB assinados.');
 }

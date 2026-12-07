@@ -6,6 +6,7 @@ import {
   type ProgressRepository,
   type ProgressSnapshot,
 } from '../repositories/progressRepository';
+import { ensureDatabaseSeeded } from '../db/koineDb';
 
 interface ProgressContextValue {
   snapshot: ProgressSnapshot;
@@ -31,22 +32,36 @@ export function ProgressProvider({
 
   useEffect(() => {
     let cancelled = false;
-    const sub = liveQuery(() => repo.loadSnapshot()).subscribe({
-      next: (value) => {
+    let sub: { unsubscribe: () => void } | null = null;
+
+    // 1) Abre/migra Dexie e faz seed FORA do liveQuery (nunca 'rw' dentro de um querier reativo).
+    // 2) Só depois subscreve leituras reativas — sem corrida nem flicker de léxico vazio no arranque.
+    void ensureDatabaseSeeded()
+      .then(() => {
+        if (cancelled) return;
+        sub = liveQuery(() => repo.loadSnapshot()).subscribe({
+          next: (value) => {
+            if (!cancelled) {
+              setSnapshot(value);
+              setError(null);
+            }
+          },
+          error: (err: unknown) => {
+            if (!cancelled) {
+              setError(err instanceof Error ? err.message : 'Falha ao abrir a base de dados local.');
+            }
+          },
+        });
+      })
+      .catch((err: unknown) => {
         if (!cancelled) {
-          setSnapshot(value);
-          setError(null);
+          setError(err instanceof Error ? err.message : 'Falha ao preparar a base de dados local.');
         }
-      },
-      error: (err: unknown) => {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Falha ao abrir a base de dados local.');
-        }
-      },
-    });
+      });
+
     return () => {
       cancelled = true;
-      sub.unsubscribe();
+      sub?.unsubscribe();
     };
   }, [repo]);
 

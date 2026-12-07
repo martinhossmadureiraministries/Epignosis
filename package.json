@@ -1,8 +1,8 @@
 {
   "name": "epignosis-koine",
   "private": true,
-  "version": "1.0.1",
-  "description": "Epignósis Koiné — Curso exaustivo de Grego Bíblico Koiné, arena de jogos, leitor interlinear SBLGNT e repetição espaçada SM-2. Local-first PWA e app Android nativo (Capacitor 8).",
+  "version": "1.1.0",
+  "description": "Epignósis Koiné — Curso exaustivo de Grego Bíblico Koiné, Novo Testamento Grego completo (SBLGNT + MorphGNT em SQLite FTS5), 14 jogos e repetição espaçada SM-2. App Android nativa 100% local-first (Capacitor 8).",
   "type": "module",
   "engines": {
     "node": ">=22.13.0"
@@ -10,19 +10,19 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
-    "build:native": "VITE_TARGET=native vite build",
     "preview": "vite preview --host=0.0.0.0",
     "clean": "rm -rf dist dev-dist",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "tsx --test src/lib/*.test.ts src/db/*.test.ts src/data/*.test.ts",
-    "verify": "npm run typecheck && npm run lint && npm test && npm run build",
+    "test": "NODE_OPTIONS=\"--import=./scripts/register-test-assets.mjs\" tsx --test src/lib/*.test.ts src/db/*.test.ts src/data/*.test.ts src/components/*.test.tsx",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run corpus:build && npm run build",
+    "corpus:import": "NODE_NO_WARNINGS=1 tsx scripts/import-morphgnt-full.mts",
     "corpus:build": "NODE_NO_WARNINGS=1 tsx scripts/build-corpus-db.mts",
     "assets:generate": "capacitor-assets generate --android --iconBackgroundColor \"#06142E\" --iconBackgroundColorDark \"#06142E\" --splashBackgroundColor \"#06142E\" --splashBackgroundColorDark \"#06142E\"",
     "native:icons": "node scripts/build-native-icons.mjs",
     "signing:setup": "node scripts/setup-android-signing.mjs setup",
     "signing:secrets": "node scripts/setup-android-signing.mjs secrets",
-    "cap:sync": "npm run corpus:build && npm run build:native && node scripts/prepare-native-corpus.mjs && cap sync android && npm run native:icons",
+    "cap:sync": "npm run corpus:build && npm run build && node scripts/prepare-native-corpus.mjs && cap sync android && npm run native:icons",
     "cap:open": "cap open android",
     "android:apk": "cd android && ./gradlew assembleDebug",
     "brand:build": "node scripts/build-brand-assets.mjs"
@@ -75,6 +75,6 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.74.0",
     "vite": "^8.3.0",
-    "vite-plugin-pwa": "^2.0.0"
+    "yaml": "^2.9.1"
   }
 }

@@ -25,7 +25,7 @@ Isto cria, **ignorados pelo `.gitignore`**:
 ### Cópia de segurança offline obrigatória
 Copie **imediatamente** `signing/epignosis-release.p12` e `keystore.properties` para um gestor de passwords ou pen USB cifrada fora do computador.
 
-> Nota sobre esta sessão Arena: foi gerado um keystore de referência em `/home/user/.epignosis-signing/` **fora** do workspace e dos snapshots. O token da integração Arena não tem permissão em `/actions/secrets` (HTTP 403). Para vincular a chave definitiva ao repositório, execute `npm run signing:setup && npm run signing:secrets` na sua máquina (gera uma chave nova caso ainda não exista `signing/`), ou copie o `.p12` + `keystore.properties` do backup que pretenda adotar antes de correr `signing:secrets`.
+> **Estado atual (desde v1.0.0):** o Secret de assinatura **`ANDROID_SIGNING`** (formato de 3 linhas descrito abaixo) já está ativo no repositório e assinou com sucesso os releases `v1.0.0` e `v1.0.1` (certificado SHA-256 `76:07:4C:FE:33:FA:50:83:3D:91:2B:C6:3F:09:20:9E:26:D5:0B:53:B2:47:24:91:D2:73:A7:BB:47:05:AB:3D`). O keystore original de referência reside em `/home/user/.epignosis-signing/` **fora** do workspace e dos snapshots — faça uma cópia de segurança offline imediata do `.p12` e das passwords; nunca troque esta chave em updates sobre instalações existentes.
 
 ---
 
@@ -97,7 +97,7 @@ Se faltar `keystore.properties` e as variáveis `ANDROID_KEYSTORE_*`, o Gradle e
 - `armeabi-v7a`: `+1`
 - `arm64-v8a`: `+2`
 
-Para v1.0.0: `100000` (universal), `100001` (v7a), `100002` (arm64).
+Para **v1.1.0**: **`101000`** (universal), **`101001`** (v7a), **`101002`** (arm64).
 
 ---
 
@@ -106,15 +106,17 @@ Para v1.0.0: `100000` (universal), `100001` (v7a), `100002` (arm64).
 O workflow **`.github/workflows/android-release.yml`** executa automaticamente ao publicar uma tag semântica:
 
 ```bash
-# 1. Atualize "version" em package.json (ex.: 1.0.1) e faça merge na main
-git tag v1.0.0
-git push origin v1.0.0
+# 1. Atualize "version" em package.json (ex.: 1.1.0) e faça merge do PR na main
+git fetch origin main --quiet
+git tag v1.1.0 origin/main
+git push origin v1.1.0
 ```
 
 Pipeline:
 1. `npm ci` (lockfile reproduzível);
-2. `npm run verify` (`tsc --noEmit` + `eslint` + 41 testes `node:test` + build PWA);
-3. `brand:build` → `assets:generate` → `cap:sync` (inclui `corpus:build` + cópia do SQLite read-only para `assets/databases` + `native:icons`);
+2. `npm run verify` (`tsc --noEmit` + `eslint` + **69 testes** `node:test`/DOM + build web);
+3. `brand:build` → `assets:generate` → `cap:sync` (inclui `corpus:db` **schema v2** + cópia do SQLite read-only para `dist/assets/databases` + `native:icons`);
+   *(Nota: `src/data/generated/*` é versionado no Git pelo `corpus:import`, pelo que o CI compila o SQLite v2 deterministicamente a partir deles sem precisar de rede externa.)*
 4. Validação da presença dos 4 Secrets;
 5. `./gradlew :app:assembleRelease :app:bundleRelease` assinado com keystore em `$RUNNER_TEMP`;
 6. **Verificação obrigatória de assinatura** (`apksigner verify --verbose --print-certs` em cada APK + `jarsigner -verify` no AAB — falha se algum estiver `unsigned`);
@@ -127,7 +129,7 @@ Também pode testar sem publicar release através de **Actions → Release Andro
 
 ## 5. Dados locais e atualizações
 
-- **Corpus SQLite (`epignosis_corpus.db`)**: empacotado no APK e aberto **estritamente em `readonly: true`** (`src/db/nativeCorpusRepository.ts`). Nunca contém dados do utilizador. Se o esquema mudar numa futura versão, incremente `CORPUS_DB_VERSION` — a app recopia o asset imutável sem tocar no progresso.
-- **Progresso mutável**: vive exclusivamente no **IndexedDB (Dexie v6)** — lições, cartões SM-2 por Strong, traduções às cegas, XP, recordes e Desafio Diário.
+- **Corpus SQLite (`epignosis_corpus.db`)**: empacotado no APK e aberto **estritamente em `readonly: true`** (`src/db/nativeCorpusRepository.ts`). Nunca contém dados do utilizador. Na **v1.1.0**, `CORPUS_DB_VERSION` subiu de `1` para **`2`** (tabelas normalizadas `tokens` → FK `morph_codes`, `verses_fts` com `greek_unaccented`, `has_sigla`, `PRAGMA user_version = 2`, `manifest.json` com `bytes`/`sha256`): no primeiro arranque após atualizar de v1.0.x, a app substitui automaticamente a cópia local antiga pela v2 sem tocar no progresso do utilizador.
+- **Progresso mutável**: vive exclusivamente no **IndexedDB (Dexie v7)** — lições, cartões SM-2 por Strong, traduções às cegas, XP, recordes e Desafio Diário. A migração **v6 → v7** é idempotente e transacional: atualiza as 91 entradas base com frequências reais, insere os 455 novos lemas curados (total **546**) e preserva todos os cartões SM-2, intervalos e XP existentes. O seed corre **antes** da subscrição `liveQuery` (leituras estritamente `'r'`).
 - **Backups**: o backup automático de cloud do Android está desativado (`allowBackup="false"` + `data_extraction_rules.xml`). A transferência entre dispositivos faz-se por **Perfil → Definições → Backup v1** (Merge ou Replace com snapshot de segurança), via Documentos/SAF.
 - **Atualizações**: a verificação em Definições é manual (sem tracking em background) e consulta `releases/latest` do GitHub.

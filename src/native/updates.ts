@@ -29,19 +29,11 @@ export function isNewerVersion(candidate: string, current: string): boolean {
 }
 
 /**
- * Verificação manual de atualizações (apenas quando o utilizador pede — zero tracking em background).
- * Na app Android consulta a API pública de Releases do GitHub; na PWA indica recarregar para buscar o novo SW.
+ * Verificação manual de atualizações na app Android nativa
+ * (apenas quando o utilizador pede — zero tracking em background; atualizações chegam via GitHub Releases).
  */
 export async function checkForAppUpdates(): Promise<UpdateCheckResult> {
-  const currentVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '1.0.0';
-  if (!isNativeApp()) {
-    return {
-      currentVersion,
-      updateAvailable: false,
-      releaseUrl: RELEASES_PAGE,
-      message: `Versão Web/PWA ${currentVersion}. O Service Worker atualiza automaticamente; recarregue a página se acabou de instalar.`,
-    };
-  }
+  const currentVersion = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '1.1.0';
 
   try {
     const res = await fetch(RELEASES_API, {

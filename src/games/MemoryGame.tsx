@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSessionSeed } from '../hooks/useSessionSeed';
 import { Check } from 'lucide-react';
 import { Pill, PrimaryButton, ProgressBar } from '../components/ui/primitives';
 import { MEMORY_PARADIGM_PAIRS } from '../data/gamesData';
-import { INITIAL_LEXICON } from '../data/lexiconData';
+import { CURATED_LEXICON } from '../data/curatedLexicon';
+import { sampleDeterministic } from '../lib/expandedGamesLogic';
 import { createMemoryDeck, type MemoryCardItem, type MemoryPairSeed } from '../lib/greekGamesLogic';
 import { audioService } from '../native/audio';
 import { hapticsAdapter } from '../native/haptics';
@@ -10,20 +12,29 @@ import type { GameComponentProps } from './types';
 
 type MemoryMode = 'analysis' | 'gloss';
 
-const GLOSS_PAIRS: MemoryPairSeed[] = INITIAL_LEXICON.filter((e) =>
-  ['G3056', 'G2316', 'G26', 'G5485', 'G4102', 'G1391'].includes(e.strongs),
-).map((e) => ({
-  pairId: e.strongs,
-  greek: e.lemma,
-  analysis: e.glossPt.split(',')[0]!.trim(),
-  gloss: `${e.freqNT}× no NT`,
-}));
+const GLOSS_POOL = CURATED_LEXICON.filter(
+  (e) =>
+    !e.lemma.includes(',') &&
+    !['Artigo', 'Pronome', 'Partícula', 'Preposição', 'Conjunção'].includes(e.pos) &&
+    e.freqNT >= 30 &&
+    e.glossPt.split(/[,;/]/)[0]!.trim().length <= 22,
+);
+
+function buildGlossPairs(seed: number): MemoryPairSeed[] {
+  return sampleDeterministic(GLOSS_POOL, 6, seed).map((e) => ({
+    pairId: e.strongs,
+    greek: e.lemma,
+    analysis: e.glossPt.split(/[,;/]/)[0]!.trim(),
+    gloss: `${e.freqNT}× no NT`,
+  }));
+}
 
 export default function MemoryGame({ onFinish, paused = false }: GameComponentProps) {
+  const sessionSeed = useSessionSeed('memory');
   const [mode, setMode] = useState<MemoryMode>('analysis');
   const seedBumpRef = useRef(0);
-  const pairs = useMemo(() => (mode === 'analysis' ? MEMORY_PARADIGM_PAIRS : GLOSS_PAIRS), [mode]);
-  const [deck, setDeck] = useState<MemoryCardItem[]>(() => createMemoryDeck(pairs, 23));
+  const [pairs, setPairs] = useState<MemoryPairSeed[]>(() => MEMORY_PARADIGM_PAIRS);
+  const [deck, setDeck] = useState<MemoryCardItem[]>(() => createMemoryDeck(MEMORY_PARADIGM_PAIRS, 23));
   const [flippedUids, setFlippedUids] = useState<string[]>([]);
   const [matchedPairIds, setMatchedPairIds] = useState<Set<string>>(new Set());
   const [moves, setMoves] = useState(0);
@@ -49,7 +60,8 @@ export default function MemoryGame({ onFinish, paused = false }: GameComponentPr
   const resetDeck = (nextMode: MemoryMode, bump: number) => {
     clearPendingTimeout();
     lockRef.current = false;
-    const nextPairs = nextMode === 'analysis' ? MEMORY_PARADIGM_PAIRS : GLOSS_PAIRS;
+    const nextPairs = nextMode === 'analysis' ? MEMORY_PARADIGM_PAIRS : buildGlossPairs(sessionSeed + bump * 17);
+    setPairs(nextPairs);
     setDeck(createMemoryDeck(nextPairs, 23 + bump * 31));
     setFlippedUids([]);
     setMatchedPairIds(new Set());

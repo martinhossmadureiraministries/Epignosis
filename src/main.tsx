@@ -1,5 +1,4 @@
 import { createRoot } from 'react-dom/client';
-import { registerSW } from 'virtual:pwa-register';
 
 // Fontes 100% offline — apenas os subsets usados (latim PT + grego politónico greek/greek-ext)
 import '@fontsource/gentium-plus/latin-400.css';
@@ -37,12 +36,6 @@ import './index.css';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { markAppBooted } from './lib/bootSplash';
-import { isNativeApp } from './native/platform';
-
-// Service Worker apenas na PWA Web (no APK Capacitor os assets são locais e imutáveis por build)
-if (!isNativeApp() && typeof window !== 'undefined' && 'serviceWorker' in navigator) {
-  registerSW({ immediate: true });
-}
 
 createRoot(document.getElementById('root')!).render(
   <ErrorBoundary>

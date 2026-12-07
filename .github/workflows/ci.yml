@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   verify:
-    name: TypeScript, ESLint, Testes, Corpus SQLite e Build PWA
+    name: TypeScript, ESLint, Testes, Corpus SQLite e Bundle Nativo
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -49,11 +49,8 @@ jobs:
       - name: Gerar e validar base SQLite do corpus (FTS5 + integridade + FKs)
         run: npm run corpus:build
 
-      - name: Compilar build Web/PWA de produção
+      - name: Compilar bundle WebView nativo de produção (sem Service Worker)
         run: npm run build
-
-      - name: Compilar bundle WebView nativo (sem Service Worker)
-        run: npm run build:native
 
       - name: Validar sintaxe dos scripts Node auxiliares
         run: |

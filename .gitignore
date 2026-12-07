@@ -40,3 +40,6 @@ public/assets/databases/
 # Backups locais exportados pelo utilizador
 epignosis-backup-*.json
 epignosis-koine-backup-*.json
+
+# Cache local de fontes upstream (MorphGNT / Strong XML)
+.cache/

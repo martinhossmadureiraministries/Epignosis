@@ -1,4 +1,5 @@
 import Dexie, { type Table, type Transaction } from 'dexie';
+import { CURATED_LEXICON } from '../data/curatedLexicon';
 import { INITIAL_LEXICON, type LexiconEntry } from '../data/lexiconData';
 import { SBLGNT_CORPUS } from '../data/sblgntCorpus';
 import type { NtVerse } from '../lib/morphGntParser';
@@ -277,6 +278,27 @@ export class EpignosisDB extends Dexie {
       dailyChallenges: 'dateKey, completedAt',
       userStats: 'id, updatedAt',
     });
+
+    // v7 (v1.1.0): NT completo vive no SQLite read-only nativo; Dexie recebe os 546 lemas curados
+    // em português com frequência real no NT. Apenas lemas curados entram automaticamente no SM-2.
+    this.version(7)
+      .stores({
+        lexicon: '&strongs, lemma, freqNT',
+      })
+      .upgrade(async (tx: Transaction) => {
+        const now = Date.now();
+        await tx.table('lexicon').bulkPut(CURATED_LEXICON);
+        const existingKeys = new Set<string>(await tx.table('srsCards').toCollection().primaryKeys());
+        const missingCards: SrsCardState[] = [];
+        for (const entry of CURATED_LEXICON) {
+          if (!existingKeys.has(entry.strongs)) {
+            missingCards.push(createInitialSrsState(entry.lemma, now, entry.strongs));
+          }
+        }
+        if (missingCards.length) {
+          await tx.table('srsCards').bulkPut(missingCards);
+        }
+      });
   }
 }
 
@@ -297,7 +319,7 @@ export function ensureDatabaseSeeded(target: EpignosisDB = db): Promise<void> {
 
     const now = Date.now();
     const strongsByLemma = new Map<string, string>();
-    for (const e of INITIAL_LEXICON) {
+    for (const e of CURATED_LEXICON) {
       strongsByLemma.set(e.lemma, e.strongs);
     }
     strongsByLemma.set('ὁ', 'G3588');
@@ -322,19 +344,26 @@ export function ensureDatabaseSeeded(target: EpignosisDB = db): Promise<void> {
     await target.transaction('rw', [target.verses, target.lexicon, target.srsCards], async () => {
       await target.verses.bulkPut(normalizedCorpus);
 
-      const existingLexKeys = new Set(await target.lexicon.toCollection().primaryKeys());
-      const missingLex = INITIAL_LEXICON.filter((e) => !existingLexKeys.has(e.strongs));
-      if (missingLex.length) {
-        await target.lexicon.bulkPut(missingLex);
+      // Upsert das entradas editoriais (atualiza frequência real/curadoria sem apagar entradas do utilizador)
+      const existingLex = new Map<string, LexiconEntry>();
+      for (const row of await target.lexicon.toArray()) existingLex.set(row.strongs, row);
+      const lexToWrite = CURATED_LEXICON.filter((seed) => {
+        const cur = existingLex.get(seed.strongs);
+        return (
+          !cur ||
+          cur.curated !== true ||
+          cur.freqNT !== seed.freqNT ||
+          cur.definitionPt !== seed.definitionPt ||
+          cur.glossPt !== seed.glossPt
+        );
+      });
+      if (lexToWrite.length) {
+        await target.lexicon.bulkPut(lexToWrite);
       }
 
-      const allLex = await target.lexicon.toArray();
-      const existingSrs = new Map<string, SrsCardState>();
-      for (const card of await target.srsCards.toArray()) {
-        existingSrs.set(card.strongs, card);
-      }
+      const existingSrs = new Set<string>(await target.srsCards.toCollection().primaryKeys());
       const missingCards: SrsCardState[] = [];
-      for (const entry of allLex) {
+      for (const entry of CURATED_LEXICON) {
         if (!existingSrs.has(entry.strongs)) {
           missingCards.push(createInitialSrsState(entry.lemma, now, entry.strongs));
         }

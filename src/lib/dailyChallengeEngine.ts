@@ -1,6 +1,8 @@
 import { GREEK_ALPHABET, GREEK_DIPHTHONGS } from '../data/courseData';
-import { INITIAL_LEXICON, type LexiconEntry } from '../data/lexiconData';
+import { CURATED_LEXICON } from '../data/curatedLexicon';
+import type { LexiconEntry } from '../data/lexiconData';
 import { SBLGNT_CORPUS } from '../data/sblgntCorpus';
+import gamePackJson from '../data/generated/ntGamePack.json';
 import { decodeMorphCode } from './morphGntParser';
 import { transliterateGreek } from './greekPhonetics';
 
@@ -78,8 +80,11 @@ export function generateDailyChallenge(dateKey: string): { seed: number; questio
   const rand = mulberry32(seed);
   const questions: DailyQuestion[] = [];
 
-  const nonArticleLex = INITIAL_LEXICON.filter((e) => !['Artigo', 'Pronome', 'Partícula'].includes(e.pos));
-  const contentLex = INITIAL_LEXICON.filter((e) => e.pos.startsWith('Substantivo') || e.pos.startsWith('Verbo') || e.pos.startsWith('Adjetivo'));
+  const singleCurated = CURATED_LEXICON.filter((e) => !e.lemma.includes(',') && !e.lemma.includes('/'));
+  const nonArticleLex = singleCurated.filter((e) => !['Artigo', 'Pronome', 'Partícula'].includes(e.pos));
+  const contentLex = singleCurated.filter(
+    (e) => e.pos.startsWith('Substantivo') || e.pos.startsWith('Verbo') || e.pos.startsWith('Adjetivo'),
+  );
 
   // 1) Fonética: som Erasmiano de letra
   const letter = GREEK_ALPHABET[Math.floor(rand() * GREEK_ALPHABET.length)]!;
@@ -165,26 +170,42 @@ export function generateDailyChallenge(dateKey: string): { seed: number; questio
     });
   }
 
-  // 6) Morfologia: análise de token real do corpus SBLGNT
+  // 6) Morfologia: análise de token real (15 versículos anotados + lacunas de 11 livros do NT)
   {
-    const candidates = SBLGNT_CORPUS.flatMap((v) =>
+    const lacunaTokens = gamePackJson.lacunae.map((l) => ({
+      surface: l.correct,
+      lemma: l.correct,
+      strongs: l.strongs,
+      morphCode: '',
+      fullParsing: l.parsingLabel,
+      ref: l.ref,
+    }));
+    const baseCandidates = SBLGNT_CORPUS.flatMap((v) =>
       v.tokens
         .filter((t) => ['N', 'V', 'A', 'RA'].some((p) => t.morphCode.startsWith(`${p}-`)) && t.morphCode.length >= 6)
-        .map((t) => ({ t, ref: v.refLabel })),
+        .map((t) => ({
+          surface: t.surface,
+          lemma: t.lemma,
+          strongs: t.strongs,
+          morphCode: t.morphCode,
+          fullParsing: decodeMorphCode(t.pos, t.morphCode),
+          ref: v.refLabel,
+        })),
     );
+    const candidates = [...baseCandidates, ...lacunaTokens];
     const chosen = candidates[Math.floor(rand() * candidates.length)]!;
-    const correct = decodeMorphCode(chosen.t.pos, chosen.t.morphCode);
-    const pool = [...new Set(candidates.map((c) => decodeMorphCode(c.t.pos, c.t.morphCode)))];
+    const correct = chosen.fullParsing;
+    const pool = [...new Set(candidates.map((c) => c.fullParsing))];
     const sh = shuffleWithIndices(pickDistractors(correct, pool, rand), rand);
     questions.push({
       id: `${dateKey}-q6`,
       category: 'Morfologia',
-      prompt: `Analise morfologicamente "${chosen.t.surface.replace(/[.,;·]/g, '')}" (lema ${chosen.t.lemma}) em ${chosen.ref}:`,
-      greekDisplay: `${chosen.t.surface}  [${chosen.t.morphCode}]`,
+      prompt: `Analise morfologicamente "${chosen.surface.replace(/[.,;·]/g, '')}" em ${chosen.ref}:`,
+      greekDisplay: chosen.morphCode ? `${chosen.surface}  [${chosen.morphCode}]` : chosen.surface,
       options: sh.items,
       correctIndex: sh.correctIndex,
-      explanation: `${chosen.t.morphCode} = ${correct}.`,
-      strongs: chosen.t.strongs,
+      explanation: chosen.morphCode ? `${chosen.morphCode} = ${correct}.` : `${correct}.`,
+      strongs: chosen.strongs,
     });
   }
 
@@ -218,6 +239,34 @@ export function generateDailyChallenge(dateKey: string): { seed: number; questio
         correct: 'O resultado real do amor de Deus',
         wrong: ['Uma condição impossível', 'Uma pergunta indireta', 'Um desejo não realizado'],
         exp: 'ὥστε + indicativo marca resultado efetivamente realizado: Deus entregou o Filho.',
+      },
+      {
+        greek: 'Εὐλογητὸς ὁ θεὸς καὶ πατὴρ',
+        prompt: 'Em 1Pe 1:3 ("Εὐλογητὸς ὁ θεὸς καὶ πατὴρ"), um só artigo (ὁ) liga θεός e πατήρ. Isso indica:',
+        correct: 'Referem-se à mesma pessoa (Regra de Granville Sharp)',
+        wrong: ['São dois deuses distintos', 'πατήρ é verbo no aoristo', 'Erro de copista sem sentido'],
+        exp: 'Dois substantivos singulares pessoais ligados por καί sob um único artigo descrevem a mesma pessoa.',
+      },
+      {
+        greek: 'Ἐγώ εἰμι τὸ Ἄλφα καὶ τὸ Ὦ',
+        prompt: 'Por que razão Ap 1:8 usa artigos neutros (τὸ Ἄλφα … τὸ Ὦ) com sujeito masculino Ἐγώ?',
+        correct: 'Letras indeclináveis do alfabeto são substantivadas no neutro',
+        wrong: ['O sujeito é impessoal', 'τὸ é sempre masculino em koiné', 'Indica dualidade de pessoas'],
+        exp: 'Nomes de letras são tratados gramaticalmente como neutros (τὸ γράμμα), independentemente de quem fala.',
+      },
+      {
+        greek: 'πάντα ἰσχύω ἐν τῷ ἐνδυναμοῦντί με',
+        prompt: 'Em Fp 4:13, a expressão τῷ ἐνδυναμοῦντί με é formada por artigo + particípio no dativo e significa:',
+        correct: '“Naquele que me fortalece” (substantivação de pessoa)',
+        wrong: ['“Enquanto eu me esforçava no passado”', '“Para que eu não desista”', '“Sem força alguma”'],
+        exp: 'Artigo dativo masculino singular + particípio presente substantiva o agente: aquele que capacita continuamente.',
+      },
+      {
+        greek: 'τὸν μὴ γνόντα ἁμαρτίαν ὑπὲρ ἡμῶν ἁμαρτίαν ἐποίησεν',
+        prompt: 'Em 2Co 5:21, a repetição de ἁμαρτίαν em posições espelhadas forma um recurso literário chamado:',
+        correct: 'Quiasmo (inversão paralela A-B // B-A)',
+        wrong: ['Elipse verbal obrigatória', 'Hendíadis de dois verbos', 'Anacoluto sem solução'],
+        exp: 'τὸν μὴ γνόντα ἁμαρτίαν (A) … ὑπὲρ ἡμῶν (B) // ἁμαρτίαν (A’) ἐποίησεν: destaca a troca sacrificial.',
       },
     ];
     const s = syntaxPool[Math.floor(rand() * syntaxPool.length)]!;

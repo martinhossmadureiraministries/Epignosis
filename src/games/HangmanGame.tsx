@@ -4,7 +4,7 @@ import { GreekKeyboard } from '../components/GreekKeyboard';
 import { Pill, PrimaryButton, ProgressBar } from '../components/ui/primitives';
 import { useSettings } from '../contexts/SettingsContext';
 import { useProgress } from '../hooks/useProgress';
-import { INITIAL_LEXICON } from '../data/lexiconData';
+import { CURATED_LEXICON } from '../data/curatedLexicon';
 import { compareGreekAnswer } from '../lib/greekOrthography';
 import { stripGreekDiacritics } from '../lib/greekPhonetics';
 import { audioService } from '../native/audio';
@@ -154,7 +154,7 @@ export default function HangmanGame({ onFinish, paused = false }: GameComponentP
       .sort((a, b) => b.lapses - a.lapses || a.easeFactor - b.easeFactor);
     const rescue = reviewed[0];
     if (rescue) {
-      const lex = INITIAL_LEXICON.find((e) => e.strongs === rescue.strongs);
+      const lex = CURATED_LEXICON.find((e) => e.strongs === rescue.strongs);
       list.push({
         key: `srs-${rescue.strongs}`,
         surface: rescue.lemma,

@@ -75,7 +75,7 @@ jobs:
           echo "APP_VERSION_NAME=$VERSION" >> "$GITHUB_ENV"
           echo "Versão a compilar: $VERSION"
 
-      - name: Verificação completa (TypeScript + ESLint + Testes + Build PWA)
+      - name: Verificação completa (TypeScript + ESLint + Testes + Corpus SQLite + Bundle Nativo)
         run: npm run verify
 
       - name: Gerar assets de marca, ícones Android e sincronizar Capacitor + SQLite

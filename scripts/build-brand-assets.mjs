@@ -5,8 +5,6 @@ const SRC_LOGO = 'docs/brand/ek-logo-original.jpg';
 const HERO_JPG = 'docs/brand/koine-manuscript-hero-original.jpg';
 const HERO_WEBP = 'src/assets/images/koine-manuscript-hero.webp';
 
-const NAVY = { r: 6, g: 20, b: 46, alpha: 1 }; // #06142E
-
 async function detectArtworkBounds() {
   const { data, info } = await sharp(SRC_LOGO).raw().toBuffer({ resolveWithObject: true });
   const { width: W, height: H, channels: C } = info;
@@ -170,24 +168,9 @@ async function main() {
     .toFile('assets/splash.png');
   await sharp('assets/splash.png').png().toFile('assets/splash-dark.png');
 
-  // 4) Assets Web/PWA
+  // 4) Marca interna do WebView nativo + favicon para desenvolvimento local
   await sharp(fullSquare).resize(256, 256).webp({ quality: 90 }).toFile('public/brand/epignosis-mark.webp');
   await sharp(fullSquare).resize(96, 96).webp({ quality: 90 }).toFile('public/brand/epignosis-mark-96.webp');
-  await sharp('assets/icon-only.png')
-    .resize(512, 512)
-    .png()
-    .toFile('public/pwa-maskable-512x512.png');
-  await sharp(fullSquare).resize(512, 512).png().toFile('public/pwa-512x512.png');
-  await sharp(fullSquare).resize(192, 192).png().toFile('public/pwa-192x192.png');
-  const appleBase = await sharp('assets/icon-background.png')
-    .composite([{ input: await sharp(fullSquare).resize(900, 900).png().toBuffer(), left: 62, top: 62 }])
-    .png()
-    .toBuffer();
-  await sharp(appleBase)
-    .resize(180, 180)
-    .flatten({ background: NAVY })
-    .png()
-    .toFile('public/apple-touch-icon.png');
   await sharp(fullSquare).resize(32, 32).png().toFile('public/favicon-32x32.png');
   await sharp(fullSquare).resize(48, 48).png().toFile('public/favicon.ico');
 

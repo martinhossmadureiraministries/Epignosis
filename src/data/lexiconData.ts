@@ -13,6 +13,8 @@ export interface LexiconEntry {
   root?: string;
   exampleRef: string;
   exampleGreek: string;
+  /** true = definição exegética revista em português (entra automaticamente no SM-2). */
+  curated?: boolean;
 }
 
 const CORE_LEXICON: LexiconEntry[] = [

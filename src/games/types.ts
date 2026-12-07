@@ -21,7 +21,7 @@ export interface GameDefinition {
   category: GameCategory;
   description: string;
   recommendedLevel: 1 | 2 | 3 | 4 | 5;
-  release: '1.0.0' | '1.1' | '1.2' | '1.3' | '1.4' | '1.5';
+  release: '1.0.0' | '1.1.0' | '1.1' | '1.2' | '1.3' | '1.4' | '1.5';
   accent: 'burgundy' | 'gold' | 'navy' | 'success';
   /** Se true, usa GameRunnerPage com XP por pontuação; se false, o jogo gere a sua própria gravação (ex.: diário 1×/dia). */
   selfManaged?: boolean;

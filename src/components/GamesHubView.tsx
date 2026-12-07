@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  BookOpen,
   CalendarCheck,
   Clock,
   Columns3,
@@ -25,6 +26,8 @@ import { toLocalDateKey } from '../db/koineDb';
 import { GAME_REGISTRY, UPCOMING_GAMES } from '../games/registry';
 import { useProgress } from '../hooks/useProgress';
 import { APP_VERSION_LABEL } from '../lib/appVersion';
+import { getGameRelatedLessons, lessonPathFor } from '../lib/lessonRemediation';
+import { RecentLessonSuggestions } from './LessonSuggestionCard';
 import { Card, PageHeader, Pill } from './ui/primitives';
 
 const GAME_ICONS: Record<string, typeof Droplet> = {
@@ -83,8 +86,8 @@ export default function GamesHubView() {
       <PageHeader
         eyebrow="Arena de Jogos · SBLGNT & Strong"
         title="Treino Grego sem Decoreba Cega"
-        subtitle={`${GAME_REGISTRY.length} jogos jogáveis na ${APP_VERSION_LABEL} + ${UPCOMING_GAMES.length} na rota v1.3–v1.5. Os seus erros alimentam automaticamente o SM-2.`}
-        right={<Pill tone="gold">{playsTotal} partidas registadas</Pill>}
+        subtitle={`${GAME_REGISTRY.length} jogos jogáveis na ${APP_VERSION_LABEL} + ${UPCOMING_GAMES.length} na rota v1.3–v1.5. Os seus erros alimentam o SM-2 e sugerem as lições exatas a rever.`}
+        right={<Pill tone="gold">{playsTotal} {playsTotal === 1 ? 'partida registada' : 'partidas registadas'}</Pill>}
       />
 
       {/* Economia de XP */}
@@ -95,6 +98,8 @@ export default function GamesHubView() {
         <span>Máx. <strong>120 XP/jogo/dia</strong> e <strong>300 XP/dia</strong> em todos os jogos</span>
         <span>Desafio Diário: <strong>até 75 XP</strong> 1× por dia</span>
       </div>
+
+      <RecentLessonSuggestions limit={3} />
 
       {/* Filtros */}
       <div className="flex gap-2 overflow-x-auto pb-1">
@@ -167,7 +172,22 @@ export default function GamesHubView() {
                   </div>
                 </div>
                 <div className="p-5 flex-1 flex flex-col">
-                  <p className="text-sm text-fg/85 leading-relaxed flex-1">{g.description}</p>
+                  <p className="text-sm text-fg/85 leading-relaxed">{g.description}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5 flex-1 content-start">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-muted">
+                      <BookOpen className="h-3 w-3" /> Lições:
+                    </span>
+                    {getGameRelatedLessons(g.id, 2).map((loc) => (
+                      <Link
+                        key={loc.lesson.code}
+                        to={lessonPathFor(loc)}
+                        title={`Lição ${loc.lesson.code} — ${loc.lesson.title}`}
+                        className="min-h-7 inline-flex items-center rounded-md border border-burgundy/15 bg-burgundy/[0.04] px-2 text-[11px] font-bold text-burgundy hover:bg-burgundy/10 dark:border-gold/25 dark:bg-gold/[0.06] dark:text-gold dark:hover:bg-gold/15 transition-colors"
+                      >
+                        {loc.lesson.code}
+                      </Link>
+                    ))}
+                  </div>
                   <div className="mt-4 flex items-center justify-between gap-2 text-xs text-muted">
                     <span className="inline-flex items-center gap-1.5">
                       <Trophy className="h-3.5 w-3.5 text-burgundy dark:text-gold" />
@@ -226,6 +246,19 @@ export default function GamesHubView() {
                       </div>
                       <h4 className="font-display text-lg font-bold text-fg mt-0.5">{g.title}</h4>
                       <p className="text-xs text-muted mt-0.5">{g.description}</p>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-semibold text-muted">Preparar com:</span>
+                        {getGameRelatedLessons(g.id, 2).map((loc) => (
+                          <Link
+                            key={loc.lesson.code}
+                            to={lessonPathFor(loc)}
+                            title={loc.lesson.title}
+                            className="min-h-7 inline-flex items-center rounded-md border border-line px-2 text-[11px] font-bold text-burgundy dark:text-gold hover:border-burgundy/40"
+                          >
+                            Lição {loc.lesson.code}
+                          </Link>
+                        ))}
+                      </div>
                     </div>
                   ))}
                 </div>

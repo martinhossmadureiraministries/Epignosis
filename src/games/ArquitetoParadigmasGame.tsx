@@ -57,7 +57,8 @@ export default function ArquitetoParadigmasGame({ onFinish, paused = false }: Ga
     if (!ok) {
       mistakesRef.current.push({
         strongs: round.strongs,
-        prompt: `${round.noun}: ${round.targetCase} ${round.targetNumber} → ${round.answer}`,
+        topic: round.declension === '3ª Declinação' ? 'decl-3' : 'decl-12',
+        prompt: `${round.noun} (${round.declension}): ${round.targetCase} ${round.targetNumber} → ${round.answer}`,
       });
     }
     if (roundIdx + 1 >= rounds.length) {

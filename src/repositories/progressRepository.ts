@@ -8,6 +8,7 @@ import {
   type DailyActivityRecord,
   type DailyChallengeRecord,
   type EpignosisDB,
+  type GameRunRecord,
   type GameStatRecord,
   type LessonProgressRecord,
   type UserStatsRecord,
@@ -38,6 +39,8 @@ export interface ProgressSnapshot {
   completedLessons: Record<string, LessonProgressRecord>;
   blindTranslations: Record<string, BlindTranslationRecord>;
   gameStats: Record<string, GameStatRecord>;
+  /** Últimas partidas com erros (máx. 25) para recomendar lições ligadas às lacunas. */
+  recentMistakeRuns: GameRunRecord[];
   dailyActivity: Record<string, DailyActivityRecord>;
   dailyChallenges: Record<string, DailyChallengeRecord>;
   xpTotal: number;
@@ -54,6 +57,7 @@ export const EMPTY_SNAPSHOT: ProgressSnapshot = {
   completedLessons: {},
   blindTranslations: {},
   gameStats: {},
+  recentMistakeRuns: [],
   dailyActivity: {},
   dailyChallenges: {},
   xpTotal: 0,
@@ -88,7 +92,7 @@ export interface ProgressRepository {
     gameId: string,
     score: number,
     durationSec: number,
-    mistakes?: Array<{ strongs?: string; prompt: string }>,
+    mistakes?: Array<{ strongs?: string; prompt: string; topic?: string }>,
   ): Promise<GameRunResult>;
   saveBlindTranslation(verseId: string, userText: string, selfScore?: BlindTranslationRecord['selfScore']): Promise<{ xpAwarded: number }>;
   revealBlindTranslation(verseId: string, selfScore?: BlindTranslationRecord['selfScore']): Promise<void>;
@@ -124,7 +128,7 @@ export class DexieProgressRepository implements ProgressRepository {
    */
   async loadSnapshot(): Promise<ProgressSnapshot> {
     return this.target.transaction('r', ALL_TABLES(this.target), async () => {
-      const [verses, lexicon, srsCards, lessons, blinds, games, activity, challenges, stats] =
+      const [verses, lexicon, srsCards, lessons, blinds, games, mistakeRuns, activity, challenges, stats] =
         await Promise.all([
           this.target.verses.toArray(),
           this.target.lexicon.toArray(),
@@ -132,6 +136,12 @@ export class DexieProgressRepository implements ProgressRepository {
           this.target.lessonProgress.toArray(),
           this.target.blindTranslations.toArray(),
           this.target.gameStats.toArray(),
+          this.target.gameRuns
+            .orderBy('playedAt')
+            .reverse()
+            .filter((run) => Boolean(run.mistakes?.length))
+            .limit(25)
+            .toArray(),
           this.target.dailyActivity.toArray(),
           this.target.dailyChallenges.toArray(),
           this.target.userStats.get('singleton'),
@@ -147,6 +157,7 @@ export class DexieProgressRepository implements ProgressRepository {
         completedLessons: Object.fromEntries(lessons.map((l) => [l.lessonId, l])),
         blindTranslations: Object.fromEntries(blinds.map((b) => [b.verseId, b])),
         gameStats: Object.fromEntries(games.map((g) => [g.gameId, g])),
+        recentMistakeRuns: mistakeRuns,
         dailyActivity: Object.fromEntries(activity.map((d) => [d.dateKey, d])),
         dailyChallenges: Object.fromEntries(challenges.map((c) => [c.dateKey, c])),
         xpTotal: stats?.xpTotal ?? 0,
@@ -317,7 +328,7 @@ export class DexieProgressRepository implements ProgressRepository {
     gameId: string,
     score: number,
     durationSec: number,
-    mistakes?: Array<{ strongs?: string; prompt: string }>,
+    mistakes?: Array<{ strongs?: string; prompt: string; topic?: string }>,
   ): Promise<GameRunResult> {
     await ensureDatabaseSeeded(this.target);
     const now = Date.now();

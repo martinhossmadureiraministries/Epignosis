@@ -1,11 +1,13 @@
 import { Suspense, useCallback, useRef, useState } from 'react';
-import { Award, RotateCcw, Trophy } from 'lucide-react';
+import { Award, BookOpen, RotateCcw, Trophy } from 'lucide-react';
 import { Link, useParams } from 'react-router';
+import { RunLessonSuggestions } from '../components/LessonSuggestionCard';
 import { Card, PageHeader, Pill, PrimaryButton, SecondaryButton } from '../components/ui/primitives';
 import { useActiveTime } from '../hooks/useActiveTime';
 import { useProgress } from '../hooks/useProgress';
 import { getGameById } from './registry';
 import type { GameMistake } from './types';
+import { getGameRelatedLessons, lessonPathFor } from '../lib/lessonRemediation';
 import type { GameRunResult } from '../repositories/progressRepository';
 
 export default function GameRunnerPage() {
@@ -14,6 +16,7 @@ export default function GameRunnerPage() {
   const { repo } = useProgress();
   const [runKey, setRunKey] = useState(0);
   const [result, setResult] = useState<(GameRunResult & { score: number }) | null>(null);
+  const [lastMistakes, setLastMistakes] = useState<GameMistake[]>([]);
   const submittedRef = useRef(false);
   const { paused, getElapsedSeconds, reset } = useActiveTime(true);
 
@@ -22,6 +25,7 @@ export default function GameRunnerPage() {
       if (submittedRef.current || !game) return;
       submittedRef.current = true;
       const durationSec = getElapsedSeconds();
+      setLastMistakes(mistakes ?? []);
       void repo
         .recordGameRun(game.id, score, durationSec, mistakes)
         .then((res) => setResult({ ...res, score }))
@@ -58,8 +62,26 @@ export default function GameRunnerPage() {
         right={<Pill tone="gold">v{game.release}</Pill>}
       />
 
+      {getGameRelatedLessons(game.id, 3).length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 -mt-2 text-[11px] text-muted">
+          <BookOpen className="h-3.5 w-3.5 text-burgundy dark:text-gold" />
+          <span className="font-semibold mr-0.5">Lições ligadas:</span>
+          {getGameRelatedLessons(game.id, 3).map((loc) => (
+            <Link
+              key={loc.lesson.code}
+              to={lessonPathFor(loc)}
+              title={loc.lesson.title}
+              className="min-h-7 inline-flex items-center rounded-lg border border-line bg-card px-2.5 font-bold text-burgundy dark:text-gold hover:border-burgundy/40 dark:hover:border-gold/50 transition-colors"
+            >
+              {loc.lesson.code} · {loc.lesson.title.length > 34 ? `${loc.lesson.title.slice(0, 32)}…` : loc.lesson.title}
+            </Link>
+          ))}
+        </div>
+      )}
+
       {result && !game.selfManaged ? (
-        <Card className="p-6 sm:p-8 text-center space-y-5 max-w-xl mx-auto">
+        <div className="max-w-xl mx-auto space-y-4">
+        <Card className="p-6 sm:p-8 text-center space-y-5">
           <div className="mx-auto h-16 w-16 rounded-2xl bg-gold/20 text-gold-deep dark:text-gold flex items-center justify-center">
             <Trophy className="h-8 w-8" />
           </div>
@@ -88,6 +110,7 @@ export default function GameRunnerPage() {
               onClick={() => {
                 submittedRef.current = false;
                 setResult(null);
+                setLastMistakes([]);
                 reset();
                 setRunKey((k) => k + 1);
               }}
@@ -102,6 +125,8 @@ export default function GameRunnerPage() {
             </Link>
           </div>
         </Card>
+        <RunLessonSuggestions gameId={game.id} mistakes={lastMistakes} limit={2} />
+        </div>
       ) : (
         <>
           {paused && !game.selfManaged && (

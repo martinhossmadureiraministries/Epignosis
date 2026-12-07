@@ -472,3 +472,82 @@ test('React DOM interativo: Cirurgia Verbal (b1) resolve as 8 operações e cham
     harness.cleanup();
   }
 });
+
+test('React DOM integração: errar na Cirurgia Verbal sugere lições no pós-jogo, na Arena e no Curso', async () => {
+  const harness = setupDom('#/jogos/b1');
+  const { createRoot } = await import('react-dom/client');
+  const { createElement } = await import('react');
+  const { default: App } = await import('../App');
+  const { VERBAL_SURGERY_ROUNDS } = await import('../data/phase12GamesData');
+  const { db } = await import('../db/koineDb');
+
+  let root: Root | null = null;
+  try {
+    const container = harness.dom.window.document.getElementById('root')!;
+    root = createRoot(container);
+    await act(async () => {
+      root!.render(createElement(App));
+    });
+
+    // Ligação estática Jogo → Lições visível sob o cabeçalho
+    await waitForMatch(container, /Lições ligadas:/, 'Linha de lições ligadas no jogo');
+    await waitForMatch(container, /Operação 1\/8/, 'Cirurgia Verbal carregada via GameRunnerPage');
+
+    for (let step = 0; step < 8; step++) {
+      await waitForMatch(container, new RegExp(`Operação ${step + 1}/8`), `Operação ${step + 1}`);
+      const text = container.textContent ?? '';
+      const strongs = text.match(/Mesa de cirurgia morfológica · (G\d+)/)?.[1];
+      assert.ok(strongs, `Strong visível na operação ${step + 1}`);
+      const round = VERBAL_SURGERY_ROUNDS.find((r) => r.strongs === strongs && text.includes(r.targetLabel));
+      assert.ok(round, `Ronda identificada por ${strongs} + targetLabel`);
+
+      const wrongBtn = Array.from(container.querySelectorAll('button')).find(
+        (b) => !b.disabled && b.className.includes('font-greek') && (b.textContent ?? '').trim() !== round!.correct,
+      );
+      assert.ok(wrongBtn, `Opção errada disponível na operação ${step + 1}`);
+      clickButton(wrongBtn, `Opção errada ${step + 1}`);
+      await waitForMatch(container, /Forma correta:/, `Feedback de erro ${step + 1}`);
+      const nextBtn = findButtonByText(container, step < 7 ? 'Próxima operação' : 'Fechar mesa de cirurgia');
+      assert.ok(nextBtn, `Botão avançar ${step + 1}`);
+      clickButton(nextBtn, `Avançar ${step + 1}`);
+    }
+
+    // 1) Ecrã pós-partida com recomendação baseada nos erros desta ronda
+    await waitForMatch(container, /Partida registada!/, 'Resultado da partida');
+    await waitForMatch(container, /Reforce o ponto onde errou/, 'Cartão de remediação pós-partida');
+    await waitForMatch(container, /Lição 3\.[124]/, 'Lição verbal de N3 sugerida');
+    const studyLinks = Array.from(container.querySelectorAll('a[href*="#/curso/n3/"]')).filter((a) =>
+      /Estudar lição|Rever lição/.test(a.textContent ?? ''),
+    );
+    assert.ok(studyLinks.length >= 1, 'Pelo menos 1 CTA Estudar lição aponta para /curso/n3/...');
+
+    // O registo ficou persistido com tópicos/erros
+    const runs = await db.gameRuns.where('gameId').equals('b1').toArray();
+    assert.ok(runs.length >= 1, 'GameRun de b1 persistido');
+    assert.equal(runs[runs.length - 1]!.mistakes!.length, 8, '8 erros gravados na partida');
+
+    // 2) Arena de Jogos reflete o plano de revisão transversal
+    act(() => {
+      harness.dom.window.location.hash = '#/jogos';
+    });
+    await waitForMatch(container, /Plano de revisão · Da Arena para as Lições/, 'Plano de revisão na Arena');
+    await waitForMatch(container, /Cirurgia Verbal/, 'Origem Cirurgia Verbal citada na Arena');
+
+    // 3) Curso/Lições mostra as recomendações vindas da Arena
+    act(() => {
+      harness.dom.window.location.hash = '#/licoes';
+    });
+    await waitForMatch(container, /Recomendado pelos seus erros na Arena/, 'Recomendações no Curso');
+    assert.ok(
+      Array.from(container.querySelectorAll('a[href*="#/curso/n3/"]')).some((a) =>
+        /Estudar lição/.test(a.textContent ?? ''),
+      ),
+      'Curso tem link direto para estudar a lição verbal recomendada',
+    );
+  } finally {
+    if (root) {
+      await act(async () => root!.unmount());
+    }
+    harness.cleanup();
+  }
+});

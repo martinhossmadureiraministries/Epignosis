@@ -8,7 +8,7 @@ import { sampleDeterministic } from '../lib/expandedGamesLogic';
 import { createMemoryDeck, type MemoryCardItem, type MemoryPairSeed } from '../lib/greekGamesLogic';
 import { audioService } from '../native/audio';
 import { hapticsAdapter } from '../native/haptics';
-import type { GameComponentProps } from './types';
+import type { GameComponentProps, GameMistake } from './types';
 
 type MemoryMode = 'analysis' | 'gloss';
 
@@ -41,6 +41,8 @@ export default function MemoryGame({ onFinish, paused = false }: GameComponentPr
   const [finished, setFinished] = useState(false);
   const timeoutRef = useRef<number | null>(null);
   const lockRef = useRef(false);
+  const mistakesRef = useRef<GameMistake[]>([]);
+  const missedPairsRef = useRef<Set<string>>(new Set());
 
   const clearPendingTimeout = () => {
     if (timeoutRef.current !== null) {
@@ -60,6 +62,8 @@ export default function MemoryGame({ onFinish, paused = false }: GameComponentPr
   const resetDeck = (nextMode: MemoryMode, bump: number) => {
     clearPendingTimeout();
     lockRef.current = false;
+    mistakesRef.current = [];
+    missedPairsRef.current = new Set();
     const nextPairs = nextMode === 'analysis' ? MEMORY_PARADIGM_PAIRS : buildGlossPairs(sessionSeed + bump * 17);
     setPairs(nextPairs);
     setDeck(createMemoryDeck(nextPairs, 23 + bump * 31));
@@ -109,6 +113,17 @@ export default function MemoryGame({ onFinish, paused = false }: GameComponentPr
     } else {
       audioService.sfx('miss');
       void hapticsAdapter.error();
+      for (const pid of new Set([firstCard.pairId, card.pairId])) {
+        if (missedPairsRef.current.has(pid)) continue;
+        missedPairsRef.current.add(pid);
+        const pair = pairs.find((p) => p.pairId === pid);
+        if (!pair) continue;
+        mistakesRef.current.push({
+          ...(mode === 'gloss' ? { strongs: pair.pairId } : {}),
+          ...(mode === 'gloss' ? { topic: 'lexico' } : {}),
+          prompt: mode === 'analysis' ? `Análise morfológica: ${pair.greek} = ${pair.analysis}` : `Glosa: ${pair.greek} = ${pair.analysis}`,
+        });
+      }
       lockRef.current = true;
       timeoutRef.current = window.setTimeout(() => {
         setFlippedUids([]);
@@ -216,7 +231,7 @@ export default function MemoryGame({ onFinish, paused = false }: GameComponentPr
             >
               Novo baralho
             </PrimaryButton>
-            <PrimaryButton onClick={() => onFinish(finalScore)} className="bg-success hover:bg-success">
+            <PrimaryButton onClick={() => onFinish(finalScore, mistakesRef.current)} className="bg-success hover:bg-success">
               Registar pontuação →
             </PrimaryButton>
           </div>

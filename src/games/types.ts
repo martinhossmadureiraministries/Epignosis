@@ -3,6 +3,8 @@ import type { ComponentType, LazyExoticComponent } from 'react';
 export interface GameMistake {
   strongs?: string;
   prompt: string;
+  /** Competência pedagógica (`StudyTopic` em lessonRemediation) detetada na ronda. */
+  topic?: string;
 }
 
 export interface GameComponentProps {

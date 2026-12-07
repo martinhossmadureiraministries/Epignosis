@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { CalendarCheck, Check, Share2, X } from 'lucide-react';
 import { Card, Pill, PrimaryButton, ProgressBar, SecondaryButton } from '../components/ui/primitives';
+import { RunLessonSuggestions } from '../components/LessonSuggestionCard';
 import { toLocalDateKey } from '../db/koineDb';
 import { useProgress } from '../hooks/useProgress';
 import { generateDailyChallenge } from '../lib/dailyChallengeEngine';
+import { dailyAnswersToMistakes } from '../lib/lessonRemediation';
 import { audioService } from '../native/audio';
 import { hapticsAdapter } from '../native/haptics';
 import { shareText } from '../native/share';
@@ -25,6 +27,7 @@ export default function DailyChallengeGame() {
   const question = questions[Math.min(idx, questions.length - 1)]!;
   const displayAnswers = done || !saved ? answers : saved.answers;
   const finalScore = done || !saved ? answers.filter(Boolean).length : saved.score;
+  const missedMistakes = dailyAnswersToMistakes(questions, displayAnswers);
 
   const choose = (optIdx: number) => {
     if (picked !== null) return;
@@ -61,7 +64,8 @@ export default function DailyChallengeGame() {
 
   if (saved && !done && !practiceMode) {
     return (
-      <Card className="p-6 space-y-4 text-center max-w-xl mx-auto">
+      <div className="max-w-xl mx-auto space-y-4">
+      <Card className="p-6 space-y-4 text-center">
         <div className="mx-auto h-14 w-14 rounded-2xl bg-gold/20 text-gold-deep dark:text-gold flex items-center justify-center">
           <CalendarCheck className="h-7 w-7" />
         </div>
@@ -94,12 +98,15 @@ export default function DailyChallengeGame() {
         </div>
         {shareMsg && <p className="text-xs text-success font-semibold">{shareMsg}</p>}
       </Card>
+      <RunLessonSuggestions gameId="diario" mistakes={missedMistakes} limit={2} />
+      </div>
     );
   }
 
   if (done) {
     return (
-      <Card className="p-6 space-y-4 text-center max-w-xl mx-auto">
+      <div className="max-w-xl mx-auto space-y-4">
+      <Card className="p-6 space-y-4 text-center">
         <Pill tone="gold">Desafio Diário · {dateKey}</Pill>
         <h2 className="font-display text-4xl font-bold text-fg">
           {finalScore}/{questions.length}
@@ -121,6 +128,8 @@ export default function DailyChallengeGame() {
         </div>
         {shareMsg && <p className="text-xs text-success font-semibold">{shareMsg}</p>}
       </Card>
+      <RunLessonSuggestions gameId="diario" mistakes={missedMistakes} limit={2} />
+      </div>
     );
   }
 

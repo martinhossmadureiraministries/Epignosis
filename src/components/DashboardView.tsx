@@ -14,6 +14,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { Link } from 'react-router';
+import { RecentLessonSuggestions } from './LessonSuggestionCard';
 import { useSettings } from '../contexts/SettingsContext';
 import { ALL_LESSONS, ALL_MODULES, getContinueLocation, getLessonRecord, isLessonCompleted } from '../data/curriculum';
 import { toLocalDateKey } from '../db/koineDb';
@@ -249,6 +250,12 @@ export default function DashboardView() {
           </Link>
         ))}
       </section>
+
+      <RecentLessonSuggestions
+        limit={1}
+        title="Sugerido pelos seus erros nos jogos"
+        subtitle="A prioridade de estudo detetada pela Arena antes da próxima partida."
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Atividade dos últimos 7 dias */}

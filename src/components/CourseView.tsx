@@ -16,6 +16,7 @@ import { APP_VERSION_LABEL } from '../lib/appVersion';
 
 const STEP_PT: Record<string, string> = { exposicao: 'Exposição', laboratorio: 'Laboratório', leitura: 'Leitura', quiz: 'Quiz' };
 import { GreekRichText } from './GreekRichText';
+import { RecentLessonSuggestions } from './LessonSuggestionCard';
 import { PhaseJumpCard } from './PhaseJumpCard';
 import { Card, PageHeader, Pill, ProgressBar, ProgressRing, PrimaryButton } from './ui/primitives';
 
@@ -110,6 +111,12 @@ export default function CourseView() {
       </Card>
 
       <PhaseJumpCard onSelectLevel={jumpToLevel} />
+
+      <RecentLessonSuggestions
+        limit={2}
+        title="Recomendado pelos seus erros na Arena"
+        subtitle="Os jogos detetaram estas lacunas. Concluir ou rever estas lições melhora logo a sua pontuação."
+      />
 
       {/* Filtro por nível */}
       <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1" role="tablist" aria-label="Filtrar por nível">

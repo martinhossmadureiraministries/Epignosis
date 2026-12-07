@@ -2,7 +2,7 @@
 
 > **ἐπίγνωσις τῆς ἀληθείας** — Aplicação **local-first** (**Android nativo Capacitor 8**, com build web para desenvolvimento/preview) em português (pt-PT) para aprender a ler o Novo Testamento em Grego Koiné: do alfabeto politónico à sintaxe exegética e crítica textual, **100% offline**, sem conta obrigatória e sem Firebase.
 
-[![CI](https://img.shields.io/badge/CI-tsc%20%C2%B7%20eslint%20%C2%B7%2080%20testes%20%C2%B7%20build-4A0D18)](#desenvolvimento)
+[![CI](https://img.shields.io/badge/CI-tsc%20%C2%B7%20eslint%20%C2%B7%2087%20testes%20%C2%B7%20build-4A0D18)](#desenvolvimento)
 [![Android](https://img.shields.io/badge/Android-Capacitor%208%20%C2%B7%20API%2024%E2%80%9336-2E5B3E)](./docs/ANDROID_RELEASE.md)
 [![Offline](https://img.shields.io/badge/Dados-100%25%20Local--First-7A5312)](#arquitetura-local-first)
 [![License](https://img.shields.io/badge/Código-Apache--2.0-06142E)](./LICENSE)
@@ -14,6 +14,7 @@
 - **Entrada imediata na sua fase (N1–N5)**: o `PhaseJumpCard` em Lições e Nivelamento permite entrar diretamente em qualquer nível (incluindo N4 *Sintaxe & Exegese* e N5 *Crítica Textual*) sem moer o alfabeto. Usa `savePlacement(level)`: bónus único de 30 XP (`placement:first`), nenhuma lição é auto-concluída e «Continuar lição» (`getContinueLocation`) respeita a fase escolhida. Adicionadas as lições **`4.8`** (*Análise de Períodos Longos: Ef 1:3–14 e Fp 2:5–11*) e **`5.8`** (*Do Grego à Pátria do Texto: Crítica Textual na Prática*) — **37 lições** no total.
 - **Bancada Exegética redesenhada (leitura contínua + realce sintático)**: leitura contínua de capítulo inteiro (`Cap.` / `Vers.`), modos `Texto` (grego limpo com realce) / `Glossas` / `Puro`, realce por **Verbos** (indicativo vs subjuntivo/imperativo/optativo vs particípio vs infinitivo), **Casos**, **Particípios** e **Discurso** derivados da análise MorphGNT, `GreekRichText` para marcação `**grego**` nas lições e inspetor `WordStudyPanel` com toque na palavra, TTS e adição ao SM-2.
 - **+3 jogos jogáveis (17 no total)**: *Ouvido do Escriba* (`a2`, ditado auditivo SBLGNT com TTS oculto até revelar), *Cirurgia Verbal* (`b1`, transformação morfológica: aumento, reduplicação, 2.º aoristo, `-θην` passivo e futuro deponente) e *Arquiteto de Paradigmas* (`b3`, reconstrução de células em 1.ª/2.ª/3.ª declinações reais do NT). Restam 6 na roadmap até v1.5.
+- **Jogos ligados às lições com remediação adaptativa (`lessonRemediation`)**: todos os 17 jogos jogáveis (+6 do roteiro) exibem as **lições ligadas**; cada erro é classificado por competência (`StudyTopic` explícito + análise do rótulo morfológico) e gera sugestões personalizadas **no fim da partida**, na **Arena**, no **Curso** e no **Início**. Respeita o progresso: sugere primeiro a base por estudar, depois o aprofundamento e, se já concluiu toda a cadeia, a revisão da lição com pior quiz. O Desafio Diário também alimenta o diagnóstico sem migração de schema.
 - **UI/UX profissional de alto nível**: superfícies elevadas (`surface-card`), cabeçalhos com `Pill onDark`, barra sticky de progresso na lição que avança também os pontos da exposição, ficha móvel (`Sheet`) do léxico sem emojis partidos, tabelas de paradigmas responsivas sem corte em 360 px, controlo `Escala de leitura grega` (100–130%) nas Definições com pré-visualização ao vivo, e tema escuro Navy revisto.
 
 ### Da v1.1.0
@@ -160,7 +161,7 @@ npm run verify       # typecheck + eslint + testes + build PWA
 
 Consulte o guia completo em **[`docs/ANDROID_RELEASE.md`](./docs/ANDROID_RELEASE.md)**.
 
-Resumo: com o keystore configurado (`ANDROID_SIGNING` ou os 4 secrets `ANDROID_KEYSTORE_*` já ativos no repositório), publicar uma tag (`git fetch origin main --quiet && git tag v1.1.0 origin/main && git push origin v1.1.0`) executa `.github/workflows/android-release.yml`, que corre `verify` (80 testes), sincroniza o SQLite v2, compila e assina **`arm64-v8a`**, **`armeabi-v7a`**, **`universal`** (APK) + **`AAB`**, valida as assinaturas com `apksigner`/`jarsigner`, gera **`SHA256SUMS.txt`** e publica diretamente no **GitHub Release**.
+Resumo: com o keystore configurado (`ANDROID_SIGNING` ou os 4 secrets `ANDROID_KEYSTORE_*` já ativos no repositório), publicar uma tag (`git fetch origin main --quiet && git tag v1.1.0 origin/main && git push origin v1.1.0`) executa `.github/workflows/android-release.yml`, que corre `verify` (87 testes), sincroniza o SQLite v2, compila e assina **`arm64-v8a`**, **`armeabi-v7a`**, **`universal`** (APK) + **`AAB`**, valida as assinaturas com `apksigner`/`jarsigner`, gera **`SHA256SUMS.txt`** e publica diretamente no **GitHub Release**.
 
 ---
 

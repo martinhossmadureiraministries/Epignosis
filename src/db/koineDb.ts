@@ -49,7 +49,7 @@ export interface GameRunRecord {
   playedAt: number;
   durationSec: number;
   dateKey: string;
-  mistakes?: Array<{ strongs?: string; prompt: string }>;
+  mistakes?: Array<{ strongs?: string; prompt: string; topic?: string }>;
 }
 
 export interface XpLedgerRecord {

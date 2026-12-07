@@ -43,11 +43,11 @@ jobs:
       - name: Executar ESLint (TypeScript + React Hooks)
         run: npm run lint
 
-      - name: Executar testes unitários e de migração (node:test + fake-indexeddb)
-        run: npm test
-
       - name: Gerar e validar base SQLite do corpus (FTS5 + integridade + FKs)
         run: npm run corpus:build
+
+      - name: Executar testes unitários, integridade SQLite real, migração Dexie e DOM interativo
+        run: npm test
 
       - name: Compilar bundle WebView nativo de produção (sem Service Worker)
         run: npm run build

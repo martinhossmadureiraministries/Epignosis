@@ -92,6 +92,31 @@ async function flushAct(ms = 60): Promise<void> {
   });
 }
 
+/** Espera por condição real de UI (sem sleeps fixos — robusto sob carga paralela no CI). */
+async function waitForCondition(
+  predicate: () => boolean,
+  label: string,
+  timeoutMs = 10_000,
+): Promise<void> {
+  const started = Date.now();
+  while (!predicate()) {
+    if (Date.now() - started > timeoutMs) {
+      assert.fail(`Timeout (${timeoutMs} ms) à espera de: ${label}`);
+    }
+    await flushAct(40);
+  }
+}
+
+async function waitForMatch(
+  container: ParentNode,
+  re: RegExp,
+  label: string,
+  timeoutMs = 10_000,
+): Promise<void> {
+  await waitForCondition(() => re.test(container.textContent ?? ''), label, timeoutMs);
+}
+
+
 function clickButton(el: Element | null | undefined, label: string): void {
   assert.ok(el instanceof globalThis.HTMLButtonElement, `Botão encontrado: ${label}`);
   assert.equal((el as HTMLButtonElement).disabled, false, `Botão ativo: ${label}`);
@@ -122,16 +147,17 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     await act(async () => {
       root!.render(createElement(App));
     });
-    await flushAct(250);
-    assert.ok(container.textContent!.length > 200, 'Dashboard renderizou conteúdo real');
+    await waitForCondition(
+      () => (container.textContent?.length ?? 0) > 200,
+      'Dashboard renderizou conteúdo real',
+    );
     assert.ok(findButtonByText(container, 'Jogos') || container.querySelector('a[href="#/jogos"]'));
 
     // 2) Hub de Jogos (14 jogos jogáveis)
     act(() => {
       harness.dom.window.location.hash = '#/jogos';
     });
-    await flushAct(150);
-    assert.match(container.textContent ?? '', /14 jogos jogáveis na v1\.1\.0/);
+    await waitForMatch(container, /14 jogos jogáveis na v1\.1\.0/, 'Hub de Jogos com 14 jogos');
     for (const title of [
       'Unciais & Papiros',
       'Trilha dos Ditongos',
@@ -150,8 +176,7 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     act(() => {
       harness.dom.window.location.hash = '#/vocabulario/lexico';
     });
-    await flushAct(200);
-    assert.match(container.textContent ?? '', /Curado em PT \(546\)/);
+    await waitForMatch(container, /Curado em PT \(546\)/, 'Dicionário Strong com 546 curados PT');
     assert.match(container.textContent ?? '', /NT completo \(5\.332\)/);
     assert.match(container.textContent ?? '', /λόγος/);
 
@@ -159,34 +184,49 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     act(() => {
       harness.dom.window.location.hash = '#/traducao';
     });
-    await flushAct(350);
-    assert.match(container.textContent ?? '', /Traduza sem espreitar em qualquer versículo do NT/);
+    await waitForMatch(
+      container,
+      /Traduza sem espreitar em qualquer versículo do NT/,
+      'Laboratório de Tradução às Cegas',
+    );
+    await waitForMatch(
+      container,
+      /Ἀμὴν ἀμὴν λέγω/,
+      `João 1:51 carregado do corpus NT completo (trecho atual: ${(container.textContent ?? '').match(/.{0,30}49.{0,160}/)?.[0] ?? 'sem 49'})`,
+    );
     assert.match(container.textContent ?? '', /João 1:1/);
     assert.match(container.textContent ?? '', /Apocalipse/);
-    assert.match(container.textContent ?? '', /Ἀμὴν ἀμὴν λέγω/, (container.textContent ?? '').match(/.{0,40}49.{0,260}/)?.[0] ?? 'sem 49');
 
     // 4b) Leitor Interlinear — glossas Strong palavra a palavra do NT completo
     act(() => {
       harness.dom.window.location.hash = '#/vocabulario/interlinear';
     });
-    await flushAct(300);
-    assert.match(container.textContent ?? '', /27 livros · 7\.927 versículos · 137\.554 palavras/);
+    await waitForMatch(
+      container,
+      /27 livros · 7\.927 versículos · 137\.554 palavras/,
+      'Interlinear com 27 livros / 7.927 versículos / 137.554 palavras',
+    );
+    await waitForMatch(
+      container,
+      /Tradução interlinear literal \(PT\)/,
+      'Tradução interlinear literal PT visível',
+    );
     assert.match(container.textContent ?? '', /João 1:1/);
-    assert.match(container.textContent ?? '', /Tradução interlinear literal \(PT\)/);
 
     // 5) Perfil
     act(() => {
       harness.dom.window.location.hash = '#/perfil';
     });
-    await flushAct(150);
-    assert.ok((container.textContent ?? '').includes('Strong revistos'));
+    await waitForCondition(
+      () => (container.textContent ?? '').includes('Strong revistos'),
+      'Perfil com Strong revistos',
+    );
 
     // 6) Jogo a1 via rota real /jogos/a1
     act(() => {
       harness.dom.window.location.hash = '#/jogos/a1';
     });
-    await flushAct(200);
-    assert.match(container.textContent ?? '', /Etapa 1\/8/);
+    await waitForMatch(container, /Etapa 1\/8/, 'Jogo a1 na Etapa 1/8 via rota real');
     assert.match(container.textContent ?? '', /Minúscula → Uncial/);
 
     // Confirma diretamente no IndexedDB que o seed v7 gravou 546 lemas curados (e só 15 versículos no Dexie)
@@ -314,7 +354,7 @@ test('React DOM interativo: Restaurador de Manuscritos (d1) restaura 10 lacunas 
         ),
       );
     });
-    await flushAct(150);
+    await waitForMatch(container, /Papiro 1\/10/, 'Primeiro papiro do Restaurador pronto');
 
     for (let step = 0; step < 10; step++) {
       const text = container.textContent ?? '';
@@ -343,8 +383,7 @@ test('React DOM interativo: Restaurador de Manuscritos (d1) restaura 10 lacunas 
       );
     }
 
-    await flushAct(80);
-    assert.equal(finishedScore, 350);
+    await waitForCondition(() => finishedScore === 350, 'Restaurador terminou com 350 pts');
     assert.deepEqual(finishedMistakes, []);
   } finally {
     await act(async () => root.unmount());

@@ -5,7 +5,7 @@
   "description": "Epignósis Koiné — Curso exaustivo de Grego Bíblico Koiné, Novo Testamento Grego completo (SBLGNT + MorphGNT em SQLite FTS5), 14 jogos e repetição espaçada SM-2. App Android nativa 100% local-first (Capacitor 8).",
   "type": "module",
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=22.22.3"
   },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "NODE_OPTIONS=\"--import=./scripts/register-test-assets.mjs\" tsx --test src/lib/*.test.ts src/db/*.test.ts src/data/*.test.ts src/components/*.test.tsx",
-    "verify": "npm run typecheck && npm run lint && npm test && npm run corpus:build && npm run build",
+    "verify": "npm run typecheck && npm run lint && npm run corpus:build && npm test && npm run build",
     "corpus:import": "NODE_NO_WARNINGS=1 tsx scripts/import-morphgnt-full.mts",
     "corpus:build": "NODE_NO_WARNINGS=1 tsx scripts/build-corpus-db.mts",
     "assets:generate": "capacitor-assets generate --android --iconBackgroundColor \"#06142E\" --iconBackgroundColorDark \"#06142E\" --splashBackgroundColor \"#06142E\" --splashBackgroundColorDark \"#06142E\"",

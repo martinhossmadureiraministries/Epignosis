@@ -2,10 +2,10 @@
   "name": "epignosis-koine",
   "private": true,
   "version": "1.1.0",
-  "description": "Epign\u00f3sis Koin\u00e9 \u2014 Curso exaustivo de Grego B\u00edblico Koin\u00e9, Novo Testamento Grego completo (SBLGNT + MorphGNT em SQLite FTS5), 14 jogos e repeti\u00e7\u00e3o espa\u00e7ada SM-2. App Android nativa 100% local-first (Capacitor 8).",
+  "description": "Epignósis Koiné — Curso exaustivo de Grego Bíblico Koiné, Novo Testamento Grego completo (SBLGNT + MorphGNT em SQLite FTS5), 14 jogos e repetição espaçada SM-2. App Android nativa 100% local-first (Capacitor 8).",
   "type": "module",
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=22.22.3"
   },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

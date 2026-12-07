@@ -31,7 +31,7 @@ jobs:
       - name: Configurar Node.js 22 LTS
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.22.3'
           cache: 'npm'
 
       - name: Instalar dependências reprodutíveis (package-lock.json)

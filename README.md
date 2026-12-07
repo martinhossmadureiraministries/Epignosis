@@ -115,7 +115,7 @@ Os erros com código Strong reduzem ligeiramente a facilidade (EF − 0,10, mín
 ## Desenvolvimento
 
 ### Pré-requisitos
-- **Node.js ≥ 22.13.0** (recomendado **22.22.0+** LTS) e **npm 10+**.
+- **Node.js ≥ 22.13.0** (recomendado **22.22.3+** (CI e Release fixados em 22.22.3) LTS) e **npm 10+**.
 - Para Android local: **JDK 21** + **Android SDK 36** (ou Android Studio).
 
 ```bash

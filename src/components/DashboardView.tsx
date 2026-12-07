@@ -22,14 +22,15 @@ import { buildDailySeries, calculateModuleProficiencies, calculateStreak, evalua
 import { isCardDue } from '../lib/sm2';
 import { getWordOfTheDay } from '../lib/wordOfTheDay';
 import { ttsAdapter } from '../native/tts';
+import { APP_VERSION_LABEL, CURRENT_PHASE } from '../lib/appVersion';
 import heroImg from '../assets/images/koine-manuscript-hero.webp';
 import { Card, Pill, ProgressBar } from './ui/primitives';
 
 const QUICK_LINKS = [
   { to: '/vocabulario/sm2', icon: Brain, label: 'Revisão SM-2', desc: 'Cartões Strong devidos hoje' },
-  { to: '/vocabulario/interlinear', icon: ScrollText, label: 'Leitor Interlinear', desc: 'SBLGNT palavra por palavra' },
+  { to: '/vocabulario/interlinear', icon: ScrollText, label: 'Bancada Exegética', desc: 'Capítulo contínuo & realce sintático' },
   { to: '/traducao', icon: PenLine, label: 'Tradução às Cegas', desc: 'Traduza antes de ver o gabarito' },
-  { to: '/jogos', icon: Gamepad2, label: 'Arena de Jogos', desc: '8 treinos interativos' },
+  { to: '/jogos', icon: Gamepad2, label: 'Arena de Jogos', desc: '17 treinos interativos offline' },
 ];
 
 export default function DashboardView() {
@@ -39,8 +40,8 @@ export default function DashboardView() {
 
   const { entry: wotd } = useMemo(() => getWordOfTheDay(todayKey), [todayKey]);
   const continueInfo = useMemo(
-    () => getContinueLocation(snapshot.completedLessons),
-    [snapshot.completedLessons],
+    () => getContinueLocation(snapshot.completedLessons, snapshot.placementLevel),
+    [snapshot.completedLessons, snapshot.placementLevel],
   );
   const lessonsDone = useMemo(
     () => ALL_LESSONS.filter((l) => isLessonCompleted(snapshot.completedLessons, l)).length,
@@ -97,8 +98,20 @@ export default function DashboardView() {
         <div className="relative z-10 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-6 items-center">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <Pill tone="gold">Scriptorium · v1.0.0</Pill>
-              {snapshot.placementLevel && <Pill tone="neutral">Nível recomendado: {snapshot.placementLevel}</Pill>}
+              <Pill tone="gold" onDark>{CURRENT_PHASE.codename} · {APP_VERSION_LABEL}</Pill>
+              {snapshot.placementLevel ? (
+                <Link to="/licoes">
+                  <Pill tone="neutral" onDark className="hover:border-gold/50 transition-colors">
+                    Fase N{snapshot.placementLevel} · alterar →
+                  </Pill>
+                </Link>
+              ) : (
+                <Link to="/licoes">
+                  <Pill tone="neutral" onDark className="hover:border-gold/50 transition-colors">
+                    Já sabe grego? Saltar para N4/N5 →
+                  </Pill>
+                </Link>
+              )}
             </div>
             <div>
               <p className="font-greek text-2xl sm:text-3xl text-gold-light">ἐπίγνωσις τῆς ἀληθείας</p>
@@ -112,8 +125,8 @@ export default function DashboardView() {
 
             <div className="rounded-2xl border border-white/15 bg-white/[0.06] backdrop-blur-sm p-4 max-w-xl">
               <div className="flex items-center justify-between gap-2 text-xs text-on-dark-muted">
-                <span>
-                  Continuar · Nível {continueInfo.location.level.number} · {continueInfo.location.lesson.code}
+                <span className="font-semibold text-parchment/85">
+                  Continuar · Nível {continueInfo.location.level.number} · Lição {continueInfo.location.lesson.code}
                 </span>
                 <span>{lessonsDone}/{ALL_LESSONS.length} lições</span>
               </div>
@@ -126,7 +139,7 @@ export default function DashboardView() {
                   to={continueInfo.path}
                   className="tap-target inline-flex items-center gap-2 rounded-xl bg-gold px-5 text-sm font-bold text-navy hover:bg-gold-light transition-colors shadow"
                 >
-                  {continueRecord?.completed ? 'Rever lição' : lessonsDone === 0 ? 'Começar agora' : 'Continuar lição'}
+                  {continueRecord?.completed ? 'Rever lição' : lessonsDone === 0 ? `Começar em N${continueInfo.location.level.number}` : 'Continuar lição'}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
@@ -134,7 +147,7 @@ export default function DashboardView() {
                   className="tap-target inline-flex items-center gap-2 rounded-xl border border-white/25 px-4 text-xs font-semibold text-parchment hover:bg-white/10"
                 >
                   <GraduationCap className="h-4 w-4" />
-                  {snapshot.placementLevel ? 'Refazer nivelamento' : 'Teste de nivelamento (10 Qs)'}
+                  {snapshot.placementLevel ? 'Nivelamento (10 Qs)' : 'Teste de nivelamento (10 Qs)'}
                 </Link>
               </div>
             </div>
@@ -206,7 +219,7 @@ export default function DashboardView() {
           { icon: Brain, label: 'SM-2 devidos', value: String(dueCount), sub: `${newCardsCount} novos por estrear no léxico` },
           { icon: BookOpen, label: 'Lições', value: `${lessonsDone}/${ALL_LESSONS.length}`, sub: `${ALL_MODULES.length} módulos · 5 níveis` },
         ].map((kpi) => (
-          <Card key={kpi.label} className="p-4">
+          <Card key={kpi.label} className="p-3.5 sm:p-4 bg-gradient-to-br from-card to-card-alt/20">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted">{kpi.label}</span>
               <kpi.icon className="h-4 w-4 text-burgundy dark:text-gold" />
@@ -223,7 +236,7 @@ export default function DashboardView() {
           <Link
             key={q.to}
             to={q.to}
-            className="group rounded-2xl border border-line bg-card p-4 hover:border-burgundy/50 dark:hover:border-gold/60 transition-colors"
+            className="group rounded-2xl border border-line bg-card p-4 shadow-card hover:border-burgundy/50 hover:shadow-pop dark:hover:border-gold/60 transition-[border-color,box-shadow]"
           >
             <span className="h-10 w-10 rounded-xl bg-burgundy-soft text-burgundy dark:bg-gold/15 dark:text-gold inline-flex items-center justify-center">
               <q.icon className="h-5 w-5" />

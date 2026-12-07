@@ -4,7 +4,9 @@ import {
   ArrowRight,
   CalendarCheck,
   Clock,
+  Columns3,
   Droplet,
+  Ear,
   FileText,
   Grid3X3,
   Keyboard,
@@ -13,6 +15,7 @@ import {
   Puzzle,
   Search,
   Sparkles,
+  Stethoscope,
   Trophy,
   Type,
   Waves,
@@ -21,6 +24,7 @@ import { Link } from 'react-router';
 import { toLocalDateKey } from '../db/koineDb';
 import { GAME_REGISTRY, UPCOMING_GAMES } from '../games/registry';
 import { useProgress } from '../hooks/useProgress';
+import { APP_VERSION_LABEL } from '../lib/appVersion';
 import { Card, PageHeader, Pill } from './ui/primitives';
 
 const GAME_ICONS: Record<string, typeof Droplet> = {
@@ -38,9 +42,12 @@ const GAME_ICONS: Record<string, typeof Droplet> = {
   c1: Puzzle,
   b2: Search,
   d1: FileText,
+  a2: Ear,
+  b1: Stethoscope,
+  b3: Columns3,
 };
 
-const CATEGORIES = ['Todos', 'Diário', 'Alfabeto & Fonética', 'Morfologia', 'Vocabulário & Semântica', 'Sintaxe & Exegese'] as const;
+const CATEGORIES = ['Todos', 'Novos 1.2', 'Diário', 'Alfabeto & Fonética', 'Morfologia', 'Vocabulário & Semântica', 'Sintaxe & Exegese'] as const;
 
 const ACCENT_HEADER: Record<string, string> = {
   burgundy: 'from-burgundy to-[#2B0710]',
@@ -56,7 +63,9 @@ export default function GamesHubView() {
   const todayKey = useMemo(() => toLocalDateKey(), []);
   const dailyDone = Boolean(snapshot.dailyChallenges[todayKey]);
 
-  const playable = GAME_REGISTRY.filter((g) => category === 'Todos' || g.category === category);
+  const playable = GAME_REGISTRY.filter((g) =>
+    category === 'Todos' ? true : category === 'Novos 1.2' ? g.release === '1.2' : g.category === category,
+  );
   const daily = GAME_REGISTRY.filter((g) => g.category === 'Diário');
   const practice = playable.filter((g) => g.category !== 'Diário');
   const playsTotal = Object.values(snapshot.gameStats).reduce((acc, g) => acc + g.plays, 0);
@@ -74,7 +83,7 @@ export default function GamesHubView() {
       <PageHeader
         eyebrow="Arena de Jogos · SBLGNT & Strong"
         title="Treino Grego sem Decoreba Cega"
-        subtitle={`${GAME_REGISTRY.length} jogos jogáveis na v1.1.0 + ${UPCOMING_GAMES.length} na rota v1.2–v1.5. Os seus erros alimentam automaticamente o SM-2.`}
+        subtitle={`${GAME_REGISTRY.length} jogos jogáveis na ${APP_VERSION_LABEL} + ${UPCOMING_GAMES.length} na rota v1.3–v1.5. Os seus erros alimentam automaticamente o SM-2.`}
         right={<Pill tone="gold">{playsTotal} partidas registadas</Pill>}
       />
 
@@ -121,7 +130,7 @@ export default function GamesHubView() {
                     <Icon className="h-6 w-6" />
                   </span>
                   {g.id === 'diario' && (
-                    <Pill tone={dailyDone ? 'success' : 'gold'}>{dailyDone ? 'Concluído hoje' : 'Novo hoje'}</Pill>
+                    <Pill onDark tone={dailyDone ? 'success' : 'gold'}>{dailyDone ? 'Concluído hoje' : 'Novo hoje'}</Pill>
                   )}
                 </div>
                 <h2 className="font-display text-2xl font-bold mt-3">{g.title}</h2>
@@ -152,7 +161,10 @@ export default function GamesHubView() {
                       <h2 className="font-display text-xl font-bold leading-tight truncate">{g.shortTitle}</h2>
                     </div>
                   </div>
-                  <Pill tone="gold">N{g.recommendedLevel}+</Pill>
+                  <div className="flex items-center gap-1 shrink-0">
+                    {g.release === '1.2' && <Pill tone="gold" onDark>Novo 1.2</Pill>}
+                    <Pill tone="neutral" onDark>N{g.recommendedLevel}+</Pill>
+                  </div>
                 </div>
                 <div className="p-5 flex-1 flex flex-col">
                   <p className="text-sm text-fg/85 leading-relaxed flex-1">{g.description}</p>
@@ -176,7 +188,7 @@ export default function GamesHubView() {
         </section>
       )}
 
-      {/* Roteiro v1.1–v1.5 */}
+      {/* Roteiro v1.3–v1.5 */}
       <section className="rounded-2xl border border-line bg-card overflow-hidden">
         <button
           type="button"
@@ -188,9 +200,9 @@ export default function GamesHubView() {
             <Lock className="h-5 w-5 text-burgundy dark:text-gold" />
             <div>
               <h2 className="font-display text-xl font-bold text-fg">
-                Roteiro de Expansão · +{UPCOMING_GAMES.length} jogos (v1.2 – v1.5)
+                Roteiro de Expansão · +{UPCOMING_GAMES.length} jogos (v1.3 – v1.5)
               </h2>
-              <p className="text-xs text-muted">RPG Guardiões da Koiné, Crítico do Códice, Ditado Cego, Cirurgia Verbal e mais</p>
+              <p className="text-xs text-muted">Campos Semânticos Synápsis, Radar Semântico, RPG Guardiões da Koiné e Crítico do Códice</p>
             </div>
           </div>
           <span className="text-xs font-bold text-burgundy dark:text-gold shrink-0">

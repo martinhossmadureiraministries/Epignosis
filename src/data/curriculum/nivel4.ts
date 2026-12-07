@@ -1,5 +1,6 @@
 import { COURSE_MODULES, type CourseModule } from '../courseData';
 import { expandLegacyModule } from './legacyQuizExpansion';
+import { N4_BANCADA_PERIODOS_LESSON } from './phase12Lessons';
 import type { CurriculumLevel } from './types';
 
 const mod4 = COURSE_MODULES.find((m) => m.id === 'mod4')!;
@@ -265,6 +266,7 @@ const N4_EXTRA_MODULES: CourseModule[] = [
           },
         ],
       },
+      N4_BANCADA_PERIODOS_LESSON,
     ],
   },
 ];

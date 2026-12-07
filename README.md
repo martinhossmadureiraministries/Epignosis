@@ -2,14 +2,21 @@
 
 > **ἐπίγνωσις τῆς ἀληθείας** — Aplicação **local-first** (**Android nativo Capacitor 8**, com build web para desenvolvimento/preview) em português (pt-PT) para aprender a ler o Novo Testamento em Grego Koiné: do alfabeto politónico à sintaxe exegética e crítica textual, **100% offline**, sem conta obrigatória e sem Firebase.
 
-[![CI](https://img.shields.io/badge/CI-tsc%20%C2%B7%20eslint%20%C2%B7%2069%20testes%20%C2%B7%20build-4A0D18)](#desenvolvimento)
+[![CI](https://img.shields.io/badge/CI-tsc%20%C2%B7%20eslint%20%C2%B7%2080%20testes%20%C2%B7%20build-4A0D18)](#desenvolvimento)
 [![Android](https://img.shields.io/badge/Android-Capacitor%208%20%C2%B7%20API%2024%E2%80%9336-2E5B3E)](./docs/ANDROID_RELEASE.md)
 [![Offline](https://img.shields.io/badge/Dados-100%25%20Local--First-7A5312)](#arquitetura-local-first)
 [![License](https://img.shields.io/badge/Código-Apache--2.0-06142E)](./LICENSE)
 
 ---
 
-## O que há de novo na v1.1.0
+## O que há de novo na v1.2.0 — «Bancada Exegética»
+
+- **Entrada imediata na sua fase (N1–N5)**: o `PhaseJumpCard` em Lições e Nivelamento permite entrar diretamente em qualquer nível (incluindo N4 *Sintaxe & Exegese* e N5 *Crítica Textual*) sem moer o alfabeto. Usa `savePlacement(level)`: bónus único de 30 XP (`placement:first`), nenhuma lição é auto-concluída e «Continuar lição» (`getContinueLocation`) respeita a fase escolhida. Adicionadas as lições **`4.8`** (*Análise de Períodos Longos: Ef 1:3–14 e Fp 2:5–11*) e **`5.8`** (*Do Grego à Pátria do Texto: Crítica Textual na Prática*) — **37 lições** no total.
+- **Bancada Exegética redesenhada (leitura contínua + realce sintático)**: leitura contínua de capítulo inteiro (`Cap.` / `Vers.`), modos `Texto` (grego limpo com realce) / `Glossas` / `Puro`, realce por **Verbos** (indicativo vs subjuntivo/imperativo/optativo vs particípio vs infinitivo), **Casos**, **Particípios** e **Discurso** derivados da análise MorphGNT, `GreekRichText` para marcação `**grego**` nas lições e inspetor `WordStudyPanel` com toque na palavra, TTS e adição ao SM-2.
+- **+3 jogos jogáveis (17 no total)**: *Ouvido do Escriba* (`a2`, ditado auditivo SBLGNT com TTS oculto até revelar), *Cirurgia Verbal* (`b1`, transformação morfológica: aumento, reduplicação, 2.º aoristo, `-θην` passivo e futuro deponente) e *Arquiteto de Paradigmas* (`b3`, reconstrução de células em 1.ª/2.ª/3.ª declinações reais do NT). Restam 6 na roadmap até v1.5.
+- **UI/UX profissional de alto nível**: superfícies elevadas (`surface-card`), cabeçalhos com `Pill onDark`, barra sticky de progresso na lição que avança também os pontos da exposição, ficha móvel (`Sheet`) do léxico sem emojis partidos, tabelas de paradigmas responsivas sem corte em 360 px, controlo `Escala de leitura grega` (100–130%) nas Definições com pré-visualização ao vivo, e tema escuro Navy revisto.
+
+### Da v1.1.0
 
 - **Novo Testamento Grego COMPLETO (SBLGNT + MorphGNT)**: **27 livros · 7.927 versículos · 137.554 tokens morfológicos · 5.332 códigos Strong**, importados de fontes upstream pinadas por commit (`npm run corpus:import`) com reconciliação Strong clássica/estendida via TAGNT. As 26 omissões do SBLGNT face ao TR (ex.: Jo 7:53–8:11, Mc 9:44) são sinalizadas no leitor e saltadas na navegação versículo a versículo.
 - **SQLite v2 imutável + FTS5 completo** (`26 MB` raw · `~7,9 MiB` comprimido no APK): tokens normalizados por chave estrangeira (`morph_code`), índice `verses_fts` com grego original e coluna `greek_unaccented` (pesquisa sem acentos/espíritos), `has_sigla` em 4.475 versículos e metadados verificados por `manifest.json` (SHA-256).
@@ -26,7 +33,7 @@
 
 ## Funcionalidades
 
-### 1. Currículo em 5 Níveis · 12 Módulos · 35 Lições (4 passos por lição)
+### 1. Currículo em 5 Níveis · 12 Módulos · 37 Lições (4 passos por lição)
 Rota: `/curso/:nivelId/:moduloId/:licaoId/:passo` (`exposicao → laboratorio → leitura → quiz`). O passo atual fica persistido; **"Continuar lição"** retoma exatamente onde parou.
 
 1. **Nível 1 — Fundamentos de Leitura**: alfabeto uncial/minúsculo, sigma final `ς`, ditongos próprios/impróprios, espíritos, silabação, acentuação, Erasmiano vs Koiné Reconstruída.
@@ -35,9 +42,16 @@ Rota: `/curso/:nivelId/:moduloId/:licaoId/:passo` (`exposicao → laboratorio �
 4. **Nível 4 — Sintaxe Exegética**: genitivo subjetivo/objetivo, dativo, regra de Colwell, particípios adverbiais/substantivos, *constructio ad sensum*, aspeto verbal.
 5. **Nível 5 — Lexicologia & Crítica Textual**: campos semânticos, *hapax legomena*, *nomina sacra*, 1Tm 3:16, Mc 16:9–20, Jo 7:53–8:11, numeração LXX/TM e introdução a 1 Clemente/Didaquê.
 
-Inclui **Teste de Nivelamento** (`/nivelamento`) com 10 perguntas diagnósticas (2 por nível) que recomenda o ponto de entrada. Aprovação por lição exige **≥ 70%**; **100%** concede bónus único de perfeição.
+Inclui **Teste de Nivelamento** (`/nivelamento`) com 10 perguntas diagnósticas (2 por nível) e **salto direto de fase N1–N5** (`PhaseJumpCard`). Aprovação por lição exige **≥ 70%**; **100%** concede bónus único de perfeição.
 
-### 2. Arena de Jogos (14 jogos jogáveis na v1.1.0)
+### 2. Arena de Jogos (17 jogos jogáveis na v1.2.0)
+
+**Os 3 novos da v1.2.0:**
+- **Ouvido do Escriba** (`a2`) — ditado auditivo de cláusulas SBLGNT: ouça (`el-GR`) antes de ver o grego e escolha a forma exata.
+- **Cirurgia Verbal** (`b1`) — transforme a forma-base no tempo/voz/modo/pessoa exigidos (aumento temporal/silábico, reduplicação, 2.º aoristo, aoristo passivo `-θην`, futuro deponente).
+- **Arquiteto de Paradigmas** (`b3`) — reconstrua a célula em falta em paradigmas reais (`λόγος`, `ἔργον`, `τιμή`, `γραφή`, `ἀλήθεια`, `νεανίας`, `σῶμα`, `σάρξ`, `πόλις`, `βασιλεύς`).
+
+**Da v1.1.0 (corpus NT real):**
 
 **Os 6 novos da v1.1.0 (corpus NT real):**
 - **Circuito das 24 Letras & Unciais** (`uncial_circuit`) — pares uncial ↔ minúscula + rondas de *scriptio continua* (separar palavras de versículos reais sem espaços).
@@ -146,7 +160,7 @@ npm run verify       # typecheck + eslint + testes + build PWA
 
 Consulte o guia completo em **[`docs/ANDROID_RELEASE.md`](./docs/ANDROID_RELEASE.md)**.
 
-Resumo: com o keystore configurado (`ANDROID_SIGNING` ou os 4 secrets `ANDROID_KEYSTORE_*` já ativos no repositório), publicar uma tag (`git fetch origin main --quiet && git tag v1.1.0 origin/main && git push origin v1.1.0`) executa `.github/workflows/android-release.yml`, que corre `verify` (69 testes), sincroniza o SQLite v2, compila e assina **`arm64-v8a`**, **`armeabi-v7a`**, **`universal`** (APK) + **`AAB`**, valida as assinaturas com `apksigner`/`jarsigner`, gera **`SHA256SUMS.txt`** e publica diretamente no **GitHub Release**.
+Resumo: com o keystore configurado (`ANDROID_SIGNING` ou os 4 secrets `ANDROID_KEYSTORE_*` já ativos no repositório), publicar uma tag (`git fetch origin main --quiet && git tag v1.1.0 origin/main && git push origin v1.1.0`) executa `.github/workflows/android-release.yml`, que corre `verify` (80 testes), sincroniza o SQLite v2, compila e assina **`arm64-v8a`**, **`armeabi-v7a`**, **`universal`** (APK) + **`AAB`**, valida as assinaturas com `apksigner`/`jarsigner`, gera **`SHA256SUMS.txt`** e publica diretamente no **GitHub Release**.
 
 ---
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import {
   Award,
   BookOpen,
@@ -14,11 +14,12 @@ import {
 } from 'lucide-react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { BlindTranslationCard } from '../components/BlindTranslationCard';
+import { GreekRichText } from '../components/GreekRichText';
 import { InterlinearReader } from '../components/InterlinearReader';
 import { MorphologyLab } from '../components/labs/MorphologyLab';
 import { OrthographyLab } from '../components/labs/OrthographyLab';
 import { SyntaxLab } from '../components/labs/SyntaxLab';
-import { Card, PageHeader, Pill, PrimaryButton, ProgressBar, SecondaryButton } from '../components/ui/primitives';
+import { Card, Pill, PrimaryButton, ProgressBar, ProgressRing, SecondaryButton } from '../components/ui/primitives';
 import { useSettings } from '../contexts/SettingsContext';
 import {
   buildLessonPath,
@@ -49,9 +50,18 @@ function nextPath(loc: LessonLocation): string | null {
   return buildLessonPath({ levelId: loc.next.levelId, moduleId: loc.next.moduleId, lessonId: loc.next.lessonId });
 }
 
-function ExpositionStep({ loc, onDone }: { loc: LessonLocation; onDone: () => void }) {
+function ExpositionStep({
+  loc,
+  onDone,
+  pointIdx,
+  setPointIdx,
+}: {
+  loc: LessonLocation;
+  onDone: () => void;
+  pointIdx: number;
+  setPointIdx: Dispatch<SetStateAction<number>>;
+}) {
   const { settings } = useSettings();
-  const [pointIdx, setPointIdx] = useState(0);
   const points = loc.lesson.keyPoints;
   const point = points[Math.min(pointIdx, points.length - 1)]!;
   const isLast = pointIdx + 1 >= points.length;
@@ -64,7 +74,7 @@ function ExpositionStep({ loc, onDone }: { loc: LessonLocation; onDone: () => vo
             <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-gold-light">
               Ponto {pointIdx + 1} de {points.length}
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold mt-0.5">{point.title}</h2>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold mt-0.5"><GreekRichText text={point.title} /></h2>
           </div>
           <div className="flex gap-1.5" aria-label="Navegar entre pontos da exposição">
             {points.map((_, i) => (
@@ -87,13 +97,13 @@ function ExpositionStep({ loc, onDone }: { loc: LessonLocation; onDone: () => vo
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
-          <p className="text-base sm:text-lg text-fg/90 leading-relaxed">{point.detail}</p>
+          <p className="text-[15px] sm:text-lg text-fg/90 leading-relaxed"><GreekRichText text={point.detail} /></p>
 
           {point.greekExample && (
             <div className="rounded-2xl border border-gold/40 bg-parchment-card dark:bg-navy p-4 flex items-center justify-between gap-4">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Exemplo grego</p>
-                <p className="font-greek text-3xl sm:text-4xl font-bold text-burgundy dark:text-gold mt-1 leading-snug">
+                <p className="font-greek text-2xl sm:text-4xl font-bold text-burgundy dark:text-gold mt-1 leading-snug">
                   {point.greekExample}
                 </p>
               </div>
@@ -116,7 +126,7 @@ function ExpositionStep({ loc, onDone }: { loc: LessonLocation; onDone: () => vo
         </div>
       </Card>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="hidden sm:flex items-center justify-between gap-2">
         <SecondaryButton onClick={() => setPointIdx((i) => Math.max(0, i - 1))} disabled={pointIdx === 0}>
           <ChevronLeft className="h-4 w-4" /> Anterior
         </SecondaryButton>
@@ -134,7 +144,7 @@ function ExpositionStep({ loc, onDone }: { loc: LessonLocation; onDone: () => vo
   );
 }
 
-function LabStep({ loc, onDone }: { loc: LessonLocation; onDone: () => void }) {
+function LabStep({ loc }: { loc: LessonLocation; onDone: () => void }) {
   const { lesson } = loc;
   return (
     <div className="space-y-4">
@@ -145,18 +155,12 @@ function LabStep({ loc, onDone }: { loc: LessonLocation; onDone: () => void }) {
       ) : (
         <SyntaxLab cases={lesson.syntaxCases} />
       )}
-      <div className="flex justify-end">
-        <PrimaryButton onClick={onDone}>
-          Ir para a Leitura Interlinear <ScrollText className="h-4 w-4" />
-        </PrimaryButton>
-      </div>
     </div>
   );
 }
 
 function ReadingStep({
   loc,
-  onDone,
   verseIds,
   vocab,
 }: {
@@ -226,11 +230,6 @@ function ReadingStep({
         </div>
       )}
 
-      <div className="flex justify-end">
-        <PrimaryButton onClick={onDone}>
-          Ir para o Quiz <GraduationCap className="h-4 w-4" />
-        </PrimaryButton>
-      </div>
     </div>
   );
 }
@@ -365,7 +364,7 @@ function QuizStep({
       <ProgressBar value={qIdx} max={total} tone="burgundy" />
 
       <Card className="p-5 sm:p-6 space-y-4">
-        <h2 className="font-display text-xl sm:text-2xl font-bold text-fg leading-snug">{question.question}</h2>
+        <h2 className="font-display text-xl sm:text-2xl font-bold text-fg leading-snug"><GreekRichText text={question.question} /></h2>
         <div className="grid grid-cols-1 gap-2">
           {question.options.map((opt, i) => {
             const isCorrect = i === question.correctIndex;
@@ -376,7 +375,7 @@ function QuizStep({
               else if (isPicked) cls = 'border-danger bg-danger-soft text-danger dark:bg-red-950/40 dark:text-red-200';
               else cls = 'border-line bg-card text-muted opacity-55';
             }
-            const hasGreek = /[\u0370-\u03FF\u1F00-\u1FFF]/.test(opt);
+            const onlyGreek = /^[\u0370-\u03FF\u1F00-\u1FFF\u0300-\u036F\s'’.,·-]+$/.test(opt);
             return (
               <button
                 key={i}
@@ -385,7 +384,7 @@ function QuizStep({
                 onClick={() => choose(i)}
                 className={`min-h-12 rounded-xl border-2 px-4 py-2.5 text-left flex items-center justify-between gap-3 transition-colors ${cls}`}
               >
-                <span className={hasGreek ? 'font-greek text-xl' : 'text-sm font-semibold'}>{opt}</span>
+                <span className={onlyGreek ? 'font-greek text-xl' : 'text-sm font-semibold'}><GreekRichText text={opt} /></span>
                 {picked !== null && isCorrect && <Check className="h-5 w-5 shrink-0" />}
                 {picked !== null && isPicked && !isCorrect && <X className="h-5 w-5 shrink-0" />}
               </button>
@@ -395,7 +394,7 @@ function QuizStep({
 
         {picked !== null && (
           <div className="pt-3 border-t border-line space-y-3">
-            <p className="text-sm text-fg/90 leading-relaxed">{question.explanation}</p>
+            <p className="text-sm text-fg/90 leading-relaxed"><GreekRichText text={question.explanation} /></p>
             <div className="flex justify-end">
               <PrimaryButton onClick={() => void nextQuestion()}>
                 {qIdx + 1 < total ? 'Próxima pergunta →' : 'Concluir quiz'}
@@ -421,6 +420,7 @@ export default function LessonPlayerPage() {
   const loc = findLessonLocation(nivelId, moduloId, licaoId);
   const step: LessonStep = isLessonStep(passo) ? passo : 'exposicao';
   const stepIndex = STEPS.findIndex((s) => s.id === step);
+  const [expoPoint, setExpoPoint] = useState(0);
 
   const record = loc ? getLessonRecord(snapshot.completedLessons, loc.lesson) : undefined;
 
@@ -473,6 +473,7 @@ export default function LessonPlayerPage() {
   }
 
   const goToStep = (target: LessonStep) => {
+    if (target === 'exposicao' && step !== 'exposicao') setExpoPoint(0);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     void navigate(
       buildLessonPath({ levelId: loc.level.id, moduleId: loc.module.id, lessonId: loc.lesson.id }, target),
@@ -484,21 +485,44 @@ export default function LessonPlayerPage() {
     if (next) goToStep(next.id);
   };
 
+  const prevStep = stepIndex > 0 ? STEPS[stepIndex - 1] : undefined;
+  const nextStep = STEPS[stepIndex + 1];
+  const pctSteps = Math.round(((stepIndex + 1) / STEPS.length) * 100);
+
   return (
-    <div className="space-y-5">
-      <PageHeader
-        eyebrow={`Nível ${loc.level.number} · ${loc.module.title} · Lição ${loc.lesson.code} · ~${loc.lesson.durationMin} min`}
-        title={loc.lesson.title}
-        subtitle={loc.lesson.summary}
-        backTo="/licoes"
-        right={
-          record?.completed ? (
+    <div className="space-y-4 pb-20 md:pb-16">
+      <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-muted">
+        <button
+          type="button"
+          onClick={() => void navigate('/licoes')}
+          className="inline-flex items-center gap-1 min-h-8 -ml-1 px-1.5 rounded-lg hover:text-fg hover:bg-black/5 dark:hover:bg-white/5"
+        >
+          <ChevronLeft className="h-4 w-4 text-burgundy dark:text-gold" />
+          <span className="text-burgundy dark:text-gold font-bold">N{loc.level.number}</span>
+          <span className="opacity-50">/</span>
+          <span>Módulo {loc.module.number}</span>
+          <span className="opacity-50">/</span>
+          <span>Lição {loc.lesson.code}</span>
+          <span className="hidden sm:inline opacity-70 truncate max-w-[18rem]">· {loc.module.title}</span>
+        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="tabular-nums">~{loc.lesson.durationMin} min</span>
+          {record?.completed && (
             <Pill tone="success">
-              <Check className="h-3.5 w-3.5" /> Concluída · {record.bestQuizScore ?? record.quizScore}%
+              <Check className="h-3 w-3" /> {record.bestQuizScore ?? record.quizScore}%
             </Pill>
-          ) : undefined
-        }
-      />
+          )}
+        </div>
+      </div>
+
+      <div className="-mt-1 pb-3 border-b border-line/80">
+        <h1 className="font-display text-[1.75rem] sm:text-4xl font-bold text-fg leading-[1.12] [text-wrap:balance]">
+          <GreekRichText text={loc.lesson.title} />
+        </h1>
+        <p className="text-[13px] sm:text-sm text-muted mt-1.5 leading-relaxed max-w-3xl">
+          <GreekRichText text={loc.lesson.summary} />
+        </p>
+      </div>
 
       {/* Stepper de 4 passos */}
       <nav aria-label="Passos da lição" className="rounded-2xl border border-line bg-card p-1.5">
@@ -530,12 +554,89 @@ export default function LessonPlayerPage() {
         </div>
       </nav>
 
-      {step === 'exposicao' && <ExpositionStep loc={loc} onDone={advance} />}
+      {step === 'exposicao' && (
+        <ExpositionStep
+          key={loc.lesson.id}
+          loc={loc}
+          onDone={advance}
+          pointIdx={expoPoint}
+          setPointIdx={setExpoPoint}
+        />
+      )}
       {step === 'laboratorio' && <LabStep loc={loc} onDone={advance} />}
       {step === 'leitura' && (
         <ReadingStep loc={loc} onDone={advance} verseIds={readingVerseIds} vocab={vocab} />
       )}
       {step === 'quiz' && <QuizStep loc={loc} onRetryExposition={() => goToStep('exposicao')} />}
+
+      {/* Barra sticky de navegação entre passos — sempre ao alcance do polegar */}
+      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 md:left-64 lg:left-72 z-30 px-3 pb-2 pt-2 md:px-6 md:pb-3 pointer-events-none">
+        <div className="mx-auto max-w-4xl pointer-events-auto rounded-2xl border border-line glass-surface shadow-pop px-2.5 py-2 flex items-center justify-between gap-2">
+          <button
+            type="button"
+            disabled={!prevStep && !(step === 'exposicao' && expoPoint > 0)}
+            onClick={() => {
+              if (step === 'exposicao' && expoPoint > 0) setExpoPoint((i) => Math.max(0, i - 1));
+              else if (prevStep) goToStep(prevStep.id);
+            }}
+            className="min-h-11 inline-flex items-center gap-1 rounded-xl px-2.5 sm:px-3 text-xs font-bold text-muted hover:text-fg hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-35 transition-colors"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            <span className="hidden sm:inline">{prevStep?.label ?? 'Início'}</span>
+            <span className="sm:hidden">Anterior</span>
+          </button>
+
+          <div className="flex items-center gap-2 min-w-0">
+            <ProgressRing value={pctSteps} size={34} stroke={3.5} tone="burgundy" label={`${pctSteps}% da lição`}>
+              <span className="text-[9px] font-bold text-fg tabular-nums">{stepIndex + 1}/{STEPS.length}</span>
+            </ProgressRing>
+            <div className="hidden sm:block min-w-0">
+              <p className="text-[10px] uppercase tracking-wider text-muted font-bold leading-none">Passo atual</p>
+              <p className="text-xs font-bold text-fg truncate mt-0.5">{STEPS[stepIndex]?.label}</p>
+            </div>
+          </div>
+
+          {nextStep ? (
+            step === 'exposicao' ? (
+              <PrimaryButton
+                onClick={() => {
+                  const totalPts = loc.lesson.keyPoints.length;
+                  if (expoPoint + 1 < totalPts) {
+                    setExpoPoint((i) => Math.min(totalPts - 1, i + 1));
+                  } else {
+                    advance();
+                  }
+                }}
+                className="min-h-11 px-3.5 sm:px-4 text-xs"
+              >
+                {expoPoint + 1 < loc.lesson.keyPoints.length
+                  ? `Ponto ${expoPoint + 2}/${loc.lesson.keyPoints.length}`
+                  : 'Laboratório'}
+                <ChevronRight className="h-4 w-4" />
+              </PrimaryButton>
+            ) : (
+              <PrimaryButton onClick={advance} className="min-h-11 px-3.5 sm:px-4 text-xs">
+                <span className="sm:hidden">Avançar</span>
+                <span className="hidden sm:inline">{nextStep.label}</span>
+                <ChevronRight className="h-4 w-4" />
+              </PrimaryButton>
+            )
+          ) : null}
+          {!nextStep && step !== 'exposicao' && (
+            <button
+              type="button"
+              onClick={() => {
+                const url = nextPath(loc);
+                void navigate(url ?? '/licoes');
+              }}
+              className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-burgundy px-3.5 text-xs font-bold text-parchment hover:bg-burgundy-hover dark:bg-gold dark:text-navy"
+            >
+              {nextPath(loc) ? 'Próxima lição' : 'Currículo'}
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

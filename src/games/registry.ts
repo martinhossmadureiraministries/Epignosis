@@ -15,6 +15,9 @@ const FalseFriendsGame = lazy(() => import('./FalseFriendsGame'));
 const LexisGame = lazy(() => import('./LexisGame'));
 const IntruderGame = lazy(() => import('./IntruderGame'));
 const ManuscriptRestorerGame = lazy(() => import('./ManuscriptRestorerGame'));
+const OuvidoDoEscribaGame = lazy(() => import('./OuvidoDoEscribaGame'));
+const CirurgiaVerbalGame = lazy(() => import('./CirurgiaVerbalGame'));
+const ArquitetoParadigmasGame = lazy(() => import('./ArquitetoParadigmasGame'));
 
 export const GAME_REGISTRY: GameDefinition[] = [
   {
@@ -188,12 +191,46 @@ export const GAME_REGISTRY: GameDefinition[] = [
     accent: 'success',
     component: ManuscriptRestorerGame,
   },
+  // --- Novos na v1.2.0 "Bancada Exegética" (3 jogos adicionais: 14 → 17 jogáveis) ---
+  {
+    id: 'a2',
+    title: 'Ouvido do Escriba (Ditado Cego)',
+    shortTitle: 'Ouvido do Escriba',
+    category: 'Alfabeto & Fonética',
+    description:
+      'Ditado por áudio TTS grego: a grafia fica oculta e só a regência e a concordância resolvem o itacismo (η/ῃ, α/ᾳ, ο/ω, ἡμῖν/ὑμῖν).',
+    recommendedLevel: 2,
+    release: '1.2',
+    accent: 'gold',
+    component: OuvidoDoEscribaGame,
+  },
+  {
+    id: 'b1',
+    title: 'Cirurgia Verbal',
+    shortTitle: 'Cirurgia Verbal',
+    category: 'Morfologia',
+    description:
+      'Opere tempo, voz e modo na mesa de cirurgia: aumento silábico/temporal, reduplicação, hastes de 2º aoristo e a armadilha do passivo em -θην.',
+    recommendedLevel: 3,
+    release: '1.2',
+    accent: 'burgundy',
+    component: CirurgiaVerbalGame,
+  },
+  {
+    id: 'b3',
+    title: 'Arquiteto de Paradigmas',
+    shortTitle: 'Arquiteto de Paradigmas',
+    category: 'Morfologia',
+    description:
+      'Reconstrua a pedra angular de tabelas reais das 3 declinações: λόγος, ἔργον, τιμή, ἀλήθεια, νεανίας, σῶμα, σάρξ, πόλις e βασιλεύς.',
+    recommendedLevel: 2,
+    release: '1.2',
+    accent: 'navy',
+    component: ArquitetoParadigmasGame,
+  },
 ];
 
 export const UPCOMING_GAMES: UpcomingGameInfo[] = [
-  { id: 'a2', title: 'Ouvido do Escriba (Ditado Cego)', category: 'Alfabeto & Fonética', release: '1.2', description: 'Ditado por áudio: contexto e glosa resolvem o iotacismo (η/ι/ει).' },
-  { id: 'b1', title: 'Cirurgia Verbal', category: 'Morfologia', release: '1.2', description: 'Transforme tempo/voz/modo operando aumento, reduplicação e desinência.' },
-  { id: 'b3', title: 'Arquiteto de Paradigmas', category: 'Morfologia', release: '1.2', description: 'Reconstrua tabelas inteiras das 3 declinações e 6 partes principais.' },
   { id: 'c2', title: 'Campos Semânticos 4×4 (Synápsis)', category: 'Vocabulário & Semântica', release: '1.3', description: '16 palavras em 4 campos lexicais com armadilhas de sinonímia parcial.' },
   { id: 'c4', title: 'Radar Semântico', category: 'Vocabulário & Semântica', release: '1.3', description: 'Posicione usos de λόγος, σάρξ, πίστις e πνεῦμα no espectro contextual.' },
   { id: 'd2', title: 'Detetive de Concordância', category: 'Sintaxe & Exegese', release: '1.4', description: 'Neutro plural + verbo singular, constructio ad sensum e atração do relativo.' },

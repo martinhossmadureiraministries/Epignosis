@@ -18,6 +18,14 @@ export default function ProfilePage() {
   const gamePlays = Object.values(snapshot.gameStats).reduce((a, g) => a + g.plays, 0);
   const levelTitle =
     snapshot.xpTotal >= 3000 ? 'Arquimandrita do Códice' : snapshot.xpTotal >= 1200 ? 'Exegeta' : snapshot.xpTotal >= 400 ? 'Escriba Diligente' : 'Aprendiz do Scriptorium';
+  const rank =
+    snapshot.xpTotal >= 3000
+      ? { floor: 3000, next: null as number | null, nextTitle: '' }
+      : snapshot.xpTotal >= 1200
+        ? { floor: 1200, next: 3000, nextTitle: 'Arquimandrita do Códice' }
+        : snapshot.xpTotal >= 400
+          ? { floor: 400, next: 1200, nextTitle: 'Exegeta' }
+          : { floor: 0, next: 400, nextTitle: 'Escriba Diligente' };
 
   const badges = useMemo(
     () =>
@@ -61,7 +69,7 @@ export default function ProfilePage() {
               <h2 className="font-display text-3xl font-bold">{settings.displayName}</h2>
               <p className="text-gold-light text-sm font-semibold">{levelTitle}</p>
               {snapshot.placementLevel && (
-                <p className="text-xs text-on-dark-muted mt-0.5">Nível recomendado no diagnóstico: N{snapshot.placementLevel}</p>
+                <Link to="/licoes" className="inline-block text-xs text-gold-light/90 hover:text-gold-light mt-0.5 underline-offset-2 hover:underline">Fase de estudo: N{snapshot.placementLevel} · alterar →</Link>
               )}
             </div>
           </div>
@@ -70,6 +78,15 @@ export default function ProfilePage() {
             <p className="text-[11px] uppercase tracking-wider text-on-dark-muted">XP acumulado</p>
           </div>
         </div>
+        {rank.next && (
+          <div className="px-6 pb-5 bg-gradient-to-r from-burgundy to-[#2B0710] dark:from-navy-card dark:to-navy text-parchment">
+            <div className="flex items-center justify-between text-[11px] text-on-dark-muted mb-1.5">
+              <span>Próximo título: <strong className="text-parchment">{rank.nextTitle}</strong></span>
+              <span className="tabular-nums">{snapshot.xpTotal}/{rank.next} XP</span>
+            </div>
+            <ProgressBar value={snapshot.xpTotal - rank.floor} max={rank.next - rank.floor} label={`Progresso para ${rank.nextTitle}`} />
+          </div>
+        )}
         <div className="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-5 gap-3">
           {[
             { icon: BookOpen, label: 'Lições', value: `${lessonsDone}/${ALL_LESSONS.length}` },

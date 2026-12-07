@@ -16,10 +16,10 @@ import {
 
 const CYRILLIC_RE = /[\u0400-\u04FF]/u;
 
-test('currículo v1.0.0 tem 5 níveis, 12 módulos e 35 lições com quizzes válidos', () => {
+test('currículo v1.2 tem 5 níveis, 12 módulos e 37 lições com quizzes válidos', () => {
   assert.equal(CURRICULUM_LEVELS.length, 5);
   assert.equal(ALL_MODULES.length, 12);
-  assert.equal(ALL_LESSONS.length, 35);
+  assert.equal(ALL_LESSONS.length, 37);
 
   const lessonIds = new Set<string>();
   const moduleIds = new Set<string>();
@@ -106,6 +106,14 @@ test('navegação Anterior/Próxima e Continuar Lição preservam os 16 IDs lega
   });
   assert.equal(resumed.location.lesson.id, 'm2-l3');
   assert.equal(resumed.step, 'laboratorio');
+
+  // Salto de fase (v1.2): placementLevel respeitado sem marcar lições como concluídas
+  const adv4 = getContinueLocation({}, 4);
+  assert.equal(adv4.location.level.number, 4);
+  const adv5 = getContinueLocation({}, 5);
+  assert.equal(adv5.location.level.number, 5);
+  assert.equal(adv5.location.lesson.id, 'n5-m1-l1');
+  assert.equal(ALL_LESSONS.filter((l) => l.release === '1.2').length, 2);
 
   const stats = getLevelStats(CURRICULUM_LEVELS[0]!, {
     'm1-l1': { lessonId: 'm1-l1', moduleId: 'mod1', completed: true, quizScore: 100, completedAt: 1 },

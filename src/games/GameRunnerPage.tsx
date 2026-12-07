@@ -35,7 +35,7 @@ export default function GameRunnerPage() {
       <Card className="p-8 text-center space-y-4 max-w-lg mx-auto">
         <h1 className="font-display text-3xl font-bold text-fg">Jogo não encontrado</h1>
         <p className="text-sm text-muted">
-          O jogo “{jogoId}” não existe nesta versão. Veja o catálogo completo e os lançamentos das atualizações v1.1–v1.5.
+          O jogo “{jogoId}” não existe nesta versão. Veja o catálogo completo e os lançamentos das atualizações v1.2–v1.5.
         </p>
         <Link
           to="/jogos"

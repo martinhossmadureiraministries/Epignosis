@@ -153,11 +153,11 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     );
     assert.ok(findButtonByText(container, 'Jogos') || container.querySelector('a[href="#/jogos"]'));
 
-    // 2) Hub de Jogos (14 jogos jogáveis)
+    // 2) Hub de Jogos (17 jogos jogáveis)
     act(() => {
       harness.dom.window.location.hash = '#/jogos';
     });
-    await waitForMatch(container, /14 jogos jogáveis na v1\.1\.0/, 'Hub de Jogos com 14 jogos');
+    await waitForMatch(container, /17 jogos jogáveis na v1\.2\.0/, 'Hub de Jogos com 17 jogos');
     for (const title of [
       'Unciais & Papiros',
       'Trilha dos Ditongos',
@@ -165,6 +165,9 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
       'Léxis Grego',
       'Intruso Gramatical',
       'Restaurador',
+      'Ouvido do Escriba',
+      'Cirurgia Verbal',
+      'Arquiteto de Paradigmas',
     ]) {
       assert.ok(
         (container.textContent ?? '').includes(title),
@@ -176,7 +179,7 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     act(() => {
       harness.dom.window.location.hash = '#/vocabulario/lexico';
     });
-    await waitForMatch(container, /Curado em PT \(546\)/, 'Dicionário Strong com 546 curados PT');
+    await waitForMatch(container, /Curado PT \(546\)/, 'Dicionário Strong com 546 curados PT');
     assert.match(container.textContent ?? '', /NT completo \(5\.332\)/);
     assert.match(container.textContent ?? '', /λόγος/);
 
@@ -186,7 +189,7 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     });
     await waitForMatch(
       container,
-      /Traduza sem espreitar em qualquer versículo do NT/,
+      /vers\. com rascunho guardado/,
       'Laboratório de Tradução às Cegas',
     );
     await waitForMatch(
@@ -195,7 +198,7 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
       `João 1:51 carregado do corpus NT completo (trecho atual: ${(container.textContent ?? '').match(/.{0,30}49.{0,160}/)?.[0] ?? 'sem 49'})`,
     );
     assert.match(container.textContent ?? '', /João 1:1/);
-    assert.match(container.textContent ?? '', /Apocalipse/);
+    assert.match(container.textContent ?? '', /NT · 27 livros/);
 
     // 4b) Leitor Interlinear — glossas Strong palavra a palavra do NT completo
     act(() => {
@@ -203,15 +206,38 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     });
     await waitForMatch(
       container,
-      /27 livros · 7\.927 versículos · 137\.554 palavras/,
+      /7\.927 versículos e 137\.554 palavras/,
       'Interlinear com 27 livros / 7.927 versículos / 137.554 palavras',
     );
     await waitForMatch(
       container,
-      /Tradução interlinear literal \(PT\)/,
-      'Tradução interlinear literal PT visível',
+      /51 versículos · SBLGNT/,
+      'Capítulo contínuo de João 1 com 51 versículos',
     );
-    assert.match(container.textContent ?? '', /João 1:1/);
+    assert.match(container.textContent ?? '', /Ἐν ἀρχῇ ἦν ὁ λόγος/);
+
+    // 4c) Salto direto para fase avançada N4 (v1.2) — sem marcar lições nem farm de XP
+    act(() => {
+      harness.dom.window.location.hash = '#/licoes';
+    });
+    await waitForMatch(container, /Entrar diretamente numa fase/, 'Seletor de fase no Currículo');
+    const n4Btn = findButtonByText(container, 'N4');
+    assert.ok(n4Btn, 'Botão N4 do PhaseJumpCard presente');
+    await act(async () => {
+      n4Btn!.click();
+    });
+    const enterN4 = findButtonByText(container, 'Ver fase N4');
+    assert.ok(enterN4, 'Botão Ver fase N4 presente');
+    await act(async () => {
+      enterN4!.click();
+    });
+    await waitForMatch(container, /Fase atual: N4/, 'Fase N4 gravada e refletida na UI');
+    await waitForMatch(container, /Novo 1\.2/, 'Lições novas da v1.2 sinalizadas');
+
+    act(() => {
+      harness.dom.window.location.hash = '#/';
+    });
+    await waitForMatch(container, /Começar em N4/, 'Dashboard respeita a fase N4 escolhida');
 
     // 5) Perfil
     act(() => {
@@ -237,6 +263,10 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     await checkDb.open();
     assert.equal(await checkDb.lexicon.count(), 546);
     assert.equal(await checkDb.verses.count(), 15);
+    const stats = await checkDb.userStats.get('singleton');
+    assert.equal(stats?.placementLevel, 4, 'Fase N4 persistida no userStats');
+    assert.equal(stats?.xpTotal, 30, 'Apenas o XP único de diagnóstico foi concedido');
+    assert.equal(await checkDb.lessonProgress.count(), 0, 'Salto de fase NÃO marca lições como concluídas');
     checkDb.close();
   } finally {
     if (root) {
@@ -384,6 +414,58 @@ test('React DOM interativo: Restaurador de Manuscritos (d1) restaura 10 lacunas 
     }
 
     await waitForCondition(() => finishedScore === 350, 'Restaurador terminou com 350 pts');
+    assert.deepEqual(finishedMistakes, []);
+  } finally {
+    await act(async () => root.unmount());
+    harness.cleanup();
+  }
+});
+
+
+test('React DOM interativo: Cirurgia Verbal (b1) resolve as 8 operações e chama onFinish sem erros', async () => {
+  const harness = setupDom();
+  const { createRoot } = await import('react-dom/client');
+  const { createElement } = await import('react');
+  const { SettingsProvider } = await import('../contexts/SettingsContext');
+  const { default: CirurgiaVerbalGame } = await import('../games/CirurgiaVerbalGame');
+  const { VERBAL_SURGERY_ROUNDS } = await import('../data/phase12GamesData');
+
+  let finishedScore = -1;
+  let finishedMistakes: GameMistake[] | undefined;
+  const container = harness.dom.window.document.getElementById('root')!;
+  const root = createRoot(container);
+  try {
+    await act(async () => {
+      root.render(
+        createElement(
+          SettingsProvider,
+          null,
+          createElement(CirurgiaVerbalGame, {
+            onFinish: (s, m) => {
+              finishedScore = s;
+              finishedMistakes = m;
+            },
+          }),
+        ),
+      );
+    });
+    for (let step = 0; step < 8; step++) {
+      await waitForMatch(container, new RegExp(`Operação ${step + 1}/8`), `Operação ${step + 1}`);
+      const correctButtons = VERBAL_SURGERY_ROUNDS.flatMap((r) =>
+        Array.from(container.querySelectorAll('button')).filter((b) => b.textContent === r.correct && !b.disabled),
+      );
+      assert.ok(correctButtons.length >= 1, `Opção correta visível na operação ${step + 1}`);
+      await act(async () => {
+        correctButtons[0]!.click();
+      });
+      await waitForMatch(container, /Cirurgia precisa!/, `Feedback correto na operação ${step + 1}`);
+      const nextBtn = findButtonByText(container, step < 7 ? 'Próxima operação' : 'Fechar mesa de cirurgia');
+      assert.ok(nextBtn);
+      await act(async () => {
+        nextBtn!.click();
+      });
+    }
+    await waitForCondition(() => finishedScore > 0, 'Cirurgia Verbal terminou com pontuação positiva');
     assert.deepEqual(finishedMistakes, []);
   } finally {
     await act(async () => root.unmount());

@@ -123,14 +123,19 @@ export function getLevelStats(
 
 /**
  * Decide qual lição abrir no botão "Continuar Lição":
- * 1) lição iniciada (lastStep) ainda não concluída;
- * 2) primeira lição não concluída do currículo;
- * 3) se tudo concluído, a última lição para revisão.
+ * 1) lição iniciada (lastStep) ainda não concluída a partir da fase recomendada;
+ * 2) primeira lição não concluída a partir do início de `placementLevel` (ou N1 se não definido);
+ * 3) se tudo a partir da fase estiver concluído, a última lição para revisão.
  */
 export function getContinueLocation(
   completedLessons: Record<string, LessonProgressRecord>,
+  placementLevel?: 1 | 2 | 3 | 4 | 5,
 ): { location: LessonLocation; step: 'exposicao' | 'laboratorio' | 'leitura' | 'quiz'; path: string } {
-  const started = [...FLAT_LOCATIONS].reverse().find((loc) => {
+  const minLevel = placementLevel ?? 1;
+  const eligible = minLevel <= 1 ? FLAT_LOCATIONS : FLAT_LOCATIONS.filter((loc) => loc.level.number >= minLevel);
+  const pool = eligible.length > 0 ? eligible : FLAT_LOCATIONS;
+
+  const started = [...pool].reverse().find((loc) => {
     const rec = getLessonRecord(completedLessons, loc.lesson);
     return rec && !rec.completed && rec.lastStep && rec.lastStep !== 'exposicao';
   });
@@ -148,8 +153,8 @@ export function getContinueLocation(
   }
 
   const firstUnfinished =
-    FLAT_LOCATIONS.find((loc) => !isLessonCompleted(completedLessons, loc.lesson)) ??
-    FLAT_LOCATIONS[FLAT_LOCATIONS.length - 1]!;
+    pool.find((loc) => !isLessonCompleted(completedLessons, loc.lesson)) ??
+    pool[pool.length - 1]!;
 
   return {
     location: firstUnfinished,

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Award, Check, Compass, X } from 'lucide-react';
 import { useNavigate } from 'react-router';
+import { GreekRichText } from '../components/GreekRichText';
+import { PhaseJumpCard } from '../components/PhaseJumpCard';
 import { Card, PageHeader, Pill, PrimaryButton, ProgressBar } from '../components/ui/primitives';
 import { CURRICULUM_LEVELS, PLACEMENT_QUESTIONS, buildLessonPath, evaluatePlacement } from '../data/curriculum';
 import { useProgress } from '../hooks/useProgress';
@@ -104,9 +106,10 @@ export default function PlacementTestPage() {
         <Compass className="h-4 w-4 text-burgundy dark:text-gold" />
       </div>
       <ProgressBar value={idx} max={PLACEMENT_QUESTIONS.length} tone="burgundy" />
+      {idx === 0 && picked === null && <PhaseJumpCard compact />}
 
       <Card className="p-5 sm:p-6 space-y-4">
-        <h2 className="font-display text-xl sm:text-2xl font-bold text-fg">{q.prompt}</h2>
+        <h2 className="font-display text-xl sm:text-2xl font-bold text-fg"><GreekRichText text={q.prompt} /></h2>
         {q.greekSnippet && (
           <div className="rounded-xl border border-line bg-parchment-card dark:bg-navy p-4 text-center font-greek text-3xl font-bold text-fg">
             {q.greekSnippet}
@@ -132,7 +135,7 @@ export default function PlacementTestPage() {
                 onClick={() => choose(i)}
                 className={`min-h-12 rounded-xl border-2 px-4 py-2.5 text-left flex items-center justify-between gap-3 ${cls}`}
               >
-                <span className={hasGreek ? 'font-greek text-xl' : 'text-sm font-semibold'}>{opt}</span>
+                <span className={hasGreek ? 'font-greek text-xl' : 'text-sm font-semibold'}><GreekRichText text={opt} /></span>
                 {picked !== null && isCorrect && <Check className="h-5 w-5" />}
                 {picked !== null && isPicked && !isCorrect && <X className="h-5 w-5" />}
               </button>
@@ -142,7 +145,7 @@ export default function PlacementTestPage() {
 
         {picked !== null && (
           <div className="pt-3 border-t border-line space-y-3">
-            <p className="text-sm text-fg/90">{q.explanation}</p>
+            <p className="text-sm text-fg/90 leading-relaxed"><GreekRichText text={q.explanation} /></p>
             <div className="flex justify-end">
               <PrimaryButton
                 onClick={() => {

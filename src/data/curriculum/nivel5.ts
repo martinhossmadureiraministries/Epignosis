@@ -1,4 +1,5 @@
 import type { CourseModule } from '../courseData';
+import { N5_BANCADA_CRITICA_LESSON } from './phase12Lessons';
 import type { CurriculumLevel } from './types';
 
 const N5_MODULES: CourseModule[] = [
@@ -355,6 +356,7 @@ const N5_MODULES: CourseModule[] = [
           },
         ],
       },
+      N5_BANCADA_CRITICA_LESSON,
     ],
   },
   {

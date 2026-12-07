@@ -7,6 +7,7 @@ import {
   Home,
   Moon,
   PenLine,
+  ScrollText,
   Settings,
   Sparkles,
   Sun,
@@ -29,6 +30,7 @@ import { BrandMark } from './components/ui/primitives';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext';
 import GameRunnerPage from './games/GameRunnerPage';
 import { ProgressProvider, useProgress } from './hooks/useProgress';
+import { APP_VERSION_LABEL } from './lib/appVersion';
 import { calculateStreak } from './lib/dashboardMetrics';
 import { initializeNativeShell, useNativeAppShell } from './native/appShell';
 import { useKeepAwake } from './native/keepAwake';
@@ -93,6 +95,7 @@ function AppShell() {
   const inFocusFlow =
     location.pathname.startsWith('/curso/') ||
     location.pathname === '/vocabulario/sm2' ||
+    location.pathname === '/vocabulario/interlinear' ||
     location.pathname === '/traducao';
   useKeepAwake(settings.keepAwakeInLab && inFocusFlow);
 
@@ -121,17 +124,31 @@ function AppShell() {
                 end={item.end}
                 className={`min-h-12 rounded-xl px-3.5 flex items-center gap-3 text-sm font-semibold transition-colors ${
                   active
-                    ? 'bg-gold text-navy shadow-sm'
-                    : 'text-parchment/85 hover:bg-white/10 hover:text-parchment'
+                    ? 'bg-gold text-navy shadow-[0_4px_14px_-4px_rgba(212,165,72,0.45)]'
+                    : 'text-parchment/80 hover:bg-white/[0.08] hover:text-parchment'
                 }`}
               >
                 <item.icon className="h-5 w-5 shrink-0" />
-                {item.label}
+                <span className="flex-1">{item.label}</span>
+                {item.to === '/licoes' && snapshot.placementLevel ? (
+                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${active ? 'bg-navy/10 text-navy' : 'bg-gold/15 text-gold-light'}`}>
+                    N{snapshot.placementLevel}
+                  </span>
+                ) : null}
               </NavLink>
             );
           })}
 
           <div className="pt-4 mt-4 border-t border-white/10 space-y-1">
+            <NavLink
+              to="/vocabulario/interlinear"
+              className={`min-h-11 rounded-xl px-3.5 flex items-center gap-3 text-xs font-semibold transition-colors ${
+                location.pathname === '/vocabulario/interlinear' ? 'text-navy bg-gold-light/90 font-bold' : 'text-gold-light/90 hover:text-parchment hover:bg-white/5'
+              }`}
+            >
+              <ScrollText className="h-4 w-4" /> Bancada Exegética
+              <span className="ml-auto text-[9px] uppercase tracking-wider opacity-80">1.2</span>
+            </NavLink>
             <NavLink
               to="/traducao"
               className={`min-h-11 rounded-xl px-3.5 flex items-center gap-3 text-xs font-semibold ${
@@ -167,7 +184,7 @@ function AppShell() {
             </div>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold text-on-dark-muted">NT Grego completo offline</span>
+            <span className="text-[11px] font-semibold text-on-dark-muted">NT Grego offline · {APP_VERSION_LABEL}</span>
             <button
               type="button"
               onClick={() => updateSetting('theme', resolvedDark ? 'light' : 'dark')}
@@ -271,8 +288,8 @@ function AppShell() {
                   }`}
                 >
                   <span
-                    className={`h-8 w-12 rounded-full inline-flex items-center justify-center ${
-                      active ? 'bg-gold/20' : ''
+                    className={`h-7 w-12 rounded-full inline-flex items-center justify-center transition-colors ${
+                      active ? 'bg-gold/20 ring-1 ring-gold/35' : ''
                     }`}
                   >
                     <item.icon className="h-5 w-5" />

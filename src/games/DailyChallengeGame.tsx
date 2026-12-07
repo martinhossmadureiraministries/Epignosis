@@ -1,17 +1,29 @@
 import { useMemo, useState } from 'react';
-import { CalendarCheck, Check, Share2, X } from 'lucide-react';
-import { Card, Pill, PrimaryButton, ProgressBar, SecondaryButton } from '../components/ui/primitives';
+import { CalendarCheck, Share2 } from 'lucide-react';
+import { GreekRichText } from '../components/GreekRichText';
 import { RunLessonSuggestions } from '../components/LessonSuggestionCard';
+import {
+  GameFeedback,
+  GameHud,
+  GameOptionButton,
+  KeyboardHintBar,
+  playAnswerFeedback,
+  useGameKeyboard,
+  useGreekScaleMultiplier,
+} from '../components/game/GameUi';
+import { Card, Pill, PrimaryButton, SecondaryButton } from '../components/ui/primitives';
 import { toLocalDateKey } from '../db/koineDb';
 import { useProgress } from '../hooks/useProgress';
 import { generateDailyChallenge } from '../lib/dailyChallengeEngine';
 import { dailyAnswersToMistakes } from '../lib/lessonRemediation';
 import { audioService } from '../native/audio';
-import { hapticsAdapter } from '../native/haptics';
 import { shareText } from '../native/share';
+
+const ONLY_GREEK_RE = /^[\u0370-\u03FF\u1F00-\u1FFF\u0300-\u036F\s'’.,·()-]+$/;
 
 export default function DailyChallengeGame() {
   const { repo, snapshot } = useProgress();
+  const greekMult = useGreekScaleMultiplier();
   const dateKey = useMemo(() => toLocalDateKey(), []);
   const { seed, questions } = useMemo(() => generateDailyChallenge(dateKey), [dateKey]);
   const saved = snapshot.dailyChallenges[dateKey];
@@ -25,25 +37,22 @@ export default function DailyChallengeGame() {
   const [shareMsg, setShareMsg] = useState('');
 
   const question = questions[Math.min(idx, questions.length - 1)]!;
+  const checked = picked !== null;
+  const ok = checked && picked === question.correctIndex;
   const displayAnswers = done || !saved ? answers : saved.answers;
   const finalScore = done || !saved ? answers.filter(Boolean).length : saved.score;
   const missedMistakes = dailyAnswersToMistakes(questions, displayAnswers);
 
   const choose = (optIdx: number) => {
-    if (picked !== null) return;
+    if (checked) return;
     setPicked(optIdx);
-    const ok = optIdx === question.correctIndex;
-    if (ok) {
-      audioService.sfx('hit');
-      void hapticsAdapter.success();
-    } else {
-      audioService.sfx('miss');
-      void hapticsAdapter.error();
-    }
-    setAnswers((prev) => [...prev, ok]);
+    const isOk = optIdx === question.correctIndex;
+    playAnswerFeedback(isOk);
+    setAnswers((prev) => [...prev, isOk]);
   };
 
   const next = async () => {
+    if (!checked) return;
     if (idx + 1 < questions.length) {
       setIdx((i) => i + 1);
       setPicked(null);
@@ -55,8 +64,16 @@ export default function DailyChallengeGame() {
     setXpAwarded(res.xpAwarded);
   };
 
+  useGameKeyboard({
+    optionCount: question.options.length,
+    canPick: !checked && !(saved && !done && !practiceMode) && !done,
+    onPick: choose,
+    canAdvance: checked && !done,
+    onAdvance: () => void next(),
+  });
+
   const handleShare = async () => {
-    const squares = displayAnswers.map((ok) => (ok ? '🟨' : '⬛')).join('');
+    const squares = displayAnswers.map((v) => (v ? '🟨' : '⬛')).join('');
     const text = `Epignósis Koiné · Desafio Diário ${dateKey}\n${finalScore}/${questions.length}  ${squares}\nFonética · Morfologia · Léxico · Sintaxe`;
     const res = await shareText({ title: 'Desafio Diário — Epignósis Koiné', text });
     setShareMsg(res === 'shared' ? 'Partilhado!' : res === 'copied' ? 'Resumo copiado para a área de transferência!' : '');
@@ -65,40 +82,40 @@ export default function DailyChallengeGame() {
   if (saved && !done && !practiceMode) {
     return (
       <div className="max-w-xl mx-auto space-y-4">
-      <Card className="p-6 space-y-4 text-center">
-        <div className="mx-auto h-14 w-14 rounded-2xl bg-gold/20 text-gold-deep dark:text-gold flex items-center justify-center">
-          <CalendarCheck className="h-7 w-7" />
-        </div>
-        <Pill tone="success">Concluído hoje · {dateKey}</Pill>
-        <h2 className="font-display text-3xl font-bold text-fg">
-          {saved.score}/{saved.totalItems} no Desafio de hoje
-        </h2>
-        <div className="text-2xl tracking-wider" aria-label="Resultado em quadrados">
-          {saved.answers.map((ok, i) => (
-            <span key={i}>{ok ? '🟨' : '⬛'}</span>
-          ))}
-        </div>
-        <p className="text-sm text-muted">
-          Ganhou <strong>+{saved.xpAwarded} XP</strong>. Um novo desafio chega à meia-noite (hora local). Pode treinar novamente abaixo sem alterar o XP.
-        </p>
-        <div className="flex flex-wrap justify-center gap-2">
-          <SecondaryButton onClick={handleShare}>
-            <Share2 className="h-4 w-4" /> Partilhar resultado
-          </SecondaryButton>
-          <PrimaryButton
-            onClick={() => {
-              setPracticeMode(true);
-              setAnswers([]);
-              setIdx(0);
-              setPicked(null);
-            }}
-          >
-            Treinar de novo
-          </PrimaryButton>
-        </div>
-        {shareMsg && <p className="text-xs text-success font-semibold">{shareMsg}</p>}
-      </Card>
-      <RunLessonSuggestions gameId="diario" mistakes={missedMistakes} limit={2} />
+        <Card className="p-5 sm:p-6 space-y-4 text-center">
+          <div className="mx-auto h-14 w-14 rounded-2xl bg-gold/20 text-gold-deep dark:text-gold flex items-center justify-center">
+            <CalendarCheck className="h-7 w-7" />
+          </div>
+          <Pill tone="success">Concluído hoje · {dateKey}</Pill>
+          <h2 className="font-display text-3xl font-bold text-fg">
+            {saved.score}/{saved.totalItems} no Desafio de hoje
+          </h2>
+          <div className="text-2xl tracking-wider" aria-label="Resultado em quadrados">
+            {saved.answers.map((v, i) => (
+              <span key={i}>{v ? '🟨' : '⬛'}</span>
+            ))}
+          </div>
+          <p className="text-sm text-muted">
+            Ganhou <strong>+{saved.xpAwarded} XP</strong>. Novo desafio à meia-noite (hora local). Pode treinar abaixo sem alterar o XP.
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <SecondaryButton onClick={handleShare}>
+              <Share2 className="h-4 w-4" /> Partilhar resultado
+            </SecondaryButton>
+            <PrimaryButton
+              onClick={() => {
+                setPracticeMode(true);
+                setAnswers([]);
+                setIdx(0);
+                setPicked(null);
+              }}
+            >
+              Treinar de novo
+            </PrimaryButton>
+          </div>
+          {shareMsg && <p className="text-xs text-success font-semibold">{shareMsg}</p>}
+        </Card>
+        <RunLessonSuggestions gameId="diario" mistakes={missedMistakes} limit={2} />
       </div>
     );
   }
@@ -106,87 +123,104 @@ export default function DailyChallengeGame() {
   if (done) {
     return (
       <div className="max-w-xl mx-auto space-y-4">
-      <Card className="p-6 space-y-4 text-center">
-        <Pill tone="gold">Desafio Diário · {dateKey}</Pill>
-        <h2 className="font-display text-4xl font-bold text-fg">
-          {finalScore}/{questions.length}
-        </h2>
-        <div className="text-3xl tracking-wider">
-          {answers.map((ok, i) => (
-            <span key={i}>{ok ? '🟨' : '⬛'}</span>
-          ))}
-        </div>
-        <p className="text-sm text-muted">
-          {xpAwarded !== null && xpAwarded > 0
-            ? `+${xpAwarded} XP registados no seu perfil!`
-            : 'Treino concluído (XP do desafio de hoje já tinha sido atribuído).'}
-        </p>
-        <div className="flex justify-center">
-          <PrimaryButton onClick={handleShare}>
-            <Share2 className="h-4 w-4" /> Partilhar sem spoilers
-          </PrimaryButton>
-        </div>
-        {shareMsg && <p className="text-xs text-success font-semibold">{shareMsg}</p>}
-      </Card>
-      <RunLessonSuggestions gameId="diario" mistakes={missedMistakes} limit={2} />
+        <Card className="p-5 sm:p-6 space-y-4 text-center">
+          <Pill tone="gold">Desafio Diário · {dateKey}</Pill>
+          <h2 className="font-display text-4xl font-bold text-fg">
+            {finalScore}/{questions.length}
+          </h2>
+          <div className="text-3xl tracking-wider">
+            {answers.map((v, i) => (
+              <span key={i}>{v ? '🟨' : '⬛'}</span>
+            ))}
+          </div>
+          <p className="text-sm text-muted">
+            {xpAwarded !== null && xpAwarded > 0
+              ? `+${xpAwarded} XP registados no seu perfil!`
+              : 'Treino concluído (XP do desafio de hoje já tinha sido atribuído).'}
+          </p>
+          <div className="flex justify-center">
+            <PrimaryButton onClick={handleShare}>
+              <Share2 className="h-4 w-4" /> Partilhar sem spoilers
+            </PrimaryButton>
+          </div>
+          {shareMsg && <p className="text-xs text-success font-semibold">{shareMsg}</p>}
+        </Card>
+        <RunLessonSuggestions gameId="diario" mistakes={missedMistakes} limit={2} />
       </div>
     );
   }
 
   return (
-    <div className="space-y-4 max-w-2xl mx-auto">
-      <div className="flex items-center justify-between gap-2">
-        <Pill tone="gold">
-          Pergunta {idx + 1}/{questions.length} · {question.category}
-        </Pill>
-        <span className="text-xs text-muted font-mono">{dateKey}</span>
-      </div>
-      <ProgressBar value={idx} max={questions.length} />
+    <div className="space-y-3 max-w-2xl mx-auto">
+      <GameHud
+        roundLabel={
+          <>
+            <Pill tone="gold">Pergunta {idx + 1}/{questions.length} · {question.category}</Pill>
+            {practiceMode && <Pill tone="neutral">Treino (sem XP extra)</Pill>}
+          </>
+        }
+        extra={<span className="hidden sm:inline font-mono text-[11px] text-muted">{dateKey}</span>}
+        current={idx}
+        total={questions.length}
+        score={answers.filter(Boolean).length}
+        tone="gold"
+      />
 
-      <Card className="p-5 space-y-4">
-        <h2 className="font-display text-xl sm:text-2xl font-bold text-fg">{question.prompt}</h2>
+      <KeyboardHintBar />
+
+      <Card className="p-4 sm:p-5 space-y-3.5">
+        <h2 className="font-display text-xl sm:text-2xl font-bold text-fg leading-snug">
+          <GreekRichText text={question.prompt} />
+        </h2>
         {question.greekDisplay && (
-          <div className="rounded-xl border border-line bg-parchment-card dark:bg-navy px-4 py-3 text-center font-greek text-3xl font-bold text-fg">
+          <div
+            lang="grc"
+            className="rounded-xl border border-line bg-parchment-card dark:bg-navy px-4 py-3 text-center font-greek font-bold text-fg"
+            style={{ fontSize: `${(1.85 * greekMult).toFixed(2)}rem` }}
+          >
             {question.greekDisplay}
           </div>
         )}
 
         <div className="grid grid-cols-1 gap-2">
           {question.options.map((opt, i) => {
-            const isCorrect = i === question.correctIndex;
-            const isPicked = i === picked;
-            let cls = 'border-line bg-card text-fg hover:border-burgundy/50 dark:hover:border-gold/60';
-            if (picked !== null) {
-              if (isCorrect) cls = 'border-success bg-success-soft text-success dark:bg-emerald-900/40 dark:text-emerald-100';
-              else if (isPicked) cls = 'border-danger bg-danger-soft text-danger dark:bg-red-950/40 dark:text-red-200';
-              else cls = 'border-line bg-card text-muted opacity-60';
+            let state: 'idle' | 'correct' | 'wrong' | 'dimmed' = 'idle';
+            if (checked) {
+              if (i === question.correctIndex) state = 'correct';
+              else if (i === picked) state = 'wrong';
+              else state = 'dimmed';
             }
-            const looksGreek = /[\u0370-\u03FF\u1F00-\u1FFF]/.test(opt);
+            const pureGreek = ONLY_GREEK_RE.test(opt);
             return (
-              <button
+              <GameOptionButton
                 key={i}
-                type="button"
-                disabled={picked !== null}
+                disabled={checked}
                 onClick={() => choose(i)}
-                className={`min-h-12 rounded-xl border-2 px-4 py-2.5 text-left font-semibold transition-colors flex items-center justify-between gap-3 ${cls}`}
+                state={state}
+                keyIndex={i}
+                greek={pureGreek}
+                fontRem={pureGreek ? 1.45 : undefined}
+                className={pureGreek ? '' : '!text-left !px-3.5'}
               >
-                <span className={looksGreek ? 'font-greek text-xl' : 'text-sm'}>{opt}</span>
-                {picked !== null && isCorrect && <Check className="h-5 w-5 shrink-0" />}
-                {picked !== null && isPicked && !isCorrect && <X className="h-5 w-5 shrink-0" />}
-              </button>
+                {pureGreek ? opt : <GreekRichText text={opt} />}
+              </GameOptionButton>
             );
           })}
         </div>
 
-        {picked !== null && (
-          <div className="pt-3 border-t border-line space-y-3">
-            <p className="text-sm text-fg/90">{question.explanation}</p>
-            <div className="flex justify-end">
-              <PrimaryButton onClick={() => void next()}>
-                {idx + 1 < questions.length ? 'Próxima →' : 'Ver resultado'}
-              </PrimaryButton>
-            </div>
-          </div>
+        {checked && (
+          <GameFeedback
+            ok={ok}
+            okTitle="Correto!"
+            missTitle="Resposta:"
+            correctText={question.options[question.correctIndex]}
+            correctIsGreek={false}
+            speakText={question.greekDisplay}
+            pointsLabel={ok ? '✓' : '—'}
+            explanation={question.explanation}
+            nextLabel={idx + 1 < questions.length ? 'Próxima' : 'Ver resultado'}
+            onNext={() => void next()}
+          />
         )}
       </Card>
     </div>

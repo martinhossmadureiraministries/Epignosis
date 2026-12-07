@@ -313,6 +313,60 @@
   .animate-sheet-up { animation: sheet-up 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .animate-pop-in { animation: pop-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .animate-fade-in { animation: fade-in 0.18s ease-out both; }
+
+  /* Arena de Jogos — micro-feedback e atalhos desktop (invisíveis em toque e em textContent) */
+  @keyframes score-bump {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.18); color: var(--color-gold); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake-x {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  .animate-score-bump { animation: score-bump 0.28s ease-out both; }
+  .animate-shake { animation: shake-x 0.24s ease-in-out both; }
+
+  .kbd-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.2rem;
+    padding: 0 0.3rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated, rgba(255, 255, 255, 0.5));
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .game-option[data-key]::after {
+      content: attr(data-key);
+      position: absolute;
+      top: 0.35rem;
+      left: 0.4rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.1rem;
+      height: 1.1rem;
+      border-radius: 0.28rem;
+      border: 1px solid var(--border-strong, rgba(0, 0, 0, 0.12));
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.62rem;
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .game-option[data-key]:hover::after { opacity: 0.95; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

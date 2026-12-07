@@ -5,6 +5,8 @@ import { JSDOM } from 'jsdom';
 import { indexedDB as fakeIndexedDB, IDBKeyRange as fakeIDBKeyRange } from 'fake-indexeddb';
 import { act } from 'react';
 import type { Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { GreekRichText } from './GreekRichText';
 import gamePackJson from '../data/generated/ntGamePack.json';
 import type { GameMistake } from '../games/types';
 
@@ -153,11 +155,11 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     );
     assert.ok(findButtonByText(container, 'Jogos') || container.querySelector('a[href="#/jogos"]'));
 
-    // 2) Hub de Jogos (17 jogos jogáveis)
+    // 2) Hub de Jogos (19 jogos jogáveis)
     act(() => {
       harness.dom.window.location.hash = '#/jogos';
     });
-    await waitForMatch(container, /17 jogos jogáveis na v1\.2\.0/, 'Hub de Jogos com 17 jogos');
+    await waitForMatch(container, /19 jogos jogáveis na v1\.3\.0/, 'Hub de Jogos com 19 jogos');
     for (const title of [
       'Unciais & Papiros',
       'Trilha dos Ditongos',
@@ -283,6 +285,7 @@ test('React DOM interativo: Circuito das 24 Letras & Unciais (a1) joga as 8 etap
   const { createRoot } = await import('react-dom/client');
   const { createElement } = await import('react');
   const { default: UncialCircuitGame } = await import('../games/UncialCircuitGame');
+  const { SettingsProvider } = await import('../contexts/SettingsContext');
   const { buildUncialOptions, toUncialScriptio, getTrueBreakIndices } = await import(
     '../lib/expandedGamesLogic'
   );
@@ -302,12 +305,16 @@ test('React DOM interativo: Circuito das 24 Letras & Unciais (a1) joga as 8 etap
   try {
     await act(async () => {
       root.render(
-        createElement(UncialCircuitGame, {
-          onFinish: (score: number, mistakes?: GameMistake[]) => {
-            finishedScore = score;
-            finishedMistakes = mistakes;
-          },
-        }),
+        createElement(
+          SettingsProvider,
+          null,
+          createElement(UncialCircuitGame, {
+            onFinish: (score: number, mistakes?: GameMistake[]) => {
+              finishedScore = score;
+              finishedMistakes = mistakes;
+            },
+          }),
+        ),
       );
     });
 
@@ -489,7 +496,13 @@ test('React DOM integração: errar na Cirurgia Verbal sugere lições no pós-j
       root!.render(createElement(App));
     });
 
-    // Ligação estática Jogo → Lições visível sob o cabeçalho
+    // Ligação estática Jogo → Lições expansível sob o cabeçalho compacto
+    await waitForMatch(container, /Operação 1\/8/, 'Cirurgia Verbal carregada via GameRunnerPage');
+    const lessonsToggle = Array.from(container.querySelectorAll('button')).find(
+      (b) => b.getAttribute('aria-label') === 'Ver lições ligadas a este jogo',
+    );
+    assert.ok(lessonsToggle, 'Botão Lições no cabeçalho compacto do jogo');
+    clickButton(lessonsToggle, 'Abrir lições ligadas');
     await waitForMatch(container, /Lições ligadas:/, 'Linha de lições ligadas no jogo');
     await waitForMatch(container, /Operação 1\/8/, 'Cirurgia Verbal carregada via GameRunnerPage');
 
@@ -520,6 +533,54 @@ test('React DOM integração: errar na Cirurgia Verbal sugere lições no pós-j
       /Estudar lição|Rever lição/.test(a.textContent ?? ''),
     );
     assert.ok(studyLinks.length >= 1, 'Pelo menos 1 CTA Estudar lição aponta para /curso/n3/...');
+    const lessonHref = studyLinks[0]!.getAttribute('href') ?? '';
+    assert.match(lessonHref, /\?fromGame=b1$/, 'CTA pós-jogo transporta ?fromGame=b1 para retorno Lição → Jogo');
+
+    // 1b) Fluxo de retorno Lição → Jogo: abre a lição sugerida, preserva fromGame até ao quiz e aprova
+    act(() => {
+      studyLinks[0]!.dispatchEvent(
+        new harness.dom.window.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
+      );
+    });
+    await waitForMatch(container, /Veio de Cirurgia Verbal/, 'Banner de origem Arena → Lição');
+    assert.match(harness.dom.window.location.hash, /fromGame=b1/, 'Hash da lição mantém fromGame=b1');
+    const quizStepBtn = Array.from(container.querySelectorAll('nav[aria-label="Passos da lição"] button')).find(
+      (b) => /Quiz/.test(b.textContent ?? ''),
+    );
+    assert.ok(quizStepBtn, 'Passo Quiz no stepper da lição');
+    clickButton(quizStepBtn, 'Ir ao Quiz da lição sugerida');
+    await waitForMatch(container, /Pergunta 1\//, 'Quiz da lição aberto com fromGame preservado');
+    assert.match(harness.dom.window.location.hash, /\/quiz\?fromGame=b1$/, 'Stepper preserva ?fromGame=b1 no quiz');
+
+    const { findLessonLocation } = await import('../data/curriculum');
+    const seg = harness.dom.window.location.hash.replace(/^#\//, '').split('?')[0]!.split('/');
+    const lessonLoc = findLessonLocation(seg[1], seg[2], seg[3])!;
+    for (let qi = 0; qi < lessonLoc.lesson.quiz.length; qi++) {
+      await waitForMatch(container, new RegExp(`Pergunta ${qi + 1}/${lessonLoc.lesson.quiz.length}`), `Pergunta ${qi + 1}`);
+      const correctText = lessonLoc.lesson.quiz[qi]!.options[lessonLoc.lesson.quiz[qi]!.correctIndex]!;
+      const optBtn = Array.from(container.querySelectorAll('button')).find(
+        (b) => !b.disabled && (b.textContent ?? '').trim() === correctText,
+      );
+      assert.ok(optBtn, `Opção correta da pergunta ${qi + 1}`);
+      clickButton(optBtn, `Responder certo ${qi + 1}`);
+      const advLabel = qi + 1 < lessonLoc.lesson.quiz.length ? 'Próxima pergunta' : 'Concluir quiz';
+      await waitForMatch(container, new RegExp(advLabel), `Botão ${advLabel}`);
+      clickButton(findButtonByText(container, advLabel)!, advLabel);
+    }
+    await waitForMatch(container, /Lição concluída!/, 'Lição aprovada ≥70%');
+    await waitForMatch(container, /Voltar a Cirurgia Verbal/, 'CTA primário de retorno ao jogo pós-quiz');
+    const backToGame = Array.from(container.querySelectorAll('button')).find((b) =>
+      /Voltar a Cirurgia Verbal/.test(b.textContent ?? ''),
+    );
+    assert.ok(backToGame, 'Botão Voltar a Cirurgia Verbal presente');
+    clickButton(backToGame, 'Voltar a Cirurgia Verbal');
+    await waitForMatch(container, /Operação 1\/8/, 'Regressou ao jogo Cirurgia Verbal para aplicar a lição');
+
+    // Volta ao histórico pós-partida para continuar a verificação transversal
+    act(() => {
+      harness.dom.window.history.back();
+    });
+    await new Promise((r) => setTimeout(r, 50));
 
     // O registo ficou persistido com tópicos/erros
     const runs = await db.gameRuns.where('gameId').equals('b1').toArray();
@@ -550,4 +611,17 @@ test('React DOM integração: errar na Cirurgia Verbal sugere lições no pós-j
     }
     harness.cleanup();
   }
+});
+
+test('GreekRichText interpreta **negrito** com grego inline sem deixar asteriscos literais', () => {
+  const html = renderToStaticMarkup(
+    <GreekRichText text="Uso cristológico: **ὁ λόγος** distinto de «ἐν ἀρχῇ» (Jo 1:1)." />,
+  );
+  assert.ok(!html.includes('**'), `sem ** literal em ${html}`);
+  const dom = new JSDOM(`<div id="x">${html}</div>`);
+  const strong = dom.window.document.querySelector('strong');
+  assert.equal(strong?.textContent, 'ὁ λόγος');
+  assert.equal(strong?.querySelectorAll('span[lang="grc"].font-greek').length, 2);
+  const allGreek = Array.from(dom.window.document.querySelectorAll('span[lang="grc"]')).map((el) => el.textContent);
+  assert.deepEqual(allGreek, ['ὁ', 'λόγος', 'ἐν', 'ἀρχῇ']);
 });

@@ -2,6 +2,8 @@ import type { MemoryPairSeed, WordOrderToken } from '../lib/greekGamesLogic';
 
 export interface WordSearchRoundSeed {
   id: string;
+  /** Strong do lema alvo para rematch. */
+  strongs: string;
   prompt: string;
   hint: string;
   targetWord: string;
@@ -12,6 +14,7 @@ export interface WordSearchRoundSeed {
 export const WORD_SEARCH_ROUNDS: WordSearchRoundSeed[] = [
   {
     id: 'ws-1',
+    strongs: 'G3089',
     prompt: 'Encontre o Aoristo Ativo Indicativo 1ª Sg de λύω',
     hint: 'Aumento ἐ- + λυ + formativo -σα (desatei)',
     targetWord: 'ἔλυσα',
@@ -20,6 +23,7 @@ export const WORD_SEARCH_ROUNDS: WordSearchRoundSeed[] = [
   },
   {
     id: 'ws-2',
+    strongs: 'G3056',
     prompt: 'Encontre o Dativo Singular Masculino de λόγος',
     hint: 'Terminação com iota subscrito (-ῳ)',
     targetWord: 'λόγῳ',
@@ -28,6 +32,7 @@ export const WORD_SEARCH_ROUNDS: WordSearchRoundSeed[] = [
   },
   {
     id: 'ws-3',
+    strongs: 'G1125',
     prompt: 'Encontre o Perfeito Ativo Indicativo 3ª Sg de γράφω',
     hint: 'Reduplicação γε- + sufixo -κε',
     targetWord: 'γέγραφε',
@@ -36,6 +41,7 @@ export const WORD_SEARCH_ROUNDS: WordSearchRoundSeed[] = [
   },
   {
     id: 'ws-4',
+    strongs: 'G4102',
     prompt: 'Encontre o Genitivo Singular de πίστις',
     hint: 'Substantivo da 3ª declinação em -εως',
     targetWord: 'πίστεως',
@@ -125,6 +131,8 @@ export const TRANSLIT_BLITZ_WORDS: BlitzWordSeed[] = [
 
 export interface RootDetectiveRoundSeed {
   id: string;
+  /** Strong representativo da família para rematch e revisão SM-2. */
+  strongsFocus: string;
   root: string;
   meaning: string;
   candidates: Array<{ greek: string; gloss: string; isDerivative: boolean }>;
@@ -133,6 +141,7 @@ export interface RootDetectiveRoundSeed {
 export const ROOT_DETECTIVE_ROUNDS: RootDetectiveRoundSeed[] = [
   {
     id: 'rd-1',
+    strongsFocus: 'G1124',
     root: 'γραφ-',
     meaning: 'escrever, inscrever',
     candidates: [
@@ -148,6 +157,7 @@ export const ROOT_DETECTIVE_ROUNDS: RootDetectiveRoundSeed[] = [
   },
   {
     id: 'rd-2',
+    strongsFocus: 'G4102',
     root: 'πιστ-',
     meaning: 'confiar, ser fiel',
     candidates: [
@@ -163,6 +173,7 @@ export const ROOT_DETECTIVE_ROUNDS: RootDetectiveRoundSeed[] = [
   },
   {
     id: 'rd-3',
+    strongsFocus: 'G4982',
     root: 'σω- / σωτ-',
     meaning: 'salvar, resgatar, preservar',
     candidates: [

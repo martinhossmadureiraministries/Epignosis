@@ -31,7 +31,7 @@ const QUICK_LINKS = [
   { to: '/vocabulario/sm2', icon: Brain, label: 'Revisão SM-2', desc: 'Cartões Strong devidos hoje' },
   { to: '/vocabulario/interlinear', icon: ScrollText, label: 'Bancada Exegética', desc: 'Capítulo contínuo & realce sintático' },
   { to: '/traducao', icon: PenLine, label: 'Tradução às Cegas', desc: 'Traduza antes de ver o gabarito' },
-  { to: '/jogos', icon: Gamepad2, label: 'Arena de Jogos', desc: '17 treinos interativos offline' },
+  { to: '/jogos', icon: Gamepad2, label: 'Arena de Jogos', desc: '19 treinos interativos offline' },
 ];
 
 export default function DashboardView() {

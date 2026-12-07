@@ -1,22 +1,40 @@
 import { Suspense, useCallback, useRef, useState } from 'react';
-import { Award, BookOpen, RotateCcw, Trophy } from 'lucide-react';
+import {
+  ArrowLeft,
+  Award,
+  BookOpen,
+  ChevronDown,
+  Info,
+  ListChecks,
+  RotateCcw,
+  Trophy,
+  Volume2,
+} from 'lucide-react';
 import { Link, useParams } from 'react-router';
+import { GreekRichText } from '../components/GreekRichText';
 import { RunLessonSuggestions } from '../components/LessonSuggestionCard';
-import { Card, PageHeader, Pill, PrimaryButton, SecondaryButton } from '../components/ui/primitives';
+import { saveRematchStrongs } from '../components/game/GameUi';
+import { Card, Pill, PrimaryButton, SecondaryButton } from '../components/ui/primitives';
+import { useSettings } from '../contexts/SettingsContext';
 import { useActiveTime } from '../hooks/useActiveTime';
 import { useProgress } from '../hooks/useProgress';
+import { getGameRelatedLessons, lessonPathFor } from '../lib/lessonRemediation';
+import { ttsAdapter } from '../native/tts';
+import type { GameRunResult } from '../repositories/progressRepository';
 import { getGameById } from './registry';
 import type { GameMistake } from './types';
-import { getGameRelatedLessons, lessonPathFor } from '../lib/lessonRemediation';
-import type { GameRunResult } from '../repositories/progressRepository';
 
 export default function GameRunnerPage() {
   const { jogoId } = useParams<{ jogoId: string }>();
   const game = getGameById(jogoId);
   const { repo } = useProgress();
+  const { settings } = useSettings();
   const [runKey, setRunKey] = useState(0);
-  const [result, setResult] = useState<(GameRunResult & { score: number }) | null>(null);
+  const [result, setResult] = useState<(GameRunResult & { score: number; durationSec: number }) | null>(null);
   const [lastMistakes, setLastMistakes] = useState<GameMistake[]>([]);
+  const [rematchCount, setRematchCount] = useState(0);
+  const [showInfo, setShowInfo] = useState(false);
+  const [showRunMistakes, setShowRunMistakes] = useState(false);
   const submittedRef = useRef(false);
   const { paused, getElapsedSeconds, reset } = useActiveTime(true);
 
@@ -25,11 +43,13 @@ export default function GameRunnerPage() {
       if (submittedRef.current || !game) return;
       submittedRef.current = true;
       const durationSec = getElapsedSeconds();
-      setLastMistakes(mistakes ?? []);
+      const missed = mistakes ?? [];
+      setLastMistakes(missed);
+      setRematchCount(saveRematchStrongs(game.id, missed.map((m) => m.strongs)));
       void repo
-        .recordGameRun(game.id, score, durationSec, mistakes)
-        .then((res) => setResult({ ...res, score }))
-        .catch(() => setResult({ xpAwarded: 0, capped: false, bestScore: score, score }));
+        .recordGameRun(game.id, score, durationSec, missed)
+        .then((res) => setResult({ ...res, score, durationSec }))
+        .catch(() => setResult({ xpAwarded: 0, capped: false, bestScore: score, score, durationSec }));
     },
     [game, getElapsedSeconds, repo],
   );
@@ -39,7 +59,7 @@ export default function GameRunnerPage() {
       <Card className="p-8 text-center space-y-4 max-w-lg mx-auto">
         <h1 className="font-display text-3xl font-bold text-fg">Jogo não encontrado</h1>
         <p className="text-sm text-muted">
-          O jogo “{jogoId}” não existe nesta versão. Veja o catálogo completo e os lançamentos das atualizações v1.2–v1.5.
+          O jogo “{jogoId}” não existe nesta versão. Veja o catálogo completo e os lançamentos das atualizações v1.4–v1.5.
         </p>
         <Link
           to="/jogos"
@@ -52,80 +72,194 @@ export default function GameRunnerPage() {
   }
 
   const GameComponent = game.component;
+  const relatedLessons = getGameRelatedLessons(game.id, 3);
+  const isPlaying = !(result && !game.selfManaged);
+
+  const replay = () => {
+    submittedRef.current = false;
+    setResult(null);
+    setLastMistakes([]);
+    setShowRunMistakes(false);
+    reset();
+    setRunKey((k) => k + 1);
+  };
 
   return (
-    <div className="space-y-5">
-      <PageHeader
-        eyebrow={`${game.category} · Nível recomendado ${game.recommendedLevel}`}
-        title={game.title}
-        backTo="/jogos"
-        right={<Pill tone="gold">v{game.release}</Pill>}
-      />
-
-      {getGameRelatedLessons(game.id, 3).length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 -mt-2 text-[11px] text-muted">
-          <BookOpen className="h-3.5 w-3.5 text-burgundy dark:text-gold" />
-          <span className="font-semibold mr-0.5">Lições ligadas:</span>
-          {getGameRelatedLessons(game.id, 3).map((loc) => (
-            <Link
-              key={loc.lesson.code}
-              to={lessonPathFor(loc)}
-              title={loc.lesson.title}
-              className="min-h-7 inline-flex items-center rounded-lg border border-line bg-card px-2.5 font-bold text-burgundy dark:text-gold hover:border-burgundy/40 dark:hover:border-gold/50 transition-colors"
-            >
-              {loc.lesson.code} · {loc.lesson.title.length > 34 ? `${loc.lesson.title.slice(0, 32)}…` : loc.lesson.title}
-            </Link>
-          ))}
+    <div className="space-y-3.5 sm:space-y-4">
+      {/* Barra compacta de jogo: mantém o tabuleiro e as opções acima da dobra no telemóvel */}
+      <header className="flex items-center gap-2.5 sm:gap-3 pb-2.5 border-b border-line/80">
+        <Link
+          to="/jogos"
+          aria-label="Voltar à Arena de Jogos"
+          className="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-xl border border-line bg-card text-fg hover:border-burgundy/40 hover:text-burgundy dark:hover:border-gold/50 dark:hover:text-gold transition-colors"
+        >
+          <ArrowLeft className="h-4.5 w-4.5" />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-burgundy dark:text-gold truncate">
+            <span className="hidden sm:inline">{game.category} · </span>N{game.recommendedLevel}+
+          </p>
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-fg leading-tight truncate">
+            {game.shortTitle}
+          </h1>
         </div>
+        {relatedLessons.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowInfo((v) => !v)}
+            aria-expanded={showInfo}
+            aria-label="Ver lições ligadas a este jogo"
+            className={`min-h-10 shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-bold transition-colors ${
+              showInfo
+                ? 'border-burgundy bg-burgundy text-parchment dark:border-gold dark:bg-gold dark:text-navy'
+                : 'border-line bg-card text-burgundy hover:border-burgundy/40 dark:text-gold dark:hover:border-gold/50'
+            }`}
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>Lições</span>
+            <span className="hidden sm:inline text-[11px] opacity-80">
+              {relatedLessons.map((l) => l.lesson.code).join(' · ')}
+            </span>
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setShowInfo((v) => !v)}
+          aria-expanded={showInfo}
+          aria-label="Como jogar e regras"
+          title="Como jogar"
+          className="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-xl border border-line bg-card text-muted hover:text-fg transition-colors"
+        >
+          <Info className="h-4 w-4" />
+        </button>
+      </header>
+
+      {showInfo && (
+        <Card className="p-4 space-y-2.5 animate-pop-in border-burgundy/20 dark:border-gold/25">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-muted">Como jogar · v{game.release}</p>
+            <Pill tone="gold">N{game.recommendedLevel}+</Pill>
+          </div>
+          <p className="text-sm text-fg/90 leading-relaxed">{game.description}</p>
+          {relatedLessons.length > 0 && (
+            <div className="pt-1 space-y-1.5">
+              <p className="text-[11px] font-bold text-fg">Lições ligadas:</p>
+              <div className="flex flex-wrap gap-1.5">
+                {relatedLessons.map((loc) => (
+                  <Link
+                    key={loc.lesson.code}
+                    to={`${lessonPathFor(loc)}?fromGame=${game.id}`}
+                    className="min-h-9 inline-flex items-center gap-1.5 rounded-lg border border-burgundy/20 bg-burgundy/[0.04] px-2.5 text-xs font-semibold text-burgundy hover:bg-burgundy/10 dark:border-gold/30 dark:bg-gold/[0.06] dark:text-gold dark:hover:bg-gold/15 transition-colors"
+                  >
+                    <span className="font-bold">{loc.lesson.code}</span>
+                    <span className="opacity-90">{loc.lesson.title}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </Card>
       )}
 
       {result && !game.selfManaged ? (
-        <div className="max-w-xl mx-auto space-y-4">
-        <Card className="p-6 sm:p-8 text-center space-y-5">
-          <div className="mx-auto h-16 w-16 rounded-2xl bg-gold/20 text-gold-deep dark:text-gold flex items-center justify-center">
-            <Trophy className="h-8 w-8" />
-          </div>
-          <h2 className="font-display text-3xl font-bold text-fg">Partida registada!</h2>
-          <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-xl border border-line bg-card-alt/40 p-3">
-              <span className="block text-[11px] text-muted">Pontuação</span>
-              <strong className="font-mono text-2xl text-fg tabular-nums">{result.score}</strong>
+        <div className="max-w-xl mx-auto space-y-4 pt-1">
+          <Card className="p-5 sm:p-7 text-center space-y-4">
+            <div className="mx-auto h-14 w-14 rounded-2xl bg-gold/20 text-gold-deep dark:text-gold flex items-center justify-center">
+              <Trophy className="h-7 w-7" />
             </div>
-            <div className="rounded-xl border border-line bg-card-alt/40 p-3">
-              <span className="block text-[11px] text-muted">Recorde</span>
-              <strong className="font-mono text-2xl text-burgundy dark:text-gold tabular-nums">{result.bestScore}</strong>
+            <div>
+              <h2 className="font-display text-3xl font-bold text-fg">Partida registada!</h2>
+              <p className="text-xs text-muted mt-0.5">
+                {game.shortTitle} · {lastMistakes.length === 0 ? 'Sem erros' : `${lastMistakes.length} ${lastMistakes.length === 1 ? 'ponto a rever' : 'pontos a rever'}`}
+              </p>
             </div>
-            <div className="rounded-xl border border-line bg-card-alt/40 p-3">
-              <span className="block text-[11px] text-muted">XP ganho</span>
-              <strong className="font-mono text-2xl text-success dark:text-emerald-300 tabular-nums">+{result.xpAwarded}</strong>
+            <div className="grid grid-cols-3 gap-2.5">
+              <div className="rounded-xl border border-line bg-card-alt/40 p-3">
+                <span className="block text-[11px] text-muted">Pontuação</span>
+                <strong className="font-mono text-2xl text-fg tabular-nums">{result.score}</strong>
+              </div>
+              <div className="rounded-xl border border-line bg-card-alt/40 p-3">
+                <span className="block text-[11px] text-muted">Recorde</span>
+                <strong className="font-mono text-2xl text-burgundy dark:text-gold tabular-nums">{result.bestScore}</strong>
+              </div>
+              <div className="rounded-xl border border-line bg-card-alt/40 p-3">
+                <span className="block text-[11px] text-muted">XP ganho</span>
+                <strong className="font-mono text-2xl text-success dark:text-emerald-300 tabular-nums">+{result.xpAwarded}</strong>
+              </div>
             </div>
-          </div>
-          {result.capped && (
-            <p className="text-xs text-muted">
-              Limite diário de XP em jogos atingido para esta partida (máx. 120 XP/jogo e 300 XP/dia em jogos). Continue a treinar livremente — os seus recordes e revisões SM-2 continuam a contar!
-            </p>
-          )}
-          <div className="flex flex-wrap justify-center gap-2">
-            <SecondaryButton
-              onClick={() => {
-                submittedRef.current = false;
-                setResult(null);
-                setLastMistakes([]);
-                reset();
-                setRunKey((k) => k + 1);
-              }}
-            >
-              <RotateCcw className="h-4 w-4" /> Jogar outra vez
-            </SecondaryButton>
-            <Link
-              to="/jogos"
-              className="tap-target inline-flex items-center gap-2 rounded-xl bg-burgundy px-5 text-sm font-semibold text-parchment dark:bg-gold dark:text-navy"
-            >
-              <Award className="h-4 w-4" /> Escolher outro jogo
-            </Link>
-          </div>
-        </Card>
-        <RunLessonSuggestions gameId={game.id} mistakes={lastMistakes} limit={2} />
+
+            {result.capped && (
+              <p className="text-xs text-muted text-left rounded-lg bg-card-alt/50 px-3 py-2">
+                Limite diário de XP em jogos atingido (máx. 120 XP/jogo e 300 XP/dia). Continue a treinar livremente — recordes, diagnóstico de lições e SM-2 continuam ativos!
+              </p>
+            )}
+            {!result.capped && result.xpAwarded === 0 && result.score > 0 && (
+              <p className="text-xs text-muted text-left rounded-lg bg-card-alt/50 px-3 py-2">
+                {result.durationSec < 4
+                  ? 'Partida abaixo de 4 s: pela regra anti-automação não atribui XP, mas os seus erros e revisões SM-2 foram registados normalmente.'
+                  : 'XP em jogos = ⌊pontos ÷ 4⌋ (ou teto diário já atingido). As revisões SM-2 e as sugestões de lições continuam a contar.'}
+              </p>
+            )}
+
+            {lastMistakes.length > 0 && (
+              <div className="rounded-xl border border-line overflow-hidden text-left">
+                <button
+                  type="button"
+                  onClick={() => setShowRunMistakes((v) => !v)}
+                  aria-expanded={showRunMistakes}
+                  className="w-full min-h-11 px-3.5 py-2 flex items-center justify-between gap-2 text-xs font-bold text-fg bg-card-alt/35 hover:bg-card-alt/60 transition-colors"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <ListChecks className="h-4 w-4 text-burgundy dark:text-gold" />
+                    Rever os {lastMistakes.length} {lastMistakes.length === 1 ? 'erro' : 'erros'} desta partida
+                  </span>
+                  <ChevronDown className={`h-4 w-4 transition-transform ${showRunMistakes ? 'rotate-180' : ''}`} />
+                </button>
+                {showRunMistakes && (
+                  <ul className="divide-y divide-line/60 max-h-64 overflow-y-auto thin-scrollbar">
+                    {lastMistakes.map((m, i) => (
+                      <li key={`${m.prompt}-${i}`} className="px-3.5 py-2.5 flex items-start justify-between gap-2 text-xs">
+                        <span className="min-w-0 leading-relaxed text-fg/90">
+                          {m.strongs && <span className="font-mono text-[10px] text-muted mr-1.5">{m.strongs}</span>}
+                          <GreekRichText text={m.prompt} />
+                        </span>
+                        {m.strongs && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const greekWord = m.prompt.match(/[\u0370-\u03ff\u1f00-\u1fff]+/u)?.[0];
+                              if (greekWord) {
+                                void ttsAdapter.speak({ text: greekWord, lang: 'el-GR', fallbackSystem: settings.pronunciation });
+                              }
+                            }}
+                            aria-label="Ouvir palavra grega do erro"
+                            className="h-8 w-8 shrink-0 inline-flex items-center justify-center rounded-lg text-burgundy hover:bg-burgundy/10 dark:text-gold dark:hover:bg-gold/10"
+                          >
+                            <Volume2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-2 pt-1">
+              <SecondaryButton onClick={replay} className="w-full sm:w-auto justify-center">
+                <RotateCcw className="h-4 w-4" />
+                {rematchCount > 0 ? `Treinar de novo (foco em ${rematchCount} ${rematchCount === 1 ? 'erro' : 'erros'})` : 'Jogar outra vez'}
+              </SecondaryButton>
+              <Link
+                to="/jogos"
+                className="tap-target w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-burgundy px-5 text-sm font-semibold text-parchment dark:bg-gold dark:text-navy"
+              >
+                <Award className="h-4 w-4" /> Escolher outro jogo
+              </Link>
+            </div>
+          </Card>
+
+          <RunLessonSuggestions gameId={game.id} mistakes={lastMistakes} limit={2} />
         </div>
       ) : (
         <>
@@ -139,7 +273,9 @@ export default function GameRunnerPage() {
               <Card className="p-10 text-center text-sm text-muted">A preparar o pergaminho do jogo…</Card>
             }
           >
-            <GameComponent key={runKey} onFinish={handleFinish} paused={paused} />
+            <div className={isPlaying ? 'animate-fade-in' : ''}>
+              <GameComponent key={runKey} onFinish={handleFinish} paused={paused} />
+            </div>
           </Suspense>
           {game.selfManaged && (
             <div className="flex justify-center">

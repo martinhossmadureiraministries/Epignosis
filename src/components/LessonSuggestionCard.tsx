@@ -17,8 +17,10 @@ export function LessonSuggestionList({
   subtitle = 'Cada erro na Arena aponta a regra exata a rever. Estudar a lição certa antes da próxima ronda consolida a base.',
   headingIcon: HeadingIcon = GraduationCap,
   className = '',
+  fromGameId,
 }: {
   recommendations: LessonRecommendation[];
+  fromGameId?: string;
   title?: string;
   subtitle?: string;
   headingIcon?: typeof GraduationCap;
@@ -82,7 +84,7 @@ export function LessonSuggestionList({
                 )}
               </div>
               <Link
-                to={rec.path}
+                to={fromGameId ? `${rec.path}?fromGame=${encodeURIComponent(fromGameId)}` : rec.path}
                 className={`min-h-11 shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-bold transition-colors ${
                   rec.completed
                     ? 'border border-burgundy/30 text-burgundy hover:bg-burgundy/5 dark:border-gold/40 dark:text-gold dark:hover:bg-gold/10'
@@ -136,6 +138,7 @@ export function RunLessonSuggestions({
       headingIcon={BookOpenCheck}
       title="Reforce o ponto onde errou"
       subtitle="Com base nos erros desta partida, recomendamos estudar antes da próxima tentativa:"
+      fromGameId={gameId}
     />
   );
 }

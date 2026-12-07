@@ -18,6 +18,8 @@ const ManuscriptRestorerGame = lazy(() => import('./ManuscriptRestorerGame'));
 const OuvidoDoEscribaGame = lazy(() => import('./OuvidoDoEscribaGame'));
 const CirurgiaVerbalGame = lazy(() => import('./CirurgiaVerbalGame'));
 const ArquitetoParadigmasGame = lazy(() => import('./ArquitetoParadigmasGame'));
+const SynapsisGame = lazy(() => import('./SynapsisGame'));
+const RadarSemanticoGame = lazy(() => import('./RadarSemanticoGame'));
 
 export const GAME_REGISTRY: GameDefinition[] = [
   {
@@ -228,11 +230,34 @@ export const GAME_REGISTRY: GameDefinition[] = [
     accent: 'navy',
     component: ArquitetoParadigmasGame,
   },
+  // --- Novos na v1.3.0 "Synápsis & Semântica Viva" (2 jogos adicionais: 17 → 19 jogáveis) ---
+  {
+    id: 'c2',
+    title: 'Campos Semânticos 4×4 (Synápsis)',
+    shortTitle: 'Synápsis 4×4',
+    category: 'Vocabulário & Semântica',
+    description:
+      '16 lemas do NT em 4 campos semânticos com armadilhas de sinonímia parcial (καιρός/χρόνος, ἔλεος/οἰκτιρμός, δύναμις/ἐξουσία) e notas exegéticas ao ligar.',
+    recommendedLevel: 3,
+    release: '1.3',
+    accent: 'burgundy',
+    component: SynapsisGame,
+  },
+  {
+    id: 'c4',
+    title: 'Radar Semântico',
+    shortTitle: 'Radar Semântico',
+    category: 'Vocabulário & Semântica',
+    description:
+      'Discirna o sentido contextual exato de σάρξ, κόσμος, πνεῦμα, ψυχή, πίστις, λόγος, παράκλητος, σῴζω e κρίνω em versículos reais do SBLGNT.',
+    recommendedLevel: 3,
+    release: '1.3',
+    accent: 'navy',
+    component: RadarSemanticoGame,
+  },
 ];
 
 export const UPCOMING_GAMES: UpcomingGameInfo[] = [
-  { id: 'c2', title: 'Campos Semânticos 4×4 (Synápsis)', category: 'Vocabulário & Semântica', release: '1.3', description: '16 palavras em 4 campos lexicais com armadilhas de sinonímia parcial.' },
-  { id: 'c4', title: 'Radar Semântico', category: 'Vocabulário & Semântica', release: '1.3', description: 'Posicione usos de λόγος, σάρξ, πίστις e πνεῦμα no espectro contextual.' },
   { id: 'd2', title: 'Detetive de Concordância', category: 'Sintaxe & Exegese', release: '1.4', description: 'Neutro plural + verbo singular, constructio ad sensum e atração do relativo.' },
   { id: 'b4', title: 'Guardiões da Koiné (RPG 100 salas)', category: 'Morfologia', release: '1.4', description: 'Campanha em 100 salas: revisões SM-2 rendem azeite para a candeia e escudo.' },
   { id: 'e1', title: 'Crítico do Códice', category: 'Sintaxe & Exegese', release: '1.5', description: 'Avalie variantes reais (1Tm 3:16, Mc 16, Jo 7:53–8:11) por homoioteleuton/harmonização.' },

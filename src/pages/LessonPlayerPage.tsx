@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import {
+  Gamepad2,
   Award,
   BookOpen,
   Check,
@@ -12,7 +13,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { BlindTranslationCard } from '../components/BlindTranslationCard';
 import { GreekRichText } from '../components/GreekRichText';
 import { InterlinearReader } from '../components/InterlinearReader';
@@ -27,6 +28,8 @@ import {
   getLessonRecord,
   type LessonLocation,
 } from '../data/curriculum';
+import { getGameById } from '../games/registry';
+import type { GameDefinition } from '../games/types';
 import { useProgress } from '../hooks/useProgress';
 import { audioService } from '../native/audio';
 import { hapticsAdapter } from '../native/haptics';
@@ -237,9 +240,13 @@ function ReadingStep({
 function QuizStep({
   loc,
   onRetryExposition,
+  returnGame,
+  querySuffix = '',
 }: {
   loc: LessonLocation;
   onRetryExposition: () => void;
+  returnGame?: GameDefinition;
+  querySuffix?: string;
 }) {
   const navigate = useNavigate();
   const { repo } = useProgress();
@@ -256,7 +263,8 @@ function QuizStep({
   const submittedRef = useRef(false);
 
   const question = lesson.quiz[Math.min(qIdx, total - 1)]!;
-  const nextLessonUrl = nextPath(loc);
+  const nextLessonUrlRaw = nextPath(loc);
+  const nextLessonUrl = nextLessonUrlRaw ? `${nextLessonUrlRaw}${querySuffix}` : null;
 
   const choose = (optIdx: number) => {
     if (picked !== null) return;
@@ -322,6 +330,23 @@ function QuizStep({
           </p>
         </div>
 
+        {result.passed && returnGame && (
+          <div className="rounded-2xl border border-gold/50 bg-gradient-to-br from-gold/15 to-burgundy/[0.05] p-4 space-y-2 text-left">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-burgundy dark:text-gold">
+              Lição → Jogo · Ponto consolidado
+            </p>
+            <p className="text-sm text-fg/90 leading-snug">
+              Veio de <strong>{returnGame.shortTitle}</strong>. Volte à Arena e aplique agora esta regra numa nova partida — os seus erros anteriores entram com prioridade no rematch.
+            </p>
+            <PrimaryButton
+              onClick={() => void navigate(`/jogos/${returnGame.id}`)}
+              className="w-full justify-center"
+            >
+              <Gamepad2 className="h-4 w-4" /> Voltar a {returnGame.shortTitle}
+            </PrimaryButton>
+          </div>
+        )}
+
         <div className="flex flex-wrap justify-center gap-2">
           {result.passed ? (
             <>
@@ -329,14 +354,20 @@ function QuizStep({
                 <RotateCcw className="h-4 w-4" /> Refazer quiz
               </SecondaryButton>
               {nextLessonUrl ? (
-                <PrimaryButton onClick={() => void navigate(nextLessonUrl)}>
-                  Próxima lição <ChevronRight className="h-4 w-4" />
-                </PrimaryButton>
-              ) : (
+                returnGame ? (
+                  <SecondaryButton onClick={() => void navigate(nextLessonUrl)}>
+                    Próxima lição <ChevronRight className="h-4 w-4" />
+                  </SecondaryButton>
+                ) : (
+                  <PrimaryButton onClick={() => void navigate(nextLessonUrl)}>
+                    Próxima lição <ChevronRight className="h-4 w-4" />
+                  </PrimaryButton>
+                )
+              ) : !returnGame ? (
                 <PrimaryButton onClick={() => void navigate('/licoes')}>
                   Ver currículo completo <Check className="h-4 w-4" />
                 </PrimaryButton>
-              )}
+              ) : null}
             </>
           ) : (
             <>
@@ -346,6 +377,14 @@ function QuizStep({
               <PrimaryButton onClick={restartQuiz}>
                 <RotateCcw className="h-4 w-4" /> Tentar quiz novamente
               </PrimaryButton>
+              {returnGame && (
+                <Link
+                  to={`/jogos/${returnGame.id}`}
+                  className="w-full min-h-9 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-muted hover:text-fg mt-1"
+                >
+                  <Gamepad2 className="h-3.5 w-3.5" /> Voltar a {returnGame.shortTitle} mesmo assim
+                </Link>
+              )}
             </>
           )}
         </div>
@@ -415,7 +454,12 @@ export default function LessonPlayerPage() {
     passo?: string;
   }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { snapshot, repo } = useProgress();
+
+  const fromGameId = searchParams.get('fromGame');
+  const returnGame = fromGameId ? getGameById(fromGameId) : undefined;
+  const querySuffix = returnGame ? `?fromGame=${encodeURIComponent(returnGame.id)}` : '';
 
   const loc = findLessonLocation(nivelId, moduloId, licaoId);
   const step: LessonStep = isLessonStep(passo) ? passo : 'exposicao';
@@ -467,7 +511,7 @@ export default function LessonPlayerPage() {
     return (
       <Navigate
         replace
-        to={buildLessonPath({ levelId: loc.level.id, moduleId: loc.module.id, lessonId: loc.lesson.id }, 'exposicao')}
+        to={`${buildLessonPath({ levelId: loc.level.id, moduleId: loc.module.id, lessonId: loc.lesson.id }, 'exposicao')}${querySuffix}`}
       />
     );
   }
@@ -476,7 +520,7 @@ export default function LessonPlayerPage() {
     if (target === 'exposicao' && step !== 'exposicao') setExpoPoint(0);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     void navigate(
-      buildLessonPath({ levelId: loc.level.id, moduleId: loc.module.id, lessonId: loc.lesson.id }, target),
+      `${buildLessonPath({ levelId: loc.level.id, moduleId: loc.module.id, lessonId: loc.lesson.id }, target)}${querySuffix}`,
     );
   };
 
@@ -524,6 +568,21 @@ export default function LessonPlayerPage() {
         </p>
       </div>
 
+      {returnGame && (
+        <div className="rounded-xl border border-burgundy/25 bg-burgundy/[0.04] dark:border-gold/30 dark:bg-gold/[0.06] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-fg/90 leading-snug">
+            <Gamepad2 className="inline h-3.5 w-3.5 mr-1 text-burgundy dark:text-gold" />
+            Veio de <strong>{returnGame.shortTitle}</strong>: conclua o quiz (≥ 70%) para voltar ao jogo com esta regra consolidada.
+          </p>
+          <Link
+            to={`/jogos/${returnGame.id}`}
+            className="min-h-8 inline-flex items-center gap-1 text-xs font-bold text-burgundy hover:underline dark:text-gold shrink-0"
+          >
+            Voltar ao jogo <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
+
       {/* Stepper de 4 passos */}
       <nav aria-label="Passos da lição" className="rounded-2xl border border-line bg-card p-1.5">
         <ol className="grid grid-cols-4 gap-1">
@@ -567,7 +626,9 @@ export default function LessonPlayerPage() {
       {step === 'leitura' && (
         <ReadingStep loc={loc} onDone={advance} verseIds={readingVerseIds} vocab={vocab} />
       )}
-      {step === 'quiz' && <QuizStep loc={loc} onRetryExposition={() => goToStep('exposicao')} />}
+      {step === 'quiz' && (
+        <QuizStep loc={loc} onRetryExposition={() => goToStep('exposicao')} returnGame={returnGame} querySuffix={querySuffix} />
+      )}
 
       {/* Barra sticky de navegação entre passos — sempre ao alcance do polegar */}
       <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 md:left-64 lg:left-72 z-30 px-3 pb-2 pt-2 md:px-6 md:pb-3 pointer-events-none">
@@ -623,17 +684,27 @@ export default function LessonPlayerPage() {
             )
           ) : null}
           {!nextStep && step !== 'exposicao' && (
-            <button
-              type="button"
-              onClick={() => {
-                const url = nextPath(loc);
-                void navigate(url ?? '/licoes');
-              }}
-              className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-burgundy px-3.5 text-xs font-bold text-parchment hover:bg-burgundy-hover dark:bg-gold dark:text-navy"
-            >
-              {nextPath(loc) ? 'Próxima lição' : 'Currículo'}
-              <ChevronRight className="h-4 w-4" />
-            </button>
+            returnGame ? (
+              <button
+                type="button"
+                onClick={() => void navigate(`/jogos/${returnGame.id}`)}
+                className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-burgundy px-3.5 text-xs font-bold text-parchment hover:bg-burgundy-hover dark:bg-gold dark:text-navy"
+              >
+                <Gamepad2 className="h-4 w-4" /> Voltar ao jogo
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  const url = nextPath(loc);
+                  void navigate(url ? `${url}${querySuffix}` : '/licoes');
+                }}
+                className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-burgundy px-3.5 text-xs font-bold text-parchment hover:bg-burgundy-hover dark:bg-gold dark:text-navy"
+              >
+                {nextPath(loc) ? 'Próxima lição' : 'Currículo'}
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            )
           )}
         </div>
       </div>

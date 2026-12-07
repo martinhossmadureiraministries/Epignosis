@@ -29,8 +29,8 @@ function completedRecord(loc: LessonLocation, score = 100): LessonProgressRecord
   };
 }
 
-test('Integridade curricular: todos os códigos em TOPIC_META existem nas 37 lições e têm rota válida', () => {
-  assert.equal(ALL_LESSONS.length, 37);
+test('Integridade curricular: todos os códigos em TOPIC_META existem nas 41 lições e têm rota válida', () => {
+  assert.equal(ALL_LESSONS.length, 41);
   const codes = new Set(ALL_LESSONS.map((l) => l.code));
   for (const topic of STUDY_TOPICS) {
     const meta = TOPIC_META[topic];
@@ -41,7 +41,7 @@ test('Integridade curricular: todos os códigos em TOPIC_META existem nas 37 li�
   }
 });
 
-test('Todos os 17 jogos jogáveis e os 6 do roteiro estão ligados a lições reais com rotas /curso/...', () => {
+test('Todos os 19 jogos jogáveis e os 4 do roteiro estão ligados a lições reais com rotas /curso/...', () => {
   for (const g of [...GAME_REGISTRY, ...UPCOMING_GAMES]) {
     assert.ok((GAME_TOPICS[g.id] ?? []).length >= 1, `${g.id} tem tópicos curriculares`);
     const related = getGameRelatedLessons(g.id, 2);
@@ -208,4 +208,35 @@ test('Desafio Diário converte respostas erradas em recomendações e getRecentR
   assert.ok(recs.length >= 1 && recs.length <= 3);
   assert.equal(recs[0]!.location.lesson.code, '2.3');
   assert.ok(recs[0]!.samplePrompts[0]!.includes('σώμασι'));
+});
+
+test('v1.3: novas competências (preposições, pronomes, particípios e modos) progridem pelas lições 2.8, 2.9, 3.8 e 3.9', () => {
+  assert.equal(classifyMistake('c4', { prompt: 'Regência preposicional: διὰ πίστεως vs. διὰ τὸν λόγον' })[0], 'preposicoes');
+  assert.equal(classifyMistake('d1', { prompt: 'Pronome relativo ἐξ ἧς (antecedente Μαρίας)' })[0], 'pronomes');
+
+  const [prep] = recommendLessonsFromMistakes([{ gameId: 'c4', mistakes: [{ topic: 'preposicoes', prompt: 'Regência preposicional: διά + acus.' }] }], {}, 1);
+  assert.equal(prep!.location.lesson.code, '2.8');
+
+  const done24 = completedRecord(getLessonLocationByCode('2.4')!, 100);
+  const [pron] = recommendLessonsFromMistakes(
+    [{ gameId: 'd1', mistakes: [{ topic: 'pronomes', prompt: 'Pronome intensivo αὐτός' }] }],
+    { [done24.lessonId]: done24 },
+    1,
+  );
+  assert.equal(pron!.location.lesson.code, '2.9');
+
+  const [ptc] = recommendLessonsFromMistakes(
+    [{ gameId: 'b2', mistakes: [{ prompt: 'Intruso (Particípio Presente Ativo, Acusativo Neutro Singular): καταβαῖνον' }] }],
+    {},
+    1,
+  );
+  assert.equal(ptc!.location.lesson.code, '3.8');
+
+  const done34 = completedRecord(getLessonLocationByCode('3.4')!, 100);
+  const [modo] = recommendLessonsFromMistakes(
+    [{ gameId: 'b1', mistakes: [{ topic: 'verbo-voz-modo', prompt: 'Operar → Aoristo Ativo Subjuntivo 1ª pl. → ἁμαρτήσωμεν' }] }],
+    { [done34.lessonId]: done34 },
+    1,
+  );
+  assert.equal(modo!.location.lesson.code, '3.9');
 });

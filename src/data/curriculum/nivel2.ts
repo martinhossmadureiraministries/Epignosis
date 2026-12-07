@@ -1,5 +1,6 @@
 import { COURSE_MODULES, type CourseModule } from '../courseData';
 import { expandLegacyModule } from './legacyQuizExpansion';
+import { N2_PHASE13_MODULE } from './phase13Lessons';
 import type { CurriculumLevel } from './types';
 
 const mod2 = COURSE_MODULES.find((m) => m.id === 'mod2')!;
@@ -232,6 +233,6 @@ export const NIVEL_2: CurriculumLevel = {
     'Domine todo o sistema de casos do grego: artigo definido, 1ª/2ª/3ª declinações, concordância adjetival, pronomes, acento persistente e substantivos irregulares.',
   greekMotto: 'καὶ θεὸς ἦν ὁ λόγος',
   greekMottoGloss: 'e o Verbo era Deus — Jo 1:1',
-  modules: [expandLegacyModule(mod2, 'n2'), ...N2_EXTRA_MODULES],
+  modules: [expandLegacyModule(mod2, 'n2'), ...N2_EXTRA_MODULES, N2_PHASE13_MODULE],
   plannedLessonsTotal: 26,
 };

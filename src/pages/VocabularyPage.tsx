@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookmarkPlus, Brain, Check, Eye, Loader2, RotateCcw, Search, Volume2 } from 'lucide-react';
+import { BookmarkPlus, Brain, Check, ChevronRight, Eye, Loader2, RotateCcw, Search, Volume2 } from 'lucide-react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import TranslationLabView from '../components/TranslationLabView';
+import { GreekRichText } from '../components/GreekRichText';
 import {
   getNativeLexiconEntry,
   getNativeStrongsOccurrences,
@@ -9,7 +10,7 @@ import {
   type NativeLexiconSearchHit,
   type NativeVerseSearchHit,
 } from '../db/nativeCorpusRepository';
-import { Card, PageHeader, Pill, PrimaryButton, ProgressBar, SecondaryButton } from '../components/ui/primitives';
+import { Card, PageHeader, Pill, PrimaryButton, ProgressBar, SecondaryButton, SegmentedControl, Sheet } from '../components/ui/primitives';
 import { useSettings } from '../contexts/SettingsContext';
 import type { LexiconEntry } from '../data/lexiconData';
 import { useProgress } from '../hooks/useProgress';
@@ -351,13 +352,20 @@ function LexiconBrowser() {
   const { snapshot, repo } = useProgress();
   const { settings } = useSettings();
   const [searchParams] = useSearchParams();
-  const [query, setQuery] = useState('');
-  const [scope, setScope] = useState<LexScope>('curated');
+  const initialLemma = searchParams.get('lemma');
+  const initialMatch = initialLemma
+    ? snapshot.lexicon.find((e) => e.lemma === initialLemma)?.strongs
+    : undefined;
+  const [query, setQuery] = useState(() => (initialLemma && !initialMatch ? initialLemma : ''));
+  const [scope, setScope] = useState<LexScope>(() =>
+    initialLemma && !snapshot.lexicon.some((e) => e.lemma === initialLemma && e.curated !== false) ? 'all' : 'curated',
+  );
   const [tier, setTier] = useState<FrequencyTier | 'all'>('all');
   const [pos, setPos] = useState<string>('all');
   const [selectedStrongs, setSelectedStrongs] = useState<string>(
-    () => searchParams.get('strongs') ?? 'G3056',
+    () => searchParams.get('strongs') ?? initialMatch ?? 'G3056',
   );
+  const [detailOpen, setDetailOpen] = useState(() => Boolean(searchParams.get('lemma') || searchParams.get('strongs')));
   const [nativeLex, setNativeLex] = useState<{ key: string; hits: NativeLexiconSearchHit[]; loading: boolean }>({
     key: '',
     hits: EMPTY_LEX_HITS,
@@ -445,11 +453,12 @@ function LexiconBrowser() {
       }));
   }, [scope, nativeLex, query, tier, pos, snapshot.lexicon, snapshot.srsCards]);
 
-  const activeKey = rows.some((r) => r.strongs === selectedStrongs)
-    ? selectedStrongs
-    : (rows[0]?.strongs ?? selectedStrongs);
+  const deepLinkedKey = searchParams.get('strongs') ?? (initialLemma ? selectedStrongs : null);
+  const activeKey =
+    (deepLinkedKey && selectedStrongs === deepLinkedKey) || rows.some((r) => r.strongs === selectedStrongs)
+      ? selectedStrongs
+      : (rows[0]?.strongs ?? selectedStrongs);
 
-  // Carrega detalhe completo de lemas não curados (fora do Dexie) e ocorrências reais no NT
   useEffect(() => {
     if (!activeKey) return;
     let cancelled = false;
@@ -488,14 +497,103 @@ function LexiconBrowser() {
       exampleRef: selected.exampleRef,
     });
     if (card) {
+      void hapticsAdapter.success();
       setJustAdded(card.strongs);
       window.setTimeout(() => setJustAdded(null), 1800);
     }
   };
 
-  return (
+  const detailBody = selected ? (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-[1fr_190px] gap-2">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-burgundy dark:text-gold">
+            {selected.strongs} · {selected.pos}
+          </p>
+          <h2 lang="grc" className="font-greek text-4xl sm:text-5xl font-bold text-fg mt-1 leading-tight">
+            {selected.lemma}
+          </h2>
+          <p className="font-display italic text-lg text-muted">{selected.transliteration}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void ttsAdapter.speak({ text: selected.lemma, lang: 'el-GR', fallbackSystem: settings.pronunciation })}
+          aria-label={`Ouvir ${selected.lemma}`}
+          className="tap-target rounded-xl border border-line bg-elevated text-burgundy dark:text-gold inline-flex items-center justify-center shrink-0"
+        >
+          <Volume2 className="h-5 w-5" />
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {selected.curated !== false ? (
+          <Pill tone="success">Curado em português</Pill>
+        ) : (
+          <Pill tone="neutral">Base Strong/Dodson (EN)</Pill>
+        )}
+        <Pill tone="gold">{getTierLabel(classifyFrequencyTier(selected.freqNT))}</Pill>
+        {selected.root && <Pill tone="neutral">Raiz: {selected.root}</Pill>}
+        {selectedCard?.lastReviewed ? (
+          <Pill tone="success">SM-2: rep {selectedCard.repetitions} · EF {selectedCard.easeFactor.toFixed(2)}</Pill>
+        ) : selectedCard ? (
+          <Pill tone="burgundy">No baralho SM-2</Pill>
+        ) : (
+          <Pill tone="neutral">Fora do seu baralho</Pill>
+        )}
+      </div>
+
+      <div>
+        <p className="font-display text-2xl font-bold text-fg">{selected.glossPt}</p>
+        <p className="text-sm text-fg/90 leading-relaxed mt-1.5">
+          <GreekRichText text={selected.definitionPt} />
+        </p>
+      </div>
+
+      <div className="rounded-xl border border-line bg-card-alt/25 p-4 space-y-2">
+        <p className="text-xs font-bold text-burgundy dark:text-gold">Primeira ocorrência · {selected.exampleRef}</p>
+        <p lang="grc" className="font-greek text-xl text-fg leading-relaxed">{selected.exampleGreek}</p>
+        {occurrences.length > 0 && (
+          <div className="pt-2 border-t border-line space-y-1">
+            <p className="text-[11px] font-semibold text-muted">Ocorrências reais no NT ({selected.freqNT}× no total):</p>
+            {occurrences.map((o) => (
+              <Link
+                key={o.id}
+                to={`/traducao?verso=${encodeURIComponent(o.id)}`}
+                className="block rounded-lg px-2 py-1.5 hover:bg-black/5 dark:hover:bg-white/5"
+              >
+                <span className="block text-[11px] font-bold text-fg">{o.refLabel}</span>
+                <span className="block font-greek text-sm text-muted truncate">{o.greekText}</span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {justAdded === selected.strongs ? (
+          <Pill tone="success" className="min-h-10 px-3">
+            <Check className="h-3.5 w-3.5" /> Adicionado ao SM-2!
+          </Pill>
+        ) : (
+          !selectedCard && (
+            <PrimaryButton className="min-h-10 text-xs" onClick={() => void addSelectedToSrs()}>
+              <BookmarkPlus className="h-3.5 w-3.5" /> Adicionar ao SM-2
+            </PrimaryButton>
+          )
+        )}
+        <Link
+          to={`/traducao?q=${encodeURIComponent(selected.strongs)}`}
+          className="min-h-10 inline-flex items-center rounded-xl border border-line bg-card px-4 text-xs font-semibold text-fg hover:border-burgundy/50"
+        >
+          Ver todas no NT →
+        </Link>
+      </div>
+    </div>
+  ) : null;
+
+  return (
+    <div className="space-y-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-2">
         <label className="relative block">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
           <input
@@ -504,18 +602,18 @@ function LexiconBrowser() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               scope === 'all'
-                ? 'Pesquisar nos 5.332 Strong (grego c/ ou sem acentos, PT, EN, G5443)…'
-                : 'Pesquisar lema, glosa PT, transliteração ou Strong (ex.: logos, graça, 5485)…'
+                ? 'Pesquisar nos 5.332 Strong (grego, PT, EN, G5443)…'
+                : 'Pesquisar lema, glosa PT, transliteração ou Strong…'
             }
             aria-label="Pesquisar no léxico Strong"
-            className="w-full min-h-12 rounded-xl border border-line bg-card pl-10 pr-3 text-sm text-fg focus:border-burgundy dark:focus:border-gold focus:outline-none"
+            className="w-full min-h-11 rounded-xl border border-line bg-card pl-10 pr-3 text-sm text-fg placeholder:text-muted/70 focus:border-burgundy dark:focus:border-gold focus:outline-none"
           />
         </label>
         <select
           value={pos}
           onChange={(e) => setPos(e.target.value)}
           aria-label="Filtrar por classe gramatical"
-          className="min-h-12 rounded-xl border border-line bg-card px-3 text-sm text-fg"
+          className="min-h-11 rounded-xl border border-line bg-card px-3 text-sm text-fg"
         >
           <option value="all">Todas as classes</option>
           {posOptions.map((p) => (
@@ -524,36 +622,29 @@ function LexiconBrowser() {
         </select>
       </div>
 
-      <div className="inline-flex flex-wrap rounded-xl border border-line p-1 bg-card gap-1">
-        {(
-          [
-            { id: 'curated', label: `Curado em PT (${snapshot.lexicon.filter((e) => e.curated !== false).length})` },
-            { id: 'all', label: 'NT completo (5.332)' },
-            { id: 'srs', label: `No meu baralho (${Object.keys(snapshot.srsCards).length})` },
-          ] as const
-        ).map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            aria-pressed={scope === s.id}
-            onClick={() => setScope(s.id)}
-            className={`min-h-9 rounded-lg px-3 text-xs font-bold ${
-              scope === s.id ? 'bg-burgundy text-parchment dark:bg-gold dark:text-navy' : 'text-muted hover:text-fg'
-            }`}
-          >
-            {s.label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <SegmentedControl<LexScope>
+          ariaLabel="Âmbito do léxico"
+          size="sm"
+          scrollable
+          value={scope}
+          onChange={setScope}
+          options={[
+            { value: 'curated', label: `Curado PT (${snapshot.lexicon.filter((e) => e.curated !== false).length})` },
+            { value: 'all', label: 'NT completo (5.332)' },
+            { value: 'srs', label: `Baralho (${Object.keys(snapshot.srsCards).length})` },
+          ]}
+        />
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-1 px-1 pb-0.5">
         {TIER_FILTERS.map((t) => (
           <button
             key={t.id}
             type="button"
             aria-pressed={tier === t.id}
             onClick={() => setTier(t.id)}
-            className={`min-h-10 shrink-0 rounded-xl px-3 text-xs font-semibold border ${
+            className={`min-h-9 shrink-0 rounded-xl px-3 text-[11px] font-semibold border transition-colors ${
               tier === t.id
                 ? 'border-burgundy bg-burgundy text-parchment dark:border-gold dark:bg-gold dark:text-navy'
                 : 'border-line bg-card text-muted hover:text-fg'
@@ -564,7 +655,7 @@ function LexiconBrowser() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-4 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.05fr] gap-4 items-start">
         <Card className="overflow-hidden">
           <div className="px-4 py-2.5 bg-card-alt/30 border-b border-line flex items-center justify-between text-xs font-semibold text-muted">
             <span>
@@ -572,7 +663,7 @@ function LexiconBrowser() {
             </span>
             {scope === 'all' && nativeLex.loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           </div>
-          <div className="max-h-[56dvh] overflow-y-auto divide-y divide-line">
+          <div className="max-h-[62dvh] overflow-y-auto thin-scrollbar divide-y divide-line/80">
             {rows.map((e) => {
               const active = activeKey === e.strongs;
               const card = snapshot.srsCards[e.strongs];
@@ -580,29 +671,36 @@ function LexiconBrowser() {
                 <button
                   key={e.strongs}
                   type="button"
-                  onClick={() => setSelectedStrongs(e.strongs)}
+                  onClick={() => {
+                    setSelectedStrongs(e.strongs);
+                    setDetailOpen(true);
+                    void hapticsAdapter.selection();
+                  }}
                   aria-pressed={active}
-                  className={`w-full min-h-14 px-4 py-2.5 text-left flex items-center justify-between gap-3 ${
-                    active ? 'bg-burgundy-soft dark:bg-gold/15' : 'hover:bg-card-alt/25'
+                  className={`w-full min-h-14 px-4 py-2.5 text-left flex items-center justify-between gap-3 transition-colors ${
+                    active ? 'bg-burgundy-soft/70 dark:bg-gold/15' : 'hover:bg-card-alt/30'
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-greek text-2xl font-bold text-fg">{e.lemma}</span>
+                      <span lang="grc" className="font-greek text-2xl font-bold text-fg">{e.lemma}</span>
                       <span className="font-mono text-[10px] text-muted">{e.strongs}</span>
                       {!e.curated && <span className="text-[9px] uppercase font-bold text-muted border border-line rounded px-1">EN</span>}
                     </div>
-                    <p className="text-xs text-muted truncate">{e.glossPt}</p>
+                    <p className="text-xs text-muted truncate mt-0.5">{e.glossPt}</p>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className="block font-mono text-[11px] text-fg">{e.freqNT}×</span>
-                    {card?.lastReviewed ? (
-                      <span className="text-[10px] text-success dark:text-emerald-300 font-semibold">rep {card.repetitions}</span>
-                    ) : card ? (
-                      <span className="text-[10px] text-burgundy dark:text-gold font-semibold">SM-2</span>
-                    ) : (
-                      <span className="text-[10px] text-muted">novo</span>
-                    )}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="text-right">
+                      <span className="block font-mono text-[11px] text-fg tabular-nums">{e.freqNT}×</span>
+                      {card?.lastReviewed ? (
+                        <span className="text-[10px] text-success dark:text-emerald-300 font-semibold">rep {card.repetitions}</span>
+                      ) : card ? (
+                        <span className="text-[10px] text-burgundy dark:text-gold font-semibold">SM-2</span>
+                      ) : (
+                        <span className="text-[10px] text-muted">novo</span>
+                      )}
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-muted/60 lg:hidden" />
                   </div>
                 </button>
               );
@@ -615,89 +713,18 @@ function LexiconBrowser() {
           </div>
         </Card>
 
-        {selected && (
-          <Card className="p-5 space-y-4 lg:sticky lg:top-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-burgundy dark:text-gold">
-                  {selected.strongs} · {selected.pos}
-                </p>
-                <h2 className="font-greek text-5xl font-bold text-fg mt-1">{selected.lemma}</h2>
-                <p className="font-display italic text-lg text-muted">{selected.transliteration}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => void ttsAdapter.speak({ text: selected.lemma, lang: 'el-GR', fallbackSystem: settings.pronunciation })}
-                aria-label={`Ouvir ${selected.lemma}`}
-                className="tap-target rounded-xl border border-line text-burgundy dark:text-gold inline-flex items-center justify-center shrink-0"
-              >
-                <Volume2 className="h-5 w-5" />
-              </button>
-            </div>
+        {selected && <Card className="hidden lg:block p-5 lg:sticky lg:top-4">{detailBody}</Card>}
+      </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {selected.curated !== false ? (
-                <Pill tone="success">Curado em português</Pill>
-              ) : (
-                <Pill tone="neutral">Base Strong/Dodson (EN) — curadoria PT pendente</Pill>
-              )}
-              <Pill tone="gold">{getTierLabel(classifyFrequencyTier(selected.freqNT))}</Pill>
-              {selected.root && <Pill tone="neutral">Raiz: {selected.root}</Pill>}
-              {selectedCard?.lastReviewed ? (
-                <Pill tone="success">SM-2: rep {selectedCard.repetitions} · EF {selectedCard.easeFactor.toFixed(2)}</Pill>
-              ) : selectedCard ? (
-                <Pill tone="burgundy">No baralho SM-2 (novo)</Pill>
-              ) : (
-                <Pill tone="neutral">Fora do seu baralho</Pill>
-              )}
-            </div>
-
-            <div>
-              <p className="font-display text-2xl font-bold text-fg">{selected.glossPt}</p>
-              <p className="text-sm text-fg/90 leading-relaxed mt-1">{selected.definitionPt}</p>
-            </div>
-
-            <div className="rounded-xl border border-line bg-parchment-card dark:bg-navy p-4 space-y-2">
-              <p className="text-xs font-bold text-burgundy dark:text-gold">Primeira ocorrência · {selected.exampleRef}</p>
-              <p className="font-greek text-xl text-fg">{selected.exampleGreek}</p>
-              {occurrences.length > 0 && (
-                <div className="pt-2 border-t border-line space-y-1">
-                  <p className="text-[11px] font-semibold text-muted">Ocorrências reais no NT ({selected.freqNT}× no total):</p>
-                  {occurrences.map((o) => (
-                    <Link
-                      key={o.id}
-                      to={`/traducao?verso=${encodeURIComponent(o.id)}`}
-                      className="block rounded-lg px-2 py-1.5 hover:bg-black/5 dark:hover:bg-white/5"
-                    >
-                      <span className="block text-[11px] font-bold text-fg">{o.refLabel}</span>
-                      <span className="block font-greek text-sm text-muted truncate">{o.greekText}</span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {justAdded === selected.strongs ? (
-                <Pill tone="success" className="min-h-10 px-3">
-                  <Check className="h-3.5 w-3.5" /> Adicionado ao SM-2!
-                </Pill>
-              ) : (
-                !selectedCard && (
-                  <PrimaryButton className="min-h-10 text-xs" onClick={() => void addSelectedToSrs()}>
-                    <BookmarkPlus className="h-3.5 w-3.5" /> Adicionar ao SM-2
-                  </PrimaryButton>
-                )
-              )}
-              <Link
-                to={`/traducao?q=${encodeURIComponent(selected.strongs)}`}
-                className="tap-target inline-flex items-center rounded-xl border border-line px-4 text-xs font-semibold text-fg hover:border-burgundy/50"
-              >
-                Ver todas no NT →
-              </Link>
-            </div>
-          </Card>
-        )}
+      <div className="lg:hidden">
+        <Sheet
+          open={detailOpen && Boolean(selected)}
+          onClose={() => setDetailOpen(false)}
+          title={selected ? `${selected.strongs} · ${selected.pos}` : 'Ficha do lema'}
+          subtitle={selected ? `${selected.freqNT}× no Novo Testamento · Use o altifalante para ouvir` : undefined}
+        >
+          {detailBody}
+        </Sheet>
       </div>
     </div>
   );
@@ -709,37 +736,26 @@ export default function VocabularyPage() {
   if (!aba) return <Navigate to="/vocabulario/sm2" replace />;
   const tab: VocabTab = aba === 'lexico' || aba === 'interlinear' ? aba : 'sm2';
 
-  if (tab === 'interlinear') return <TranslationLabView initialMode="interlinear" />;
+  if (tab === 'interlinear') return <TranslationLabView initialMode="read" />;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <PageHeader
+        compact
         eyebrow="Léxico Strong & Frequência no NT"
         title={tab === 'sm2' ? 'Revisão Espaçada (SM-2)' : 'Léxico Grego–Português'}
-        subtitle="Cada cartão é identificado pelo código Strong canónico — formas homógrafas nunca colidem."
+        subtitle="Cada cartão usa o código Strong canónico — formas homógrafas nunca colidem."
         right={
-          <div className="inline-flex rounded-xl border border-line p-1 bg-card">
-            <button
-              type="button"
-              aria-pressed={tab === 'sm2'}
-              onClick={() => void navigate('/vocabulario/sm2')}
-              className={`min-h-10 rounded-lg px-3.5 text-xs font-bold ${
-                tab === 'sm2' ? 'bg-burgundy text-parchment dark:bg-gold dark:text-navy' : 'text-muted'
-              }`}
-            >
-              Revisão SM-2
-            </button>
-            <button
-              type="button"
-              aria-pressed={tab === 'lexico'}
-              onClick={() => void navigate('/vocabulario/lexico')}
-              className={`min-h-10 rounded-lg px-3.5 text-xs font-bold ${
-                tab === 'lexico' ? 'bg-burgundy text-parchment dark:bg-gold dark:text-navy' : 'text-muted'
-              }`}
-            >
-              Dicionário Strong
-            </button>
-          </div>
+          <SegmentedControl<VocabTab>
+            ariaLabel="Secção de vocabulário"
+            size="sm"
+            value={tab}
+            onChange={(t) => void navigate(t === 'interlinear' ? '/vocabulario/interlinear' : `/vocabulario/${t}`)}
+            options={[
+              { value: 'sm2', label: 'Revisão SM-2' },
+              { value: 'lexico', label: 'Dicionário Strong' },
+            ]}
+          />
         }
       />
       {tab === 'sm2' ? <SrsReviewPanel /> : <LexiconBrowser />}

@@ -118,6 +118,7 @@ const TENSE_MAP: Record<string, string> = {
   F: 'Futuro',
   A: 'Aoristo',
   X: 'Perfeito',
+  R: 'Perfeito',
   Y: 'Mais-que-perfeito',
 };
 
@@ -139,7 +140,7 @@ const MOOD_MAP: Record<string, string> = {
   P: 'Particípio',
 };
 
-function resolvePosCode(posRaw: string | undefined, parseRaw: string | undefined): string {
+export function resolvePosCode(posRaw: string | undefined, parseRaw: string | undefined): string {
   const raw = (posRaw ?? '').trim();
   if (POS_MAP[raw]) return raw;
   const mapped = POS_LABEL_TO_CODE[raw.toLowerCase()];
@@ -151,7 +152,7 @@ function resolvePosCode(posRaw: string | undefined, parseRaw: string | undefined
   return raw || 'X';
 }
 
-function stripPosPrefix(parseRaw: string): string {
+export function stripPosPrefix(parseRaw: string): string {
   const trimmed = parseRaw.trim();
   if (/^(--------|-+)$/.test(trimmed)) return '';
   if (POS_MAP[trimmed]) return '';

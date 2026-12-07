@@ -6,6 +6,7 @@ import { setHapticsEnabled } from '../native/haptics';
 import { preferencesAdapter, readLocalPreferencesSync, type StoredPreferences } from '../native/preferences';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
+export type ReaderFontScale = 'compact' | 'normal' | 'large' | 'xlarge';
 
 export interface AppSettings {
   theme: ThemePreference;
@@ -18,6 +19,8 @@ export interface AppSettings {
   dailyReminderEnabled: boolean;
   dailyReminderTime: string; // "HH:mm"
   displayName: string;
+  /** Escala tipográfica do texto grego na Bancada de Estudo e lições. */
+  readerFontScale: ReaderFontScale;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -31,7 +34,16 @@ export const DEFAULT_SETTINGS: AppSettings = {
   dailyReminderEnabled: false,
   dailyReminderTime: '19:30',
   displayName: 'Escriba',
+  readerFontScale: 'normal',
 };
+
+const READER_SCALES: readonly ReaderFontScale[] = ['compact', 'normal', 'large', 'xlarge'];
+
+export function stepReaderScale(current: ReaderFontScale, delta: -1 | 1): ReaderFontScale {
+  const idx = READER_SCALES.indexOf(current);
+  const next = Math.max(0, Math.min(READER_SCALES.length - 1, (idx < 0 ? 1 : idx) + delta));
+  return READER_SCALES[next]!;
+}
 
 function hydrateFromStorage(raw: StoredPreferences = readLocalPreferencesSync()): AppSettings {
   const bool = (v: string | undefined, fallback: boolean) => (v === undefined ? fallback : v === 'true');
@@ -48,6 +60,9 @@ function hydrateFromStorage(raw: StoredPreferences = readLocalPreferencesSync())
       ? raw.dailyReminderTime!
       : DEFAULT_SETTINGS.dailyReminderTime,
     displayName: (raw.displayName || DEFAULT_SETTINGS.displayName).slice(0, 32),
+    readerFontScale: READER_SCALES.includes(raw.readerFontScale as ReaderFontScale)
+      ? (raw.readerFontScale as ReaderFontScale)
+      : DEFAULT_SETTINGS.readerFontScale,
   };
 }
 

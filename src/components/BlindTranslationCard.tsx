@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Eye, Save } from 'lucide-react';
 import { useProgress } from '../hooks/useProgress';
 import type { NtVerse } from '../lib/morphGntParser';
+import { GreekRichText } from './GreekRichText';
 import { PrimaryButton, Pill, SecondaryButton } from './ui/primitives';
 
 const SCORE_OPTIONS = [
@@ -106,7 +107,7 @@ export function BlindTranslationCard({ verse, compact = false }: { verse: NtVers
             {verse.literalPt ? 'Gabarito literal (PT)' : 'Referência palavra a palavra (sem tradução editorial)'}
           </p>
           {verse.literalPt ? (
-            <p className="text-sm text-fg leading-relaxed">{verse.literalPt}</p>
+            <p className="text-sm text-fg leading-relaxed"><GreekRichText text={verse.literalPt} /></p>
           ) : (
             <ul className="text-xs text-fg space-y-1">
               {verse.tokens.map((t, i) => (
@@ -120,7 +121,7 @@ export function BlindTranslationCard({ verse, compact = false }: { verse: NtVers
           {verse.almeidaPt && (
             <p className="text-xs text-muted italic pt-1 border-t border-line">Almeida: “{verse.almeidaPt}”</p>
           )}
-          {verse.notesPt && <p className="text-xs text-fg/85">{verse.notesPt}</p>}
+          {verse.notesPt && <p className="text-xs text-fg/85 leading-relaxed"><GreekRichText text={verse.notesPt} /></p>}
           <div className="pt-2">
             <p className="text-[11px] font-semibold text-muted mb-1.5">Autoavaliação:</p>
             <div className="flex flex-wrap gap-1.5">

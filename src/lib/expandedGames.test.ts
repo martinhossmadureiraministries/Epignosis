@@ -210,12 +210,12 @@ test('ntGamePack.json: 16 cláusulas de ordem + 14 lacunas reais com 4 opções 
   }
 });
 
-test('Registo de jogos: 14 jogáveis únicos (8 v1.0.0 + 6 v1.1.0) e 9 futuros sem sobreposição', () => {
-  assert.equal(GAME_REGISTRY.length, 14);
-  assert.equal(UPCOMING_GAMES.length, 9);
+test('Registo de jogos: 17 jogáveis únicos (8 v1.0.0 + 6 v1.1.0 + 3 v1.2) e 6 futuros sem sobreposição', () => {
+  assert.equal(GAME_REGISTRY.length, 17);
+  assert.equal(UPCOMING_GAMES.length, 6);
   const ids = new Set(GAME_REGISTRY.map((g) => g.id));
-  assert.equal(ids.size, 14);
-  for (const id of ['a1', 'a3', 'a4', 'c1', 'b2', 'd1']) {
+  assert.equal(ids.size, 17);
+  for (const id of ['a1', 'a3', 'a4', 'c1', 'b2', 'd1', 'a2', 'b1', 'b3']) {
     assert.ok(ids.has(id), `${id} jogável`);
   }
   for (const up of UPCOMING_GAMES) {

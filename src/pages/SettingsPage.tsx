@@ -18,6 +18,7 @@ import { useSettings, type AppSettings } from '../contexts/SettingsContext';
 import { toLocalDateKey } from '../db/koineDb';
 import { getNativeCorpusMeta, type NativeCorpusMeta } from '../db/nativeCorpusRepository';
 import { useProgress } from '../hooks/useProgress';
+import { APP_VERSION_LABEL, CURRENT_PHASE } from '../lib/appVersion';
 import { parseAndValidateBackup, serializeBackup, summarizeBackup, type BackupImportMode, type BackupPayloadV1 } from '../lib/backup';
 import { pickJsonFile, saveJsonFile } from '../native/backupIO';
 import { isNativeApp } from '../native/platform';
@@ -234,6 +235,24 @@ export default function SettingsPage() {
         </div>
 
         <div className="space-y-2 pt-2 border-t border-line">
+          <span className="block text-xs font-semibold text-muted">Tamanho do texto grego (Bancada & Lições)</span>
+          <SegmentedControl
+            ariaLabel="Escala tipográfica do leitor"
+            value={settings.readerFontScale}
+            onChange={(v) => set('readerFontScale', v)}
+            options={[
+              { value: 'compact', label: 'Compacto' },
+              { value: 'normal', label: 'Normal' },
+              { value: 'large', label: 'Grande' },
+              { value: 'xlarge', label: 'Extra' },
+            ]}
+          />
+          <p className="reader-scale text-muted text-xs" data-scale={settings.readerFontScale}>
+            Pré-visualização: <span lang="grc" className="font-greek reader-flow-greek text-fg">Ἐν ἀρχῇ ἦν ὁ λόγος</span>
+          </p>
+        </div>
+
+        <div className="space-y-2 pt-2 border-t border-line">
           <span className="block text-xs font-semibold text-muted">Sistema de pronúncia</span>
           <SegmentedControl
             ariaLabel="Sistema de pronúncia"
@@ -416,11 +435,21 @@ export default function SettingsPage() {
           <Info className="h-5 w-5 text-burgundy dark:text-gold" /> Sobre & Atualizações
         </h2>
         <p className="text-xs text-muted leading-relaxed">
-          <strong>Epignósis Koiné v1.1.0</strong> · <code>ao.martinhossmadureira.epignosiskoine</code>.
+          <strong>Epignósis Koiné {APP_VERSION_LABEL}</strong> · <code>ao.martinhossmadureira.epignosiskoine</code>.
           Texto grego SBLGNT (© SBL & Logos Bible Software, licença royalty-free com atribuição), análises MorphGNT (CC BY-SA 3.0),
           reconciliação TAGNT Tyndale House / STEPBible (CC BY 4.0), Strong/Dodson e Almeida em domínio público.
           Não inclui NA28/UBS5 nem Rahlfs-Hanhart. Licenças completas em <code>NOTICE.md</code>.
         </p>
+        <div className="rounded-xl border border-gold/35 bg-gold/[0.08] px-4 py-3 space-y-1.5">
+          <p className="text-xs font-bold text-burgundy dark:text-gold">
+            Novo na fase {CURRENT_PHASE.version} · {CURRENT_PHASE.codename}
+          </p>
+          <ul className="text-xs text-fg/85 space-y-1 list-disc pl-4">
+            {CURRENT_PHASE.highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+        </div>
         {corpusMeta?.available && (
           <div className="rounded-xl border border-line bg-card-alt/25 px-4 py-2.5 text-xs text-fg/90">
             <strong>Corpus SQLite imutável (read-only FTS5):</strong> schema v{corpusMeta.version ?? '—'} ·{' '}

@@ -32,6 +32,8 @@ export type StudyTopic =
   | 'verbo-partes'
   | 'participios'
   | 'sintaxe-casos'
+  | 'preposicoes'
+  | 'pronomes'
   | 'condicionais'
   | 'discurso'
   | 'lexico'
@@ -53,6 +55,8 @@ export const STUDY_TOPICS: StudyTopic[] = [
   'verbo-partes',
   'participios',
   'sintaxe-casos',
+  'preposicoes',
+  'pronomes',
   'condicionais',
   'discurso',
   'lexico',
@@ -71,10 +75,12 @@ export const TOPIC_META: Record<StudyTopic, { label: string; lessonCodes: string
   'verbo-pres-impf': { label: 'Presente, Imperfeito & Aumento', lessonCodes: ['3.1', '3.6'] },
   'verbo-aor-fut': { label: 'Aoristo & Futuro', lessonCodes: ['3.2', '3.5'] },
   'verbo-perf': { label: 'Perfeito & Mais-que-perfeito', lessonCodes: ['3.3', '3.7'] },
-  'verbo-voz-modo': { label: 'Vozes & Modos Verbais', lessonCodes: ['3.4', '4.7'] },
+  'verbo-voz-modo': { label: 'Vozes & Modos Verbais', lessonCodes: ['3.4', '3.9', '4.7'] },
   'verbo-partes': { label: 'Partes Principais & Verbos em -μι', lessonCodes: ['3.5', '3.6', '3.7'] },
-  participios: { label: 'Sintaxe do Particípio', lessonCodes: ['4.2', '4.8'] },
-  'sintaxe-casos': { label: 'Sintaxe Exegética & Concordância', lessonCodes: ['4.1', '4.5', '4.6', '4.7'] },
+  participios: { label: 'Particípios: Morfologia & Sintaxe', lessonCodes: ['3.8', '4.2', '4.8'] },
+  'sintaxe-casos': { label: 'Sintaxe Exegética & Concordância', lessonCodes: ['4.1', '2.8', '4.5', '4.6', '4.7'] },
+  preposicoes: { label: 'Regência das Preposições', lessonCodes: ['2.8', '2.1'] },
+  pronomes: { label: 'Pronomes em Contexto', lessonCodes: ['2.4', '2.9'] },
   condicionais: { label: 'Orações Condicionais', lessonCodes: ['4.3'] },
   discurso: { label: 'Ordem Grega & Discurso', lessonCodes: ['4.4', '4.8'] },
   lexico: { label: 'Léxico, Raízes & Falsos Amigos', lessonCodes: ['5.3', '5.1', '5.2'] },
@@ -86,7 +92,7 @@ export const GAME_TOPICS: Record<string, StudyTopic[]> = {
   // v1.0.x
   tinta: ['lexico'],
   word_search: ['decl-12', 'verbo-aor-fut', 'verbo-pres-impf', 'decl-3'],
-  word_order: ['discurso', 'sintaxe-casos', 'casos-artigo'],
+  word_order: ['discurso', 'sintaxe-casos', 'casos-artigo', 'preposicoes'],
   memory: ['decl-12', 'verbo-pres-impf', 'lexico'],
   blitz: ['alfabeto', 'ditongos'],
   roots: ['lexico'],
@@ -97,15 +103,15 @@ export const GAME_TOPICS: Record<string, StudyTopic[]> = {
   a3: ['ditongos', 'acentos'],
   a4: ['lexico'],
   c1: ['lexico', 'acentos'],
-  b2: ['casos-artigo', 'verbo-aor-fut', 'decl-3', 'participios'],
-  d1: ['critica-textual', 'participios', 'sintaxe-casos'],
+  b2: ['casos-artigo', 'verbo-aor-fut', 'decl-3', 'participios', 'pronomes'],
+  d1: ['critica-textual', 'participios', 'sintaxe-casos', 'pronomes', 'preposicoes'],
   // v1.2.0
   a2: ['pronuncia', 'ditongos', 'casos-artigo'],
   b1: ['verbo-aor-fut', 'verbo-pres-impf', 'verbo-voz-modo', 'verbo-perf'],
   b3: ['decl-12', 'decl-3', 'casos-artigo'],
   // Roteiro v1.3–v1.5
   c2: ['lexico'],
-  c4: ['lexico', 'sintaxe-casos'],
+  c4: ['lexico', 'preposicoes', 'sintaxe-casos'],
   d2: ['sintaxe-casos', 'casos-artigo'],
   b4: ['decl-12', 'decl-3', 'verbo-aor-fut', 'verbo-voz-modo'],
   e1: ['critica-textual'],
@@ -194,7 +200,9 @@ const TEXT_RULES: Array<{ topic: StudyTopic; re: RegExp }> = [
   { topic: 'verbo-voz-modo', re: /subjunt|\bsubj\.|imperativ|\bimp\.|optativ|\bopt\.|passiv|\bmedi[oa]\b|\bmed\.|deponente|\bvozes?\b|proibic|\bινα\b/ },
   { topic: 'verbo-pres-impf', re: /\bimperfeito\b|\bimpf\.?\b|\bpresente\b|\bpres\.\b|aumento|contrat|\bliquid|-μι|μι\b/ },
   { topic: 'sintaxe-casos', re: /colwell|granville|sharp|constructio|duplo acusativo|predicado|anartro/ },
-  { topic: 'casos-artigo', re: /dativo|genitivo|nominativo|acusativo|vocativo|\bcasos?\b|artigo|concordanc|neutro plural|adjetiv|pronome|regencia/ },
+  { topic: 'preposicoes', re: /preposic|regencia preposicional|regencia de casos/ },
+  { topic: 'pronomes', re: /\bpronomes?\b|reflexiv|reciproc|\brelativ[oa]s?\b|intensiv|demonstrativ/ },
+  { topic: 'casos-artigo', re: /dativo|genitivo|nominativo|acusativo|vocativo|\bcasos?\b|artigo|concordanc|neutro plural|adjetiv|regencia/ },
   { topic: 'discurso', re: /ordem das palavras|discurso|quiasm|periodo|pos-positiv|enfase retorica/ },
   { topic: 'alfabeto', re: /\bletras?\b|alfabet|sigma|translitera|gama nasal|\balfa\b|\bbeta\b|\bomega\b/ },
   { topic: 'lexico', re: /falso amigo|raiz|campo semantic|sinonim|glosa|lema|hapax|frequencia|lexic/ },

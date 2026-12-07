@@ -1,5 +1,6 @@
 import { COURSE_MODULES, type CourseModule } from '../courseData';
 import { expandLegacyModule } from './legacyQuizExpansion';
+import { N3_PHASE13_MODULE } from './phase13Lessons';
 import type { CurriculumLevel } from './types';
 
 const mod3 = COURSE_MODULES.find((m) => m.id === 'mod3')!;
@@ -235,6 +236,6 @@ export const NIVEL_3: CurriculumLevel = {
     'Do aspecto (imperfectivo, perfectivo, estativo) às 6 partes principais, verbos contratos, líquidos, -μι e supletivos: leia qualquer forma verbal do NT sem adivinhar.',
   greekMotto: 'Χριστῷ συνεσταύρωμαι',
   greekMottoGloss: 'Estou crucificado com Cristo — Gl 2:20',
-  modules: [expandLegacyModule(mod3, 'n3'), ...N3_EXTRA_MODULES],
+  modules: [expandLegacyModule(mod3, 'n3'), ...N3_EXTRA_MODULES, N3_PHASE13_MODULE],
   plannedLessonsTotal: 32,
 };

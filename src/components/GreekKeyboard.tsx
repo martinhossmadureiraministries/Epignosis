@@ -46,6 +46,12 @@ interface ControlledProps {
   onLetter?: never;
   disabled?: boolean;
   enterLabel?: string;
+  /** Oculta a barra de diacríticos (ex.: jogos onde acentos são opcionais). */
+  hideMarks?: boolean;
+  /** Reduz altura vertical das filas para caber acima da dobra no telemóvel. */
+  compact?: boolean;
+  /** Estados por letra base (ex.: Léxis: correct/present/absent). */
+  letterStates?: Record<string, 'correct' | 'present' | 'absent'>;
 }
 
 interface LetterProps {
@@ -55,6 +61,12 @@ interface LetterProps {
   onEnter?: () => void;
   disabled?: boolean;
   enterLabel?: string;
+  /** Oculta a barra de diacríticos (ex.: jogos onde acentos são opcionais). */
+  hideMarks?: boolean;
+  /** Reduz altura vertical das filas para caber acima da dobra no telemóvel. */
+  compact?: boolean;
+  /** Estados por letra base (ex.: Léxis: correct/present/absent). */
+  letterStates?: Record<string, 'correct' | 'present' | 'absent'>;
 }
 
 export type GreekKeyboardProps = ControlledProps | LetterProps;
@@ -77,6 +89,7 @@ function hasAnyMark(marks: PolytonicMarks): boolean {
 
 export function GreekKeyboard(props: GreekKeyboardProps) {
   const { settings } = useSettings();
+  const showMarks = !props.hideMarks && settings.orthographyMode === 'polytonic';
   const [marks, setMarks] = useState<PolytonicMarks>({});
   const [upper, setUpper] = useState(false);
   const [previewBase, setPreviewBase] = useState<string>('α');
@@ -137,11 +150,12 @@ export function GreekKeyboard(props: GreekKeyboardProps) {
 
   return (
     <div
-      className="rounded-2xl border border-line bg-card-alt/70 dark:bg-navy-card p-2 sm:p-3 space-y-2 select-none"
+      className={`rounded-2xl border border-line bg-card-alt/70 dark:bg-navy-card select-none ${props.compact ? 'p-1.5 space-y-1' : 'p-2 sm:p-3 space-y-2'}`}
       role="group"
       aria-label="Teclado grego politónico"
     >
       {/* Barra de marcas politónicas (teclas mortas cumulativas) */}
+      {showMarks && (
       <div className="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-line">
         <div className="flex flex-wrap items-center gap-1">
           {MARK_BUTTONS.map((m) => {
@@ -190,6 +204,7 @@ export function GreekKeyboard(props: GreekKeyboardProps) {
           )}
         </div>
       </div>
+      )}
 
       {/* Filas do alfabeto */}
       {ROWS.map((row, rIdx) => (
@@ -208,7 +223,7 @@ export function GreekKeyboard(props: GreekKeyboardProps) {
               }}
               aria-pressed={upper}
               aria-label="Alternar maiúsculas unciais"
-              className={`${keyBase} flex-1 max-w-12 h-11 sm:h-12 ${
+              className={`${keyBase} flex-1 max-w-12 h-10 sm:h-11 ${
                 upper ? 'border-burgundy bg-burgundy text-parchment dark:bg-gold dark:text-navy' : 'border-line bg-card text-fg'
               }`}
             >
@@ -224,7 +239,15 @@ export function GreekKeyboard(props: GreekKeyboardProps) {
                 disabled={props.disabled}
                 onClick={() => handleLetter(ch)}
                 aria-label={LETTER_NAMES[ch] ?? ch}
-                className={`${keyBase} flex-1 min-w-0 max-w-12 h-11 sm:h-12 border-line bg-card text-fg text-xl sm:text-2xl hover:border-burgundy/60 hover:bg-burgundy/5 dark:hover:border-gold/60 dark:hover:bg-white/5`}
+                className={`${keyBase} flex-1 min-w-0 max-w-12 h-10 sm:h-11 text-xl sm:text-2xl ${
+                  props.letterStates?.[ch] === 'correct'
+                    ? 'border-success bg-success text-white dark:bg-emerald-600'
+                    : props.letterStates?.[ch] === 'present'
+                      ? 'border-gold bg-gold text-navy'
+                      : props.letterStates?.[ch] === 'absent'
+                        ? 'border-line bg-black/10 text-muted/60 dark:bg-white/10'
+                        : 'border-line bg-card text-fg hover:border-burgundy/60 hover:bg-burgundy/5 dark:hover:border-gold/60 dark:hover:bg-white/5'
+                }`}
               >
                 {display}
               </button>
@@ -236,7 +259,7 @@ export function GreekKeyboard(props: GreekKeyboardProps) {
               disabled={props.disabled || (!isControlled && !hasAnyMark(marks))}
               onClick={handleBackspace}
               aria-label="Apagar"
-              className={`${keyBase} flex-1 max-w-12 h-11 sm:h-12 border-line bg-card text-fg hover:border-danger/60`}
+              className={`${keyBase} flex-1 max-w-12 h-10 sm:h-11 border-line bg-card text-fg hover:border-danger/60`}
             >
               <Delete className="h-4 w-4" />
             </button>

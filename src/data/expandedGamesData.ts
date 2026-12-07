@@ -64,6 +64,8 @@ export const DIPHTHONG_CATEGORY_LABELS: Record<DiphthongCategory, { title: strin
 
 export interface DiphthongTrailSeed {
   id: string;
+  /** Strong exato da forma no versículo citado (para rematch). */
+  strongs?: string;
   word: string;
   /** Subsequência exata destacada na palavra (ex.: 'ῳ' em 'θεῷ'). */
   cluster: string;
@@ -75,20 +77,20 @@ export interface DiphthongTrailSeed {
 }
 
 export const DIPHTHONG_TRAIL_ROUNDS: DiphthongTrailSeed[] = [
-  { id: 'dt-1', word: 'πίστει', cluster: 'ει', category: 'proprio', ref: 'Gl 2:20', gloss: 'fé (dat.)', erasmianSyllables: 'πί-στει', explanation: 'ει é ditongo próprio: /eɪ/ na erasmiana, /i/ na koiné (iotacismo).' },
-  { id: 'dt-2', word: 'θεῷ', cluster: 'ῳ', category: 'improprio', ref: 'Fp 2:6', gloss: 'a Deus (dat.)', erasmianSyllables: 'θε-ῷ', explanation: 'ῳ é ómega com iota subscrito (dativo da 2ª decl.): /oːi/ → /oː/ na koiné.' },
-  { id: 'dt-3', word: 'Ἠσαΐας', cluster: 'αϊ', category: 'dierese', ref: 'Mt 3:3', gloss: 'Isaías', erasmianSyllables: 'Ἠ-σα-ΐ-ας', explanation: 'O trema em ΐ quebra o ditongo αι: lê-se a-í em sílabas separadas (do hebraico Yeshayahu).' },
-  { id: 'dt-4', word: 'καρδίᾳ', cluster: 'ᾳ', category: 'improprio', ref: 'Mt 5:8', gloss: 'coração (dat.)', erasmianSyllables: 'καρ-δί-ᾳ', explanation: 'ᾳ é alfa com iota subscrito (dativo da 1ª decl.): /aːi/ na erasmiana, /a/ na koiné.' },
-  { id: 'dt-5', word: 'αἷμα', cluster: 'αἷ', category: 'proprio', ref: 'Jo 1:13', gloss: 'sangue', erasmianSyllables: 'αἷ-μα', explanation: 'αι com espírito áspero é ditongo próprio (/aɪ/); o espírito não cria diérese.' },
-  { id: 'dt-6', word: 'προσηύχετο', cluster: 'ηυ', category: 'proprio', ref: 'Mc 1:35', gloss: 'orava', erasmianSyllables: 'προ-σηύ-χε-το', explanation: 'ηυ é ditongo próprio (/ɛːu/ erasmiano → /iv/ na koiné), típico do aumento de εὔχομαι.' },
-  { id: 'dt-7', word: 'υἱός', cluster: 'υἱ', category: 'proprio', ref: 'Jo 3:16', gloss: 'Filho', erasmianSyllables: 'υἱ-ός', explanation: 'υι (aqui υἱ com áspero) é ditongo próprio (/yi/ erasmiano → /i/ na koiné).' },
-  { id: 'dt-8', word: 'Ἰουδαΐα', cluster: 'αΐ', category: 'dierese', ref: 'Mt 2:1', gloss: 'Judeia', erasmianSyllables: 'Ἰ-ου-δα-ΐ-α', explanation: 'A palavra tem ου (ditongo) e αϊ (diérese): o trema separa α de ΐ.' },
-  { id: 'dt-9', word: 'οἶκος', cluster: 'οἶ', category: 'proprio', ref: 'Lc 1:27', gloss: 'casa', erasmianSyllables: 'οἶ-κος', explanation: 'οι com espírito suave e circunflexo continua a ser ditongo próprio (/oɪ/ → /i/ na koiné).' },
-  { id: 'dt-10', word: 'γραφῇ', cluster: 'ῃ', category: 'improprio', ref: '2Tm 3:16', gloss: 'Escritura (dat.)', erasmianSyllables: 'γρα-φῇ', explanation: 'ῃ é eta com iota subscrito: ditongo impróprio (/ɛːi/ → /i/ na koiné).' },
-  { id: 'dt-11', word: 'Μωϋσῆς', cluster: 'ωϋ', category: 'dierese', ref: 'Jo 1:45', gloss: 'Moisés', erasmianSyllables: 'Μω-ϋ-σῆς', explanation: 'O trema em ϋ indica hiato ω-υ (transliteração de Moshéh), não ditongo.' },
-  { id: 'dt-12', word: 'ἁμαρτίᾳ', cluster: 'ᾳ', category: 'improprio', ref: 'Jo 8:34', gloss: 'pecado (dat.)', erasmianSyllables: 'ἁ-μαρ-τί-ᾳ', explanation: 'Observe que ίᾳ tem vogais em sílabas distintas por acentuação, mas ᾳ sozinho é ditongo impróprio.' },
-  { id: 'dt-13', word: 'αὐτοῦ', cluster: 'οῦ', category: 'proprio', ref: 'Jo 1:3', gloss: 'dele', erasmianSyllables: 'αὐ-τοῦ', explanation: 'αυ e ου são ditongos próprios: /aʊ/ e /uː/ (erasmiana). Apenas um cluster pode ser destacado de cada vez!' },
-  { id: 'dt-14', word: 'διϊκνούμενος', cluster: 'ιϊ', category: 'dierese', ref: 'Hb 4:12', gloss: 'penetrando', erasmianSyllables: 'δι-ϊ-κνού-με-νος', explanation: 'Trema raro em ιϊ: separa o iota final da preposição διά do iota inicial de ἱκνέομαι.' },
+  { id: 'dt-1', strongs: 'G4102', word: 'πίστει', cluster: 'ει', category: 'proprio', ref: 'Gl 2:20', gloss: 'fé (dat.)', erasmianSyllables: 'πί-στει', explanation: 'ει é ditongo próprio: /eɪ/ na erasmiana, /i/ na koiné (iotacismo).' },
+  { id: 'dt-2', strongs: 'G2316', word: 'θεῷ', cluster: 'ῳ', category: 'improprio', ref: 'Fp 2:6', gloss: 'a Deus (dat.)', erasmianSyllables: 'θε-ῷ', explanation: 'ῳ é ómega com iota subscrito (dativo da 2ª decl.): /oːi/ → /oː/ na koiné.' },
+  { id: 'dt-3', strongs: 'G2268', word: 'Ἠσαΐας', cluster: 'αϊ', category: 'dierese', ref: 'Mt 3:3', gloss: 'Isaías', erasmianSyllables: 'Ἠ-σα-ΐ-ας', explanation: 'O trema em ΐ quebra o ditongo αι: lê-se a-í em sílabas separadas (do hebraico Yeshayahu).' },
+  { id: 'dt-4', strongs: 'G2588', word: 'καρδίᾳ', cluster: 'ᾳ', category: 'improprio', ref: 'Mt 5:8', gloss: 'coração (dat.)', erasmianSyllables: 'καρ-δί-ᾳ', explanation: 'ᾳ é alfa com iota subscrito (dativo da 1ª decl.): /aːi/ na erasmiana, /a/ na koiné.' },
+  { id: 'dt-5', strongs: 'G129', word: 'αἷμα', cluster: 'αἷ', category: 'proprio', ref: 'Jo 1:13', gloss: 'sangue', erasmianSyllables: 'αἷ-μα', explanation: 'αι com espírito áspero é ditongo próprio (/aɪ/); o espírito não cria diérese.' },
+  { id: 'dt-6', strongs: 'G4336', word: 'προσηύχετο', cluster: 'ηυ', category: 'proprio', ref: 'Mc 1:35', gloss: 'orava', erasmianSyllables: 'προ-σηύ-χε-το', explanation: 'ηυ é ditongo próprio (/ɛːu/ erasmiano → /iv/ na koiné), típico do aumento de εὔχομαι.' },
+  { id: 'dt-7', strongs: 'G5207', word: 'υἱός', cluster: 'υἱ', category: 'proprio', ref: 'Jo 3:16', gloss: 'Filho', erasmianSyllables: 'υἱ-ός', explanation: 'υι (aqui υἱ com áspero) é ditongo próprio (/yi/ erasmiano → /i/ na koiné).' },
+  { id: 'dt-8', strongs: 'G2448', word: 'Ἰουδαΐα', cluster: 'αΐ', category: 'dierese', ref: 'Mt 2:1', gloss: 'Judeia', erasmianSyllables: 'Ἰ-ου-δα-ΐ-α', explanation: 'A palavra tem ου (ditongo) e αϊ (diérese): o trema separa α de ΐ.' },
+  { id: 'dt-9', strongs: 'G3624', word: 'οἶκος', cluster: 'οἶ', category: 'proprio', ref: 'Lc 1:27', gloss: 'casa', erasmianSyllables: 'οἶ-κος', explanation: 'οι com espírito suave e circunflexo continua a ser ditongo próprio (/oɪ/ → /i/ na koiné).' },
+  { id: 'dt-10', strongs: 'G1124', word: 'γραφῇ', cluster: 'ῃ', category: 'improprio', ref: '2Tm 3:16', gloss: 'Escritura (dat.)', erasmianSyllables: 'γρα-φῇ', explanation: 'ῃ é eta com iota subscrito: ditongo impróprio (/ɛːi/ → /i/ na koiné).' },
+  { id: 'dt-11', strongs: 'G3475', word: 'Μωϋσῆς', cluster: 'ωϋ', category: 'dierese', ref: 'Jo 1:45', gloss: 'Moisés', erasmianSyllables: 'Μω-ϋ-σῆς', explanation: 'O trema em ϋ indica hiato ω-υ (transliteração de Moshéh), não ditongo.' },
+  { id: 'dt-12', strongs: 'G266', word: 'ἁμαρτίᾳ', cluster: 'ᾳ', category: 'improprio', ref: 'Jo 8:34', gloss: 'pecado (dat.)', erasmianSyllables: 'ἁ-μαρ-τί-ᾳ', explanation: 'Observe que ίᾳ tem vogais em sílabas distintas por acentuação, mas ᾳ sozinho é ditongo impróprio.' },
+  { id: 'dt-13', strongs: 'G846', word: 'αὐτοῦ', cluster: 'οῦ', category: 'proprio', ref: 'Jo 1:3', gloss: 'dele', erasmianSyllables: 'αὐ-τοῦ', explanation: 'αυ e ου são ditongos próprios: /aʊ/ e /uː/ (erasmiana). Apenas um cluster pode ser destacado de cada vez!' },
+  { id: 'dt-14', strongs: 'G1338', word: 'διϊκνούμενος', cluster: 'ιϊ', category: 'dierese', ref: 'Hb 4:12', gloss: 'penetrando', erasmianSyllables: 'δι-ϊ-κνού-με-νος', explanation: 'Trema raro em ιϊ: separa o iota final da preposição διά do iota inicial de ἱκνέομαι.' },
 ];
 
 export interface FalseFriendSeed {

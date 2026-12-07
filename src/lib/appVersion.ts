@@ -3,17 +3,17 @@
  * em testes Node/tsx (sem Vite define), faz fallback para a versão corrente do pacote.
  */
 export const APP_VERSION: string =
-  typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__ ? __APP_VERSION__ : '1.2.0';
+  typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__ ? __APP_VERSION__ : '1.3.0';
 
 export const APP_VERSION_LABEL = `v${APP_VERSION}`;
 
-/** O que há de novo na fase atual (exibido no Dashboard / Perfil). */
+/** O que há de novo na fase atual (exibido no Dashboard / Perfil / Definições). */
 export const CURRENT_PHASE = {
-  version: '1.2',
-  codename: 'Bancada Exegética',
+  version: '1.3',
+  codename: 'Synápsis & Semântica Viva',
   highlights: [
-    'Leitura contínua de capítulo + realce sintático (verbos, casos, particípios, discurso)',
-    '3 novos jogos avançados: Cirurgia Verbal, Ouvido do Escriba e Arquiteto de Paradigmas',
-    '2 novas lições avançadas (N4/N5) e área de estudo redesenhada',
+    '2 novos jogos semânticos: Campos Semânticos 4×4 (Synápsis) e Radar Semântico (19 jogáveis)',
+    'Arena redesenhada: ecrã compacto, atalhos 1–4/Enter, áudio no feedback e rematch dos erros',
+    '4 novas lições N2/N3 (41 no total) + retorno Lição → Jogo e remediação adaptativa',
   ],
 } as const;

@@ -239,7 +239,7 @@ export default function CourseView() {
                           {mod.lessons.map((lesson) => {
                             const rec = getLessonRecord(snapshot.completedLessons, lesson);
                             const completed = isLessonCompleted(snapshot.completedLessons, lesson);
-                            const isNew = lesson.release === '1.2';
+                            const isNew = lesson.release === '1.2' || lesson.release === '1.3';
                             const url = buildLessonPath(
                               { levelId: lvl.id, moduleId: mod.id, lessonId: lesson.id },
                               completed ? 'quiz' : rec?.lastStep ?? 'exposicao',
@@ -266,7 +266,7 @@ export default function CourseView() {
                                     <p className="text-sm font-semibold text-fg leading-snug">{lesson.title}</p>
                                     {isNew && (
                                       <Pill tone="burgundy" className="text-[9px] px-1.5 py-0">
-                                        <Sparkles className="h-2.5 w-2.5" /> Novo 1.2
+                                        <Sparkles className="h-2.5 w-2.5" /> Novo {lesson.release === '1.3' ? '1.3' : '1.2'}
                                       </Pill>
                                     )}
                                   </div>

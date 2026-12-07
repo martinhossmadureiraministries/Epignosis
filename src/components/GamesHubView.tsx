@@ -50,7 +50,7 @@ const GAME_ICONS: Record<string, typeof Droplet> = {
   b3: Columns3,
 };
 
-const CATEGORIES = ['Todos', 'Novos 1.2', 'Diário', 'Alfabeto & Fonética', 'Morfologia', 'Vocabulário & Semântica', 'Sintaxe & Exegese'] as const;
+const CATEGORIES = ['Todos', 'Novos 1.3', 'Diário', 'Alfabeto & Fonética', 'Morfologia', 'Vocabulário & Semântica', 'Sintaxe & Exegese'] as const;
 
 const ACCENT_HEADER: Record<string, string> = {
   burgundy: 'from-burgundy to-[#2B0710]',
@@ -67,7 +67,7 @@ export default function GamesHubView() {
   const dailyDone = Boolean(snapshot.dailyChallenges[todayKey]);
 
   const playable = GAME_REGISTRY.filter((g) =>
-    category === 'Todos' ? true : category === 'Novos 1.2' ? g.release === '1.2' : g.category === category,
+    category === 'Todos' ? true : category === 'Novos 1.3' ? g.release === '1.3' : g.category === category,
   );
   const daily = GAME_REGISTRY.filter((g) => g.category === 'Diário');
   const practice = playable.filter((g) => g.category !== 'Diário');
@@ -86,7 +86,7 @@ export default function GamesHubView() {
       <PageHeader
         eyebrow="Arena de Jogos · SBLGNT & Strong"
         title="Treino Grego sem Decoreba Cega"
-        subtitle={`${GAME_REGISTRY.length} jogos jogáveis na ${APP_VERSION_LABEL} + ${UPCOMING_GAMES.length} na rota v1.3–v1.5. Os seus erros alimentam o SM-2 e sugerem as lições exatas a rever.`}
+        subtitle={`${GAME_REGISTRY.length} jogos jogáveis na ${APP_VERSION_LABEL} + ${UPCOMING_GAMES.length} na rota v1.4–v1.5. Os seus erros alimentam o SM-2 e sugerem as lições exatas a rever.`}
         right={<Pill tone="gold">{playsTotal} {playsTotal === 1 ? 'partida registada' : 'partidas registadas'}</Pill>}
       />
 
@@ -167,7 +167,7 @@ export default function GamesHubView() {
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    {g.release === '1.2' && <Pill tone="gold" onDark>Novo 1.2</Pill>}
+                    {g.release === '1.3' && <Pill tone="gold" onDark>Novo 1.2</Pill>}
                     <Pill tone="neutral" onDark>N{g.recommendedLevel}+</Pill>
                   </div>
                 </div>
@@ -208,7 +208,7 @@ export default function GamesHubView() {
         </section>
       )}
 
-      {/* Roteiro v1.3–v1.5 */}
+      {/* Roteiro v1.4–v1.5 */}
       <section className="rounded-2xl border border-line bg-card overflow-hidden">
         <button
           type="button"
@@ -220,7 +220,7 @@ export default function GamesHubView() {
             <Lock className="h-5 w-5 text-burgundy dark:text-gold" />
             <div>
               <h2 className="font-display text-xl font-bold text-fg">
-                Roteiro de Expansão · +{UPCOMING_GAMES.length} jogos (v1.3 – v1.5)
+                Roteiro de Expansão · +{UPCOMING_GAMES.length} jogos (v1.4 – v1.5)
               </h2>
               <p className="text-xs text-muted">Campos Semânticos Synápsis, Radar Semântico, RPG Guardiões da Koiné e Crítico do Códice</p>
             </div>

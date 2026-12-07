@@ -1,6 +1,14 @@
 import { useMemo, useRef, useState } from 'react';
-import { Check, RotateCcw, X } from 'lucide-react';
-import { Pill, PrimaryButton, ProgressBar, SecondaryButton } from '../components/ui/primitives';
+import { RotateCcw } from 'lucide-react';
+import {
+  GameFeedback,
+  GameHud,
+  GameOptionButton,
+  playAnswerFeedback,
+  useGameKeyboard,
+  useGreekScaleMultiplier,
+} from '../components/game/GameUi';
+import { Card, Pill, PrimaryButton, SecondaryButton } from '../components/ui/primitives';
 import { GREEK_ALPHABET } from '../data/courseData';
 import { SCRIPTIO_CONTINUA_ROUNDS } from '../data/expandedGamesData';
 import {
@@ -10,7 +18,6 @@ import {
   type ScriptioResult,
 } from '../lib/expandedGamesLogic';
 import { stripGreekDiacritics } from '../lib/greekPhonetics';
-import { audioService } from '../native/audio';
 import { hapticsAdapter } from '../native/haptics';
 import type { GameComponentProps, GameMistake } from './types';
 
@@ -32,12 +39,15 @@ const SESSION_ROUNDS: Round[] = [
 function UncialRound({
   lower,
   roundIdx,
+  paused,
   onDone,
 }: {
   lower: string;
   roundIdx: number;
+  paused: boolean;
   onDone: (points: number, mistake?: GameMistake) => void;
 }) {
+  const greekMult = useGreekScaleMultiplier();
   const options = useMemo(
     () => buildUncialOptions(lower, GREEK_ALPHABET, 101 + roundIdx * 37),
     [lower, roundIdx],
@@ -49,114 +59,119 @@ function UncialRound({
   const ok = pickedUpper === target.upper;
 
   const verify = () => {
-    if (!pickedUpper) return;
+    if (!pickedUpper || checked) return;
     setChecked(true);
-    if (ok) {
-      audioService.sfx('hit');
-      void hapticsAdapter.success();
-    } else {
-      audioService.sfx('miss');
-      void hapticsAdapter.error();
-    }
+    playAnswerFeedback(ok);
   };
 
+  const advance = () => {
+    if (!checked) return;
+    onDone(
+      ok ? 25 : 0,
+      ok ? undefined : { topic: 'unciais', prompt: `Uncial de ${lower} (${target.name}) = ${target.upper}` },
+    );
+  };
+
+  useGameKeyboard({
+    optionCount: options.length,
+    canPick: !checked && !paused,
+    onPick: (i) => {
+      void hapticsAdapter.selection();
+      setPickedUpper(options[i]!.upper);
+    },
+    canAdvance: !paused && (checked || Boolean(pickedUpper)),
+    onAdvance: () => (checked ? advance() : verify()),
+    paused,
+  });
+
   return (
-    <div className="space-y-4">
-      <div className="text-center space-y-2">
+    <div className="space-y-3.5">
+      <div className="text-center space-y-1.5">
         <p className="text-[11px] font-bold uppercase tracking-wider text-burgundy dark:text-gold">
           Minúscula → Uncial (maiúscula)
         </p>
-        <div className="font-greek text-7xl font-bold text-fg leading-none py-2">{lower}</div>
-        <p className="text-sm text-muted">
+        <div
+          lang="grc"
+          className="font-greek font-bold text-fg leading-[1.2] py-1"
+          style={{ fontSize: `${(4 * greekMult).toFixed(2)}rem` }}
+        >
+          {lower}
+        </div>
+        <p className="text-xs sm:text-sm text-muted">
           {isFinalSigma
             ? 'Sigma final (ς): qual é a sua maiúscula nos manuscritos unciais?'
-            : 'Toque na letra maiúscula (uncial) que corresponde a esta minúscula.'}
+            : 'Toque na uncial correspondente e prima Confirmar.'}
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        {options.map((o) => {
+      <div className="grid grid-cols-2 gap-2.5">
+        {options.map((o, i) => {
           const isSel = pickedUpper === o.upper;
-          let cls = 'border-line bg-card text-fg hover:border-burgundy/50 dark:hover:border-gold/60';
-          if (!checked && isSel) {
-            cls = 'border-burgundy bg-burgundy text-parchment dark:border-gold dark:bg-gold dark:text-navy';
-          } else if (checked) {
-            if (o.isTarget) cls = 'border-success bg-success-soft text-success dark:bg-emerald-900/40 dark:text-emerald-100';
-            else if (isSel) cls = 'border-danger bg-danger-soft text-danger dark:bg-red-950/40 dark:text-red-200';
-            else cls = 'border-line bg-card opacity-45 text-muted';
+          let state: 'idle' | 'selected' | 'correct' | 'wrong' | 'dimmed' = isSel ? 'selected' : 'idle';
+          if (checked) {
+            if (o.isTarget) state = 'correct';
+            else if (isSel) state = 'wrong';
+            else state = 'dimmed';
           }
           return (
-            <button
+            <GameOptionButton
               key={o.upper}
-              type="button"
-              disabled={checked}
-              aria-pressed={isSel}
+              disabled={checked || paused}
               onClick={() => {
                 void hapticsAdapter.selection();
                 setPickedUpper(o.upper);
               }}
-              className={`min-h-[96px] rounded-2xl border-2 p-3 transition-colors ${cls}`}
+              state={state}
+              keyIndex={i}
+              greek
+              fontRem={2.25}
+              className="!font-bold !min-h-[4.5rem]"
+              sublabel={checked ? o.name : undefined}
             >
-              <span className="block font-greek text-4xl font-bold">{o.upper}</span>
-              {checked && <span className="block text-xs mt-1 font-semibold">{o.name}</span>}
-            </button>
+              {o.upper}
+            </GameOptionButton>
           );
         })}
       </div>
 
-      {checked && (
-        <div
-          className={`rounded-xl border p-4 text-sm space-y-1 ${
-            ok
-              ? 'border-success/30 bg-success-soft text-success dark:bg-emerald-950/40 dark:text-emerald-100'
-              : 'border-gold/40 bg-gold/15 text-fg'
-          }`}
-        >
-          <p className="font-bold inline-flex items-center gap-1.5">
-            {ok ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}
-            {ok ? 'Exato! +25 pts' : `Era ${target.upper} (${target.name}).`}
-          </p>
-          <p className="font-greek text-lg">
-            {target.upper} · {target.lower}
-            {isFinalSigma ? ' · ς' : ''}
-          </p>
-          <p className="text-xs opacity-90">
-            {isFinalSigma
-              ? 'σ (dentro da palavra) e ς (no fim da palavra) são a mesma letra sigma: em maiúsculas escrevem-se ambas Σ.'
-              : `A minúscula ${target.lower} e a maiúscula ${target.upper} representam a letra ${target.name}.`}
-          </p>
-        </div>
-      )}
-
-      <div className="flex justify-end gap-2">
-        {!checked ? (
-          <PrimaryButton disabled={!pickedUpper} onClick={verify}>
+      {checked ? (
+        <GameFeedback
+          ok={ok}
+          okTitle="Exato!"
+          missTitle="Era"
+          correctText={`${target.upper} (${target.name})`}
+          correctIsGreek={false}
+          speakText={target.name}
+          pointsLabel={ok ? '+25 pts' : '0 pts'}
+          explanation={
+            isFinalSigma
+              ? 'σ (dentro da palavra) e ς (no fim da palavra) são a mesma letra sigma: em unciais escrevem-se ambas Σ.'
+              : `A minúscula ${target.lower} e a maiúscula ${target.upper} representam a letra ${target.name}.`
+          }
+          nextLabel="Continuar"
+          onNext={advance}
+        />
+      ) : (
+        <div className="flex justify-end">
+          <PrimaryButton disabled={!pickedUpper || paused} onClick={verify} className="w-full sm:w-auto">
             Confirmar
           </PrimaryButton>
-        ) : (
-          <PrimaryButton
-            onClick={() =>
-              onDone(
-                ok ? 25 : 0,
-                ok ? undefined : { prompt: `Uncial de ${lower} (${target.name}) = ${target.upper}` },
-              )
-            }
-          >
-            Continuar
-          </PrimaryButton>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
 
 function ScriptioRound({
   seedIndex,
+  paused,
   onDone,
 }: {
   seedIndex: number;
+  paused: boolean;
   onDone: (points: number, mistake?: GameMistake) => void;
 }) {
+  const greekMult = useGreekScaleMultiplier();
   const round = SCRIPTIO_CONTINUA_ROUNDS[seedIndex]!;
   const uncial = useMemo(() => toUncialScriptio(round.words), [round.words]);
   const wordLengths = useMemo(
@@ -167,22 +182,36 @@ function ScriptioRound({
   const [result, setResult] = useState<ScriptioResult | null>(null);
 
   const toggleBreak = (i: number) => {
-    if (result) return;
+    if (result || paused) return;
     void hapticsAdapter.selection();
     setBreaks((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
   };
 
   const verify = () => {
+    if (result) return;
     const res = evaluateScriptioContinua(wordLengths, breaks);
     setResult(res);
-    if (res.isPerfect) {
-      audioService.sfx('hit');
-      void hapticsAdapter.success();
-    } else {
-      audioService.sfx('miss');
-      void hapticsAdapter.error();
-    }
+    playAnswerFeedback(res.isPerfect);
   };
+
+  const advance = () => {
+    if (!result) return;
+    onDone(
+      result.points,
+      result.isPerfect
+        ? undefined
+        : { topic: 'unciais', prompt: `Scriptio continua ${round.ref}: ${round.words.join(' ')}` },
+    );
+  };
+
+  useGameKeyboard({
+    optionCount: 0,
+    canPick: false,
+    onPick: () => undefined,
+    canAdvance: !paused && Boolean(result),
+    onAdvance: advance,
+    paused,
+  });
 
   const trueSet = new Set<number>(
     result
@@ -199,46 +228,45 @@ function ScriptioRound({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div>
         <p className="text-[11px] font-bold uppercase tracking-wider text-burgundy dark:text-gold">
           Papiro sem espaços · {round.ref}
         </p>
-        <p className="text-sm text-muted mt-1">
-          Nos manuscritos antigos escrevia-se em <em>scriptio continua</em> (sem espaços nem acentos).
-          Toque <strong>entre duas letras</strong> para separar as palavras.
+        <p className="text-xs sm:text-sm text-muted mt-1">
+          Toque <strong className="text-fg">entre duas letras</strong> para inserir/remover um corte de palavra e prima Ler manuscrito.
         </p>
       </div>
 
-      <div className="rounded-2xl border border-gold/40 bg-parchment-card dark:bg-navy p-4">
-        <div className="flex flex-wrap items-end justify-center gap-y-3 font-greek text-2xl sm:text-3xl font-bold tracking-wider select-none">
+      <div className="rounded-2xl border border-gold/40 bg-parchment-card dark:bg-navy px-2.5 py-3.5 sm:p-4 overflow-x-auto thin-scrollbar">
+        <div
+          lang="grc"
+          className="flex flex-wrap items-center justify-center gap-y-1 font-greek font-bold select-none"
+          style={{ fontSize: `${(1.45 * greekMult).toFixed(2)}rem` }}
+        >
           {Array.from(uncial).map((ch, i) => {
             const isChosen = breaks.includes(i);
             const isTrue = trueSet.has(i);
-            let sepCls = 'text-muted/40 hover:text-burgundy dark:hover:text-gold';
-            if (!result && isChosen) sepCls = 'text-burgundy dark:text-gold';
+            let sepCls = 'text-muted/35 hover:text-burgundy hover:bg-burgundy/10 dark:hover:text-gold dark:hover:bg-gold/10';
+            if (!result && isChosen) sepCls = 'text-burgundy dark:text-gold bg-burgundy/10 dark:bg-gold/15';
             if (result) {
-              if (isTrue && isChosen) sepCls = 'text-success';
-              else if (isTrue && !isChosen) sepCls = 'text-gold-deep dark:text-gold';
-              else if (!isTrue && isChosen) sepCls = 'text-danger';
+              if (isTrue && isChosen) sepCls = 'text-success bg-success/10';
+              else if (isTrue && !isChosen) sepCls = 'text-gold-deep dark:text-gold bg-gold/15';
+              else if (!isTrue && isChosen) sepCls = 'text-danger bg-danger/10';
             }
             return (
               <span key={i} className="inline-flex items-center">
-                <span
-                  className={`px-0.5 ${
-                    result && isTrue ? 'text-success dark:text-emerald-300' : 'text-fg'
-                  }`}
-                >
+                <span className={`px-0.5 ${result && isTrue ? 'text-success dark:text-emerald-300' : 'text-fg'}`}>
                   {ch}
                 </span>
                 {i < uncial.length - 1 && (
                   <button
                     type="button"
-                    disabled={Boolean(result)}
+                    disabled={Boolean(result) || paused}
                     onClick={() => toggleBreak(i)}
                     aria-label={`Separar após ${ch} (posição ${i + 1})`}
                     aria-pressed={isChosen}
-                    className={`mx-0.5 inline-flex h-10 w-4 items-center justify-center rounded text-xl leading-none ${sepCls}`}
+                    className={`mx-[1px] inline-flex h-11 w-3.5 sm:w-4 items-center justify-center rounded-md text-lg leading-none transition-colors ${sepCls}`}
                   >
                     {isChosen || (result && isTrue) ? '│' : '·'}
                   </button>
@@ -250,45 +278,34 @@ function ScriptioRound({
       </div>
 
       {result && (
-        <div
-          className={`rounded-xl border p-4 text-sm space-y-2 ${
-            result.isPerfect
-              ? 'border-success/30 bg-success-soft text-success dark:bg-emerald-950/40 dark:text-emerald-100'
-              : 'border-gold/40 bg-gold/15 text-fg'
-          }`}
-        >
-          <p className="font-bold">
-            {result.isPerfect
-              ? `Leitura perfeita de copista! +${result.points} pts`
-              : `${result.hits}/${result.totalBreaks} cortes certos · ${result.falseBreaks} corte(s) a mais · +${result.points} pts`}
-          </p>
-          <p className="font-greek text-xl font-semibold text-fg dark:text-parchment">{round.words.join(' ')}</p>
-          <p className="text-fg/90 dark:text-parchment/90">“{round.translationPt}”</p>
-          <p className="text-xs opacity-90">{round.notePt}</p>
-        </div>
+        <GameFeedback
+          ok={result.isPerfect}
+          okTitle="Leitura perfeita de copista!"
+          missTitle={`${result.hits}/${result.totalBreaks} cortes certos · ${result.falseBreaks} a mais`}
+          speakText={round.words.join(' ')}
+          pointsLabel={`+${result.points} pts`}
+          explanation={
+            <div className="space-y-1">
+              <p lang="grc" className="font-greek text-lg font-semibold text-fg dark:text-parchment">
+                {round.words.join(' ')}
+              </p>
+              <p>«{round.translationPt}»</p>
+              <p className="text-xs opacity-90">{round.notePt}</p>
+            </div>
+          }
+          nextLabel="Continuar"
+          onNext={advance}
+        />
       )}
 
-      <div className="flex justify-between gap-2">
-        <SecondaryButton disabled={Boolean(result) || breaks.length === 0} onClick={() => setBreaks([])}>
-          <RotateCcw className="h-4 w-4" /> Limpar
-        </SecondaryButton>
-        {!result ? (
-          <PrimaryButton onClick={verify}>Ler manuscrito</PrimaryButton>
-        ) : (
-          <PrimaryButton
-            onClick={() =>
-              onDone(
-                result.points,
-                result.isPerfect
-                  ? undefined
-                  : { prompt: `Scriptio continua ${round.ref}: ${round.words.join(' ')}` },
-              )
-            }
-          >
-            Continuar
-          </PrimaryButton>
-        )}
-      </div>
+      {!result && (
+        <div className="flex justify-between gap-2">
+          <SecondaryButton disabled={breaks.length === 0 || paused} onClick={() => setBreaks([])}>
+            <RotateCcw className="h-4 w-4" /> Limpar
+          </SecondaryButton>
+          <PrimaryButton onClick={verify} disabled={paused}>Ler manuscrito</PrimaryButton>
+        </div>
+      )}
     </div>
   );
 }
@@ -297,12 +314,15 @@ export default function UncialCircuitGame({ onFinish, paused = false }: GameComp
   const [roundIdx, setRoundIdx] = useState(0);
   const [score, setScore] = useState(0);
   const mistakesRef = useRef<GameMistake[]>([]);
+  const finishedRef = useRef(false);
   const round = SESSION_ROUNDS[roundIdx]!;
 
   const handleDone = (points: number, mistake?: GameMistake) => {
+    if (finishedRef.current) return;
     if (mistake) mistakesRef.current.push(mistake);
     const nextScore = score + points;
     if (roundIdx + 1 >= SESSION_ROUNDS.length) {
+      finishedRef.current = true;
       onFinish(nextScore, mistakesRef.current);
       return;
     }
@@ -311,25 +331,24 @@ export default function UncialCircuitGame({ onFinish, paused = false }: GameComp
   };
 
   return (
-    <div className={`space-y-4 ${paused ? 'pointer-events-none opacity-60' : ''}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Pill tone="burgundy">
-          Etapa {roundIdx + 1}/{SESSION_ROUNDS.length} · {round.kind === 'uncial' ? 'Unciais' : 'Scriptio Continua'}
-        </Pill>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-muted">Pontos</span>
-          <strong className="font-mono text-lg text-fg tabular-nums">{score}</strong>
-        </div>
-      </div>
-      <ProgressBar value={roundIdx} max={SESSION_ROUNDS.length} />
-
-      <div className="rounded-2xl border border-line bg-card p-4 sm:p-5">
+    <div className="space-y-3 max-w-2xl mx-auto">
+      <GameHud
+        roundLabel={
+          <Pill tone="burgundy">
+            Etapa {roundIdx + 1}/{SESSION_ROUNDS.length} · {round.kind === 'uncial' ? 'Unciais' : 'Scriptio Continua'}
+          </Pill>
+        }
+        current={roundIdx}
+        total={SESSION_ROUNDS.length}
+        score={score}
+      />
+      <Card className="p-4 sm:p-5">
         {round.kind === 'uncial' ? (
-          <UncialRound key={roundIdx} lower={round.lower} roundIdx={roundIdx} onDone={handleDone} />
+          <UncialRound key={roundIdx} lower={round.lower} roundIdx={roundIdx} paused={paused} onDone={handleDone} />
         ) : (
-          <ScriptioRound key={roundIdx} seedIndex={round.seedIndex} onDone={handleDone} />
+          <ScriptioRound key={roundIdx} seedIndex={round.seedIndex} paused={paused} onDone={handleDone} />
         )}
-      </div>
+      </Card>
     </div>
   );
 }

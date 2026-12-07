@@ -9,7 +9,17 @@
 
 ---
 
-## O que há de novo na v1.2.0 — «Bancada Exegética»
+## O que há de novo na v1.3.0 — «Synápsis & Semântica Viva»
+
+- **+2 jogos semânticos sobre o SBLGNT real (19 jogáveis no total; restam 4 até v1.5)**:
+  - **Campos Semânticos 4×4 — Synápsis** (`c2`): 16 lemas em 4 campos lexicais com armadilhas de sinonímia parcial (`καιρός/χρόνος`, `ἔλεος/οἰκτιρμός/σπλάγχνον`, `δύναμις/ἐξουσία/ἰσχύς/κράτος`), deteção «falta 1», gotas de tinta, pistas com custo e **nota exegética + TTS** ao fechar cada campo (12 campos validados contra `strongsIndex`).
+  - **Radar Semântico** (`c4`): 22 passagens reais verificadas no SBLGNT sobre 9 lemas polissémicos (`σάρξ`, `κόσμος`, `πνεῦμα`, `ψυχή`, `πίστις`, `λόγος`, `παράκλητος`, `σῴζω`, `κρίνω`) — alvo realçado no versículo (incluindo 2.ª ocorrência), pista contextual, 3 sentidos plausíveis e round-robin que nunca repete o mesmo lema em rondas seguidas.
+- **+4 lições N2/N3 para as lacunas mais detetadas nos jogos (41 lições · 14 módulos)**: **`2.8`** *Regência das Preposições* (`διά` + gen./acus., `εἰς` vs. `ἐν`, `ἐκ`, `πρός`, `ὑπό`), **`2.9`** *Pronomes em Contexto* (`αὐτός` pessoal/intensivo/idêntico, relativo, reflexivo `ἑαυτοῦ` vs. recíproco `ἀλλήλων`, `τίς`/`τις`), **`3.8`** *Morfologia do Particípio* (`-ων` vs. 2.º aoristo oxítono `-ών`, `καταβαῖνον`, `-σας`, perfeito `-κώς`, perifrástico) e **`3.9`** *Modos Não-Indicativos* (subjuntivo `ω/η`, imperativo presente vs. aoristo, optativo `μὴ γένοιτο`, infinitivo articular).
+- **Ciclo fechado Jogo → Lição → Jogo**: os CTAs pós-partida e as lições ligadas transportam `?fromGame=<id>`; a lição mostra banner de origem, preserva o parâmetro entre os 4 passos e, após quiz aprovado (≥70%), apresenta CTA primário **«Voltar a {jogo}»** para aplicar a regra com os erros anteriores priorizados no rematch.
+- **Kit partilhado de jogos (`GameUi.tsx`) em todos os 19 jogos**: `GameHud` uniforme com animação de pontos e sequência, `GameOptionButton` (≥52 px, escala grega das Definições respeitada), `GameFeedback` com TTS da forma correta, atalhos de desktop (`1–9`/`A–I`, `Enter`, `R` no ditado, letras gregas físicas na Tinta), rematch com foco nos erros da partida anterior (`sessionStorage`), revisão dos erros no pós-jogo e explicação explícita quando XP = 0 (anti-automação <4 s ou teto diário).
+- **Correções de UX e lógica detetadas em auditoria visual (19/19 jogos)**: cabeçalho compacto com «Como jogar / Lições» expansível (tabuleiro acima da dobra em 390×844); `blitz` abre em modo **Toque 4-botões** em ecrãs táteis e corrige o desfasamento entre os botões e o item mais baixo (agora marcado `ALVO`, máx. 2 itens); `tinta` troca a ilustração alta por tinteiro horizontal, deduplica erros por palavra e só revela diacríticos depois do bónus politónico; `c1` (Léxis) usa teclado compacto com teclas coloridas e sem barra de acentos; `a3` corrige o corte do realce em `ᾳ` e renderiza `(ᾳ, ῃ, ῳ)` em Gentium Plus; `a4`/`diario`/lições usam `GreekRichText` em frases mistas; botões «Próximo» mortos antes de responder foram removidos.
+
+### Da v1.2.0 — «Bancada Exegética»
 
 - **Entrada imediata na sua fase (N1–N5)**: o `PhaseJumpCard` em Lições e Nivelamento permite entrar diretamente em qualquer nível (incluindo N4 *Sintaxe & Exegese* e N5 *Crítica Textual*) sem moer o alfabeto. Usa `savePlacement(level)`: bónus único de 30 XP (`placement:first`), nenhuma lição é auto-concluída e «Continuar lição» (`getContinueLocation`) respeita a fase escolhida. Adicionadas as lições **`4.8`** (*Análise de Períodos Longos: Ef 1:3–14 e Fp 2:5–11*) e **`5.8`** (*Do Grego à Pátria do Texto: Crítica Textual na Prática*) — **37 lições** no total.
 - **Bancada Exegética redesenhada (leitura contínua + realce sintático)**: leitura contínua de capítulo inteiro (`Cap.` / `Vers.`), modos `Texto` (grego limpo com realce) / `Glossas` / `Puro`, realce por **Verbos** (indicativo vs subjuntivo/imperativo/optativo vs particípio vs infinitivo), **Casos**, **Particípios** e **Discurso** derivados da análise MorphGNT, `GreekRichText` para marcação `**grego**` nas lições e inspetor `WordStudyPanel` com toque na palavra, TTS e adição ao SM-2.
@@ -34,7 +44,7 @@
 
 ## Funcionalidades
 
-### 1. Currículo em 5 Níveis · 12 Módulos · 37 Lições (4 passos por lição)
+### 1. Currículo em 5 Níveis · 14 Módulos · 41 Lições (4 passos por lição)
 Rota: `/curso/:nivelId/:moduloId/:licaoId/:passo` (`exposicao → laboratorio → leitura → quiz`). O passo atual fica persistido; **"Continuar lição"** retoma exatamente onde parou.
 
 1. **Nível 1 — Fundamentos de Leitura**: alfabeto uncial/minúsculo, sigma final `ς`, ditongos próprios/impróprios, espíritos, silabação, acentuação, Erasmiano vs Koiné Reconstruída.
@@ -45,7 +55,11 @@ Rota: `/curso/:nivelId/:moduloId/:licaoId/:passo` (`exposicao → laboratorio �
 
 Inclui **Teste de Nivelamento** (`/nivelamento`) com 10 perguntas diagnósticas (2 por nível) e **salto direto de fase N1–N5** (`PhaseJumpCard`). Aprovação por lição exige **≥ 70%**; **100%** concede bónus único de perfeição.
 
-### 2. Arena de Jogos (17 jogos jogáveis na v1.2.0)
+### 2. Arena de Jogos (19 jogos jogáveis na v1.3.0)
+
+**Os 2 novos da v1.3.0:**
+- **Campos Semânticos 4×4 (Synápsis)** (`c2`) — 16 lemas do NT em 4 campos semânticos com sinonímia parcial e notas exegéticas ao ligar.
+- **Radar Semântico** (`c4`) — sentido contextual exato de 9 lemas polissémicos em 22 passagens reais do SBLGNT.
 
 **Os 3 novos da v1.2.0:**
 - **Ouvido do Escriba** (`a2`) — ditado auditivo de cláusulas SBLGNT: ouça (`el-GR`) antes de ver o grego e escolha a forma exata.
@@ -161,7 +175,7 @@ npm run verify       # typecheck + eslint + testes + build PWA
 
 Consulte o guia completo em **[`docs/ANDROID_RELEASE.md`](./docs/ANDROID_RELEASE.md)**.
 
-Resumo: com o keystore configurado (`ANDROID_SIGNING` ou os 4 secrets `ANDROID_KEYSTORE_*` já ativos no repositório), publicar uma tag (`git fetch origin main --quiet && git tag v1.1.0 origin/main && git push origin v1.1.0`) executa `.github/workflows/android-release.yml`, que corre `verify` (87 testes), sincroniza o SQLite v2, compila e assina **`arm64-v8a`**, **`armeabi-v7a`**, **`universal`** (APK) + **`AAB`**, valida as assinaturas com `apksigner`/`jarsigner`, gera **`SHA256SUMS.txt`** e publica diretamente no **GitHub Release**.
+Resumo: com o keystore configurado (`ANDROID_SIGNING` ou os 4 secrets `ANDROID_KEYSTORE_*` já ativos no repositório), publicar uma tag (`git fetch origin main --quiet && git tag v1.1.0 origin/main && git push origin v1.1.0`) executa `.github/workflows/android-release.yml`, que corre `verify` (94 testes), sincroniza o SQLite v2, compila e assina **`arm64-v8a`**, **`armeabi-v7a`**, **`universal`** (APK) + **`AAB`**, valida as assinaturas com `apksigner`/`jarsigner`, gera **`SHA256SUMS.txt`** e publica diretamente no **GitHub Release**.
 
 ---
 

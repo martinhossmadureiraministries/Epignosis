@@ -1,0 +1,353 @@
+import 'fake-indexeddb/auto';
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { JSDOM } from 'jsdom';
+import { indexedDB as fakeIndexedDB, IDBKeyRange as fakeIDBKeyRange } from 'fake-indexeddb';
+import { act } from 'react';
+import type { Root } from 'react-dom/client';
+import gamePackJson from '../data/generated/ntGamePack.json';
+import type { GameMistake } from '../games/types';
+
+interface DomHarness {
+  dom: JSDOM;
+  cleanup: () => void;
+}
+
+function setupDom(hash = '#/'): DomHarness {
+  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
+    url: `https://localhost/${hash}`,
+    pretendToBeVisual: true,
+  });
+  const w = dom.window as unknown as Window &
+    typeof globalThis & {
+      matchMedia: (q: string) => MediaQueryList;
+      scrollTo: () => void;
+      indexedDB: IDBFactory;
+      IDBKeyRange: typeof IDBKeyRange;
+    };
+
+  w.matchMedia = (query: string): MediaQueryList =>
+    ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }) as unknown as MediaQueryList;
+  w.scrollTo = () => {};
+  w.indexedDB = fakeIndexedDB as unknown as IDBFactory;
+  w.IDBKeyRange = fakeIDBKeyRange as unknown as typeof IDBKeyRange;
+  if (!w.HTMLElement.prototype.scrollIntoView) {
+    w.HTMLElement.prototype.scrollIntoView = () => {};
+  }
+
+  const replacements: Record<string, unknown> = {
+    window: w,
+    document: w.document,
+    navigator: w.navigator,
+    HTMLElement: w.HTMLElement,
+    HTMLButtonElement: w.HTMLButtonElement,
+    HTMLInputElement: w.HTMLInputElement,
+    Node: w.Node,
+    Element: w.Element,
+    localStorage: w.localStorage,
+    sessionStorage: w.sessionStorage,
+    matchMedia: w.matchMedia,
+    indexedDB: fakeIndexedDB,
+    IDBKeyRange: fakeIDBKeyRange,
+    requestAnimationFrame: (cb: FrameRequestCallback) => w.setTimeout(() => cb(Date.now()), 0),
+    cancelAnimationFrame: (id: number) => w.clearTimeout(id),
+    getComputedStyle: w.getComputedStyle.bind(w),
+    CustomEvent: w.CustomEvent,
+    KeyboardEvent: w.KeyboardEvent,
+    MouseEvent: w.MouseEvent,
+    IS_REACT_ACT_ENVIRONMENT: true,
+  };
+  const descriptors = new Map<string, PropertyDescriptor | undefined>();
+  for (const [k, v] of Object.entries(replacements)) {
+    descriptors.set(k, Object.getOwnPropertyDescriptor(globalThis, k));
+    Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+  }
+
+  return {
+    dom,
+    cleanup: () => {
+      for (const [k, desc] of descriptors) {
+        if (!desc) delete (globalThis as Record<string, unknown>)[k];
+        else Object.defineProperty(globalThis, k, desc);
+      }
+      dom.window.close();
+    },
+  };
+}
+
+const flush = (ms = 60): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function flushAct(ms = 60): Promise<void> {
+  await act(async () => {
+    await flush(ms);
+  });
+}
+
+function clickButton(el: Element | null | undefined, label: string): void {
+  assert.ok(el instanceof globalThis.HTMLButtonElement, `Botão encontrado: ${label}`);
+  assert.equal((el as HTMLButtonElement).disabled, false, `Botão ativo: ${label}`);
+  act(() => {
+    (el as HTMLButtonElement).dispatchEvent(
+      new globalThis.MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
+  });
+}
+
+function findButtonByText(container: ParentNode, text: string): HTMLButtonElement | undefined {
+  return [...container.querySelectorAll('button')].find((b) => (b.textContent ?? '').includes(text));
+}
+
+test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), router e SQLite fallback', async () => {
+  const harness = setupDom('#/');
+  const { createRoot } = await import('react-dom/client');
+  const { createElement } = await import('react');
+  const { default: App } = await import('../App');
+  const { Dexie } = await import('dexie');
+
+  let root: Root | null = null;
+  try {
+    const container = harness.dom.window.document.getElementById('root')!;
+    root = createRoot(container);
+
+    // 1) Dashboard
+    await act(async () => {
+      root!.render(createElement(App));
+    });
+    await flushAct(250);
+    assert.ok(container.textContent!.length > 200, 'Dashboard renderizou conteúdo real');
+    assert.ok(findButtonByText(container, 'Jogos') || container.querySelector('a[href="#/jogos"]'));
+
+    // 2) Hub de Jogos (14 jogos jogáveis)
+    act(() => {
+      harness.dom.window.location.hash = '#/jogos';
+    });
+    await flushAct(150);
+    assert.match(container.textContent ?? '', /14 jogos jogáveis na v1\.1\.0/);
+    for (const title of [
+      'Unciais & Papiros',
+      'Trilha dos Ditongos',
+      'Falsos Amigos',
+      'Léxis Grego',
+      'Intruso Gramatical',
+      'Restaurador',
+    ]) {
+      assert.ok(
+        (container.textContent ?? '').includes(title),
+        `Hub mostra novo jogo: ${title}`,
+      );
+    }
+
+    // 3) Dicionário Strong — por defeito mostra os 546 curados em PT
+    act(() => {
+      harness.dom.window.location.hash = '#/vocabulario/lexico';
+    });
+    await flushAct(200);
+    assert.match(container.textContent ?? '', /Curado em PT \(546\)/);
+    assert.match(container.textContent ?? '', /NT completo \(5\.332\)/);
+    assert.match(container.textContent ?? '', /λόγος/);
+
+    // 4a) Tradução às Cegas — navegador dos 27 livros carrega João 1 inteiro (51 versículos) do corpus
+    act(() => {
+      harness.dom.window.location.hash = '#/traducao';
+    });
+    await flushAct(350);
+    assert.match(container.textContent ?? '', /Traduza sem espreitar em qualquer versículo do NT/);
+    assert.match(container.textContent ?? '', /João 1:1/);
+    assert.match(container.textContent ?? '', /Apocalipse/);
+    assert.match(container.textContent ?? '', /Ἀμὴν ἀμὴν λέγω/, (container.textContent ?? '').match(/.{0,40}49.{0,260}/)?.[0] ?? 'sem 49');
+
+    // 4b) Leitor Interlinear — glossas Strong palavra a palavra do NT completo
+    act(() => {
+      harness.dom.window.location.hash = '#/vocabulario/interlinear';
+    });
+    await flushAct(300);
+    assert.match(container.textContent ?? '', /27 livros · 7\.927 versículos · 137\.554 palavras/);
+    assert.match(container.textContent ?? '', /João 1:1/);
+    assert.match(container.textContent ?? '', /Tradução interlinear literal \(PT\)/);
+
+    // 5) Perfil
+    act(() => {
+      harness.dom.window.location.hash = '#/perfil';
+    });
+    await flushAct(150);
+    assert.ok((container.textContent ?? '').includes('Strong revistos'));
+
+    // 6) Jogo a1 via rota real /jogos/a1
+    act(() => {
+      harness.dom.window.location.hash = '#/jogos/a1';
+    });
+    await flushAct(200);
+    assert.match(container.textContent ?? '', /Etapa 1\/8/);
+    assert.match(container.textContent ?? '', /Minúscula → Uncial/);
+
+    // Confirma diretamente no IndexedDB que o seed v7 gravou 546 lemas curados (e só 15 versículos no Dexie)
+    const names = (await Dexie.getDatabaseNames()).filter((n) => !n.startsWith('__'));
+    assert.ok(names.length >= 1, 'Base IndexedDB criada pelo boot real');
+    const { EpignosisDB } = await import('../db/koineDb');
+    const checkDb = new EpignosisDB(names[0]!);
+    await checkDb.open();
+    assert.equal(await checkDb.lexicon.count(), 546);
+    assert.equal(await checkDb.verses.count(), 15);
+    checkDb.close();
+  } finally {
+    if (root) {
+      await act(async () => {
+        root!.unmount();
+      });
+    }
+    harness.cleanup();
+  }
+});
+
+test('React DOM interativo: Circuito das 24 Letras & Unciais (a1) joga as 8 etapas e chama onFinish com pontuação', async () => {
+  const harness = setupDom();
+  const { createRoot } = await import('react-dom/client');
+  const { createElement } = await import('react');
+  const { default: UncialCircuitGame } = await import('../games/UncialCircuitGame');
+  const { buildUncialOptions, toUncialScriptio, getTrueBreakIndices } = await import(
+    '../lib/expandedGamesLogic'
+  );
+  const { GREEK_ALPHABET } = await import('../data/courseData');
+  const { SCRIPTIO_CONTINUA_ROUNDS } = await import('../data/expandedGamesData');
+  const { stripGreekDiacritics } = await import('../lib/greekPhonetics');
+
+  const lowers = ['η', 'λ', 'ξ', 'ς'];
+  const scIndices = [0, 1, 2, 3];
+  let uncialStep = 0;
+  let scStep = 0;
+  let finishedScore = -1;
+  let finishedMistakes: GameMistake[] | undefined;
+
+  const container = harness.dom.window.document.getElementById('root')!;
+  const root = createRoot(container);
+  try {
+    await act(async () => {
+      root.render(
+        createElement(UncialCircuitGame, {
+          onFinish: (score: number, mistakes?: GameMistake[]) => {
+            finishedScore = score;
+            finishedMistakes = mistakes;
+          },
+        }),
+      );
+    });
+
+    for (let roundIdx = 0; roundIdx < 8; roundIdx++) {
+      if (roundIdx % 2 === 0) {
+        const lower = lowers[uncialStep]!;
+        const target = buildUncialOptions(lower, GREEK_ALPHABET, 101 + roundIdx * 37).find(
+          (o) => o.isTarget,
+        )!;
+        const btn = [...container.querySelectorAll('button')].find(
+          (b) => b.textContent?.trim() === target.upper,
+        );
+        clickButton(btn, `uncial ${target.upper}`);
+        uncialStep++;
+      } else {
+        const seed = SCRIPTIO_CONTINUA_ROUNDS[scIndices[scStep]!]!;
+        const uncial = toUncialScriptio(seed.words);
+        const lens = seed.words.map((w) => stripGreekDiacritics(w).replace(/[^α-ωΑ-Ω]/g, '').length);
+        for (const breakIdx of getTrueBreakIndices(lens)) {
+          const label = `Separar após ${uncial[breakIdx]} (posição ${breakIdx + 1})`;
+          clickButton(container.querySelector(`button[aria-label="${label}"]`), label);
+        }
+        scStep++;
+        const readBtn = findButtonByText(container, 'Ler manuscrito');
+        clickButton(readBtn, 'Ler manuscrito');
+      }
+      if (roundIdx % 2 === 0) {
+        clickButton(findButtonByText(container, 'Confirmar'), 'Confirmar');
+      }
+      clickButton(findButtonByText(container, 'Continuar'), `Continuar etapa ${roundIdx + 1}`);
+    }
+
+    const expectedScriptio = scIndices.reduce((sum, idx) => {
+      const breaks = SCRIPTIO_CONTINUA_ROUNDS[idx]!.words.length - 1;
+      return sum + breaks * 15 + 25;
+    }, 0);
+    assert.equal(finishedScore, 4 * 25 + expectedScriptio, '4 unciais (25) + 4 scriptio perfeitos');
+    assert.deepEqual(finishedMistakes, []);
+  } finally {
+    await act(async () => root.unmount());
+    harness.cleanup();
+  }
+});
+
+test('React DOM interativo: Restaurador de Manuscritos (d1) restaura 10 lacunas reais sem erros (350 pts)', async () => {
+  const harness = setupDom();
+  const { createRoot } = await import('react-dom/client');
+  const { createElement } = await import('react');
+  const { SettingsProvider } = await import('../contexts/SettingsContext');
+  const { ProgressProvider } = await import('../hooks/useProgress');
+  const { default: ManuscriptRestorerGame } = await import('../games/ManuscriptRestorerGame');
+
+  let finishedScore = -1;
+  let finishedMistakes: GameMistake[] | undefined = [{ prompt: 'sentinel' }];
+  const container = harness.dom.window.document.getElementById('root')!;
+  const root = createRoot(container);
+
+  try {
+    await act(async () => {
+      root.render(
+        createElement(
+          SettingsProvider,
+          null,
+          createElement(
+            ProgressProvider,
+            null,
+            createElement(ManuscriptRestorerGame, {
+              onFinish: (score: number, mistakes?: GameMistake[]) => {
+                finishedScore = score;
+                finishedMistakes = mistakes;
+              },
+            }),
+          ),
+        ),
+      );
+    });
+    await flushAct(150);
+
+    for (let step = 0; step < 10; step++) {
+      const text = container.textContent ?? '';
+      const refMatch = text.match(/Papiro \d+\/10 · (.+?)Pontos/);
+      assert.ok(refMatch, `Referência visível no passo ${step + 1}`);
+      const ref = refMatch[1]!.trim();
+      const buttonTexts = new Set(
+        [...container.querySelectorAll('button')].map((b) => b.textContent?.trim() ?? ''),
+      );
+      // Cl 1:15 tem 2 lacunas distintas: desambigua pelas 4 opções efetivamente visíveis na grelha
+      const spec = gamePackJson.lacunae.find(
+        (l) => l.ref === ref && [l.correct, ...l.distractors].every((o) => buttonTexts.has(o)),
+      );
+      assert.ok(spec, `Lacuna ${ref} identificada pelas 4 opções`);
+
+      const candidates = [...container.querySelectorAll('button')].filter(
+        (b) => b.textContent?.trim() === spec.correct,
+      );
+      assert.equal(candidates.length, 1, `Uma opção ${spec.correct}`);
+      clickButton(candidates[0], `restaurar ${spec.correct}`);
+      assert.match(container.textContent ?? '', /\+35 pts/);
+
+      clickButton(
+        findButtonByText(container, step === 9 ? 'Terminar restauro' : 'Próximo fragmento'),
+        'avançar',
+      );
+    }
+
+    await flushAct(80);
+    assert.equal(finishedScore, 350);
+    assert.deepEqual(finishedMistakes, []);
+  } finally {
+    await act(async () => root.unmount());
+    harness.cleanup();
+  }
+});

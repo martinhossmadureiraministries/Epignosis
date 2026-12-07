@@ -416,8 +416,9 @@ export default function SettingsPage() {
           <Info className="h-5 w-5 text-burgundy dark:text-gold" /> Sobre & Atualizações
         </h2>
         <p className="text-xs text-muted leading-relaxed">
-          <strong>Epignósis Koiné v1.0.0</strong> · <code>ao.martinhossmadureira.epignosiskoine</code>.
-          Texto grego SBLGNT (© SBL & Logos Bible Software, licença royalty-free com atribuição), análises MorphGNT (licença aberta), Almeida em domínio público.
+          <strong>Epignósis Koiné v1.1.0</strong> · <code>ao.martinhossmadureira.epignosiskoine</code>.
+          Texto grego SBLGNT (© SBL & Logos Bible Software, licença royalty-free com atribuição), análises MorphGNT (CC BY-SA 3.0),
+          reconciliação TAGNT Tyndale House / STEPBible (CC BY 4.0), Strong/Dodson e Almeida em domínio público.
           Não inclui NA28/UBS5 nem Rahlfs-Hanhart. Licenças completas em <code>NOTICE.md</code>.
         </p>
         {corpusMeta?.available && (

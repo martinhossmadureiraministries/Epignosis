@@ -102,9 +102,24 @@ export function BlindTranslationCard({ verse, compact = false }: { verse: NtVers
 
       {revealed && (
         <div className="rounded-xl border border-gold/40 bg-gold/10 p-4 space-y-2">
-          <p className="text-xs font-bold text-burgundy dark:text-gold">Gabarito literal (PT)</p>
-          <p className="text-sm text-fg leading-relaxed">{verse.literalPt}</p>
-          <p className="text-xs text-muted italic pt-1 border-t border-line">Almeida: “{verse.almeidaPt}”</p>
+          <p className="text-xs font-bold text-burgundy dark:text-gold">
+            {verse.literalPt ? 'Gabarito literal (PT)' : 'Referência palavra a palavra (sem tradução editorial)'}
+          </p>
+          {verse.literalPt ? (
+            <p className="text-sm text-fg leading-relaxed">{verse.literalPt}</p>
+          ) : (
+            <ul className="text-xs text-fg space-y-1">
+              {verse.tokens.map((t, i) => (
+                <li key={i}>
+                  <span className="font-greek font-bold">{t.surface}</span> → {t.glossPt}{' '}
+                  <span className="text-muted">({t.parsingLabel})</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {verse.almeidaPt && (
+            <p className="text-xs text-muted italic pt-1 border-t border-line">Almeida: “{verse.almeidaPt}”</p>
+          )}
           {verse.notesPt && <p className="text-xs text-fg/85">{verse.notesPt}</p>}
           <div className="pt-2">
             <p className="text-[11px] font-semibold text-muted mb-1.5">Autoavaliação:</p>

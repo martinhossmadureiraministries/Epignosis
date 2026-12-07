@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Brain, Check, Eye, RotateCcw, Search, Volume2 } from 'lucide-react';
+import { BookmarkPlus, Brain, Check, Eye, Loader2, RotateCcw, Search, Volume2 } from 'lucide-react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import TranslationLabView from '../components/TranslationLabView';
+import {
+  getNativeLexiconEntry,
+  getNativeStrongsOccurrences,
+  searchNativeLexicon,
+  type NativeLexiconSearchHit,
+  type NativeVerseSearchHit,
+} from '../db/nativeCorpusRepository';
 import { Card, PageHeader, Pill, PrimaryButton, ProgressBar, SecondaryButton } from '../components/ui/primitives';
 import { useSettings } from '../contexts/SettingsContext';
 import type { LexiconEntry } from '../data/lexiconData';
@@ -335,45 +342,156 @@ const TIER_FILTERS: Array<{ id: FrequencyTier | 'all'; label: string }> = [
   { id: 'hapax', label: 'Hapax (1×)' },
 ];
 
+type LexScope = 'curated' | 'all' | 'srs';
+
+const EMPTY_LEX_HITS: NativeLexiconSearchHit[] = [];
+const EMPTY_OCCS: NativeVerseSearchHit[] = [];
+
 function LexiconBrowser() {
-  const { snapshot } = useProgress();
+  const { snapshot, repo } = useProgress();
   const { settings } = useSettings();
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState('');
+  const [scope, setScope] = useState<LexScope>('curated');
   const [tier, setTier] = useState<FrequencyTier | 'all'>('all');
   const [pos, setPos] = useState<string>('all');
   const [selectedStrongs, setSelectedStrongs] = useState<string>(
     () => searchParams.get('strongs') ?? 'G3056',
   );
+  const [nativeLex, setNativeLex] = useState<{ key: string; hits: NativeLexiconSearchHit[]; loading: boolean }>({
+    key: '',
+    hits: EMPTY_LEX_HITS,
+    loading: false,
+  });
+  const [loadedEntry, setLoadedEntry] = useState<{ strongs: string; entry: LexiconEntry | null }>({
+    strongs: '',
+    entry: null,
+  });
+  const [occState, setOccState] = useState<{ strongs: string; hits: NativeVerseSearchHit[] }>({
+    strongs: '',
+    hits: EMPTY_OCCS,
+  });
+  const [justAdded, setJustAdded] = useState<string | null>(null);
 
-  const posOptions = useMemo(
-    () => [...new Set(snapshot.lexicon.map((e) => e.pos))].sort((a, b) => a.localeCompare(b, 'pt')),
-    [snapshot.lexicon],
-  );
+  // Pesquisa SQLite FTS5 em todos os 5.332 Strong quando scope === 'all'
+  useEffect(() => {
+    if (scope !== 'all') return;
+    let cancelled = false;
+    const captured = query;
+    const timer = window.setTimeout(() => {
+      setNativeLex((s) => ({ ...s, loading: true }));
+      void searchNativeLexicon(captured, 120, false).then((hits) => {
+        if (!cancelled) setNativeLex({ key: captured, hits, loading: false });
+      });
+    }, 180);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [scope, query]);
 
-  const filtered = useMemo(() => {
+  const posOptions = useMemo(() => {
+    const source =
+      scope === 'all'
+        ? [...snapshot.lexicon.map((e) => e.pos), 'Preposição', 'Partícula', 'Advérbio', 'Numeral']
+        : snapshot.lexicon.map((e) => e.pos);
+    return [...new Set(source)].sort((a, b) => a.localeCompare(b, 'pt'));
+  }, [scope, snapshot.lexicon]);
+
+  type BrowserRow = {
+    strongs: string;
+    lemma: string;
+    glossPt: string;
+    freqNT: number;
+    pos: string;
+    curated: boolean;
+  };
+
+  const rows: BrowserRow[] = useMemo(() => {
+    if (scope === 'all') {
+      const hits = nativeLex.key === query ? nativeLex.hits : EMPTY_LEX_HITS;
+      return hits.filter(
+        (h) =>
+          (tier === 'all' || classifyFrequencyTier(h.freqNT) === tier) &&
+          (pos === 'all' || h.pos === pos || h.pos.startsWith(pos)),
+      );
+    }
     const rawQ = query.trim();
     const q = normText(rawQ);
     const strongQ = rawQ.replace(/^[Gg]/, '');
-    return snapshot.lexicon.filter((e) => {
-      if (tier !== 'all' && classifyFrequencyTier(e.freqNT) !== tier) return false;
-      if (pos !== 'all' && e.pos !== pos) return false;
-      if (!q) return true;
-      return (
-        stripGreekDiacritics(e.lemma).includes(stripGreekDiacritics(rawQ)) ||
-        (stripGreekDiacritics(e.exampleGreek).includes(stripGreekDiacritics(rawQ)) && /[\u0370-\u03ff]/i.test(rawQ)) ||
-        normText(e.glossPt).includes(q) ||
-        normText(e.definitionPt).includes(q) ||
-        normText(e.transliteration).includes(q) ||
-        e.strongs.toLowerCase().includes(q) ||
-        (/^\d+$/.test(strongQ) && e.strongs === `G${Number.parseInt(strongQ, 10)}`)
-      );
-    });
-  }, [snapshot.lexicon, query, tier, pos]);
+    return snapshot.lexicon
+      .filter((e) => {
+        if (scope === 'srs' && !snapshot.srsCards[e.strongs]) return false;
+        if (tier !== 'all' && classifyFrequencyTier(e.freqNT) !== tier) return false;
+        if (pos !== 'all' && e.pos !== pos) return false;
+        if (!q) return true;
+        return (
+          stripGreekDiacritics(e.lemma).includes(stripGreekDiacritics(rawQ)) ||
+          (stripGreekDiacritics(e.exampleGreek).includes(stripGreekDiacritics(rawQ)) && /[\u0370-\u03ff]/i.test(rawQ)) ||
+          normText(e.glossPt).includes(q) ||
+          normText(e.definitionPt).includes(q) ||
+          normText(e.transliteration).includes(q) ||
+          e.strongs.toLowerCase().includes(q) ||
+          (/^\d+$/.test(strongQ) && e.strongs === `G${Number.parseInt(strongQ, 10)}`)
+        );
+      })
+      .map((e) => ({
+        strongs: e.strongs,
+        lemma: e.lemma,
+        glossPt: e.glossPt,
+        freqNT: e.freqNT,
+        pos: e.pos,
+        curated: e.curated !== false,
+      }));
+  }, [scope, nativeLex, query, tier, pos, snapshot.lexicon, snapshot.srsCards]);
 
-  const selected =
-    filtered.find((e) => e.strongs === selectedStrongs) ?? filtered[0];
+  const activeKey = rows.some((r) => r.strongs === selectedStrongs)
+    ? selectedStrongs
+    : (rows[0]?.strongs ?? selectedStrongs);
+
+  // Carrega detalhe completo de lemas não curados (fora do Dexie) e ocorrências reais no NT
+  useEffect(() => {
+    if (!activeKey) return;
+    let cancelled = false;
+    if (!snapshot.lexicon.some((e) => e.strongs === activeKey)) {
+      void getNativeLexiconEntry(activeKey).then((entry) => {
+        if (!cancelled) setLoadedEntry({ strongs: activeKey, entry });
+      });
+    }
+    void getNativeStrongsOccurrences(activeKey, 3).then((hits) => {
+      if (!cancelled) setOccState({ strongs: activeKey, hits });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeKey, snapshot.lexicon]);
+
+  const selected: LexiconEntry | undefined =
+    snapshot.lexicon.find((e) => e.strongs === activeKey) ??
+    (loadedEntry.strongs === activeKey ? (loadedEntry.entry ?? undefined) : undefined);
+
   const selectedCard = selected ? snapshot.srsCards[selected.strongs] : undefined;
+  const occurrences = occState.strongs === activeKey ? occState.hits : EMPTY_OCCS;
+  const totalLabel =
+    scope === 'all' ? '5.332 Strong no NT' : scope === 'srs' ? `${Object.keys(snapshot.srsCards).length} no baralho` : `${snapshot.lexicon.length} curados PT`;
+
+  const addSelectedToSrs = async () => {
+    if (!selected || selectedCard) return;
+    const card = await repo.addWordToSrs({
+      lemma: selected.lemma,
+      strongs: selected.strongs,
+      glossPt: selected.glossPt,
+      lexiconDef: selected.definitionPt,
+      pos: selected.pos,
+      freqNT: selected.freqNT,
+      surface: selected.exampleGreek || selected.lemma,
+      exampleRef: selected.exampleRef,
+    });
+    if (card) {
+      setJustAdded(card.strongs);
+      window.setTimeout(() => setJustAdded(null), 1800);
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -384,7 +502,11 @@ function LexiconBrowser() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Pesquisar lema, glosa, transliteração ou Strong (ex.: logos, graça, 5485)…"
+            placeholder={
+              scope === 'all'
+                ? 'Pesquisar nos 5.332 Strong (grego c/ ou sem acentos, PT, EN, G5443)…'
+                : 'Pesquisar lema, glosa PT, transliteração ou Strong (ex.: logos, graça, 5485)…'
+            }
             aria-label="Pesquisar no léxico Strong"
             className="w-full min-h-12 rounded-xl border border-line bg-card pl-10 pr-3 text-sm text-fg focus:border-burgundy dark:focus:border-gold focus:outline-none"
           />
@@ -400,6 +522,28 @@ function LexiconBrowser() {
             <option key={p} value={p}>{p}</option>
           ))}
         </select>
+      </div>
+
+      <div className="inline-flex flex-wrap rounded-xl border border-line p-1 bg-card gap-1">
+        {(
+          [
+            { id: 'curated', label: `Curado em PT (${snapshot.lexicon.filter((e) => e.curated !== false).length})` },
+            { id: 'all', label: 'NT completo (5.332)' },
+            { id: 'srs', label: `No meu baralho (${Object.keys(snapshot.srsCards).length})` },
+          ] as const
+        ).map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={scope === s.id}
+            onClick={() => setScope(s.id)}
+            className={`min-h-9 rounded-lg px-3 text-xs font-bold ${
+              scope === s.id ? 'bg-burgundy text-parchment dark:bg-gold dark:text-navy' : 'text-muted hover:text-fg'
+            }`}
+          >
+            {s.label}
+          </button>
+        ))}
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto pb-1">
@@ -422,12 +566,15 @@ function LexiconBrowser() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-4 items-start">
         <Card className="overflow-hidden">
-          <div className="px-4 py-2.5 bg-card-alt/30 border-b border-line text-xs font-semibold text-muted">
-            {filtered.length} de {snapshot.lexicon.length} lemas Strong
+          <div className="px-4 py-2.5 bg-card-alt/30 border-b border-line flex items-center justify-between text-xs font-semibold text-muted">
+            <span>
+              {rows.length} resultado(s) · {totalLabel}
+            </span>
+            {scope === 'all' && nativeLex.loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           </div>
           <div className="max-h-[56dvh] overflow-y-auto divide-y divide-line">
-            {filtered.map((e) => {
-              const active = selected?.strongs === e.strongs;
+            {rows.map((e) => {
+              const active = activeKey === e.strongs;
               const card = snapshot.srsCards[e.strongs];
               return (
                 <button
@@ -440,9 +587,10 @@ function LexiconBrowser() {
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="flex items-baseline gap-2">
+                    <div className="flex items-center gap-2">
                       <span className="font-greek text-2xl font-bold text-fg">{e.lemma}</span>
                       <span className="font-mono text-[10px] text-muted">{e.strongs}</span>
+                      {!e.curated && <span className="text-[9px] uppercase font-bold text-muted border border-line rounded px-1">EN</span>}
                     </div>
                     <p className="text-xs text-muted truncate">{e.glossPt}</p>
                   </div>
@@ -450,6 +598,8 @@ function LexiconBrowser() {
                     <span className="block font-mono text-[11px] text-fg">{e.freqNT}×</span>
                     {card?.lastReviewed ? (
                       <span className="text-[10px] text-success dark:text-emerald-300 font-semibold">rep {card.repetitions}</span>
+                    ) : card ? (
+                      <span className="text-[10px] text-burgundy dark:text-gold font-semibold">SM-2</span>
                     ) : (
                       <span className="text-[10px] text-muted">novo</span>
                     )}
@@ -457,8 +607,10 @@ function LexiconBrowser() {
                 </button>
               );
             })}
-            {filtered.length === 0 && (
-              <p className="p-6 text-sm text-muted text-center">Nenhum lema corresponde aos filtros.</p>
+            {rows.length === 0 && (
+              <p className="p-6 text-sm text-muted text-center">
+                {scope === 'all' && nativeLex.loading ? 'A pesquisar no SQLite…' : 'Nenhum lema corresponde aos filtros.'}
+              </p>
             )}
           </div>
         </Card>
@@ -484,12 +636,19 @@ function LexiconBrowser() {
             </div>
 
             <div className="flex flex-wrap gap-1.5">
+              {selected.curated !== false ? (
+                <Pill tone="success">Curado em português</Pill>
+              ) : (
+                <Pill tone="neutral">Base Strong/Dodson (EN) — curadoria PT pendente</Pill>
+              )}
               <Pill tone="gold">{getTierLabel(classifyFrequencyTier(selected.freqNT))}</Pill>
               {selected.root && <Pill tone="neutral">Raiz: {selected.root}</Pill>}
               {selectedCard?.lastReviewed ? (
                 <Pill tone="success">SM-2: rep {selectedCard.repetitions} · EF {selectedCard.easeFactor.toFixed(2)}</Pill>
+              ) : selectedCard ? (
+                <Pill tone="burgundy">No baralho SM-2 (novo)</Pill>
               ) : (
-                <Pill tone="neutral">Ainda não revisto</Pill>
+                <Pill tone="neutral">Fora do seu baralho</Pill>
               )}
             </div>
 
@@ -498,17 +657,43 @@ function LexiconBrowser() {
               <p className="text-sm text-fg/90 leading-relaxed mt-1">{selected.definitionPt}</p>
             </div>
 
-            <div className="rounded-xl border border-line bg-parchment-card dark:bg-navy p-4">
-              <p className="text-xs font-bold text-burgundy dark:text-gold">{selected.exampleRef}</p>
-              <p className="font-greek text-2xl text-fg mt-1">{selected.exampleGreek}</p>
+            <div className="rounded-xl border border-line bg-parchment-card dark:bg-navy p-4 space-y-2">
+              <p className="text-xs font-bold text-burgundy dark:text-gold">Primeira ocorrência · {selected.exampleRef}</p>
+              <p className="font-greek text-xl text-fg">{selected.exampleGreek}</p>
+              {occurrences.length > 0 && (
+                <div className="pt-2 border-t border-line space-y-1">
+                  <p className="text-[11px] font-semibold text-muted">Ocorrências reais no NT ({selected.freqNT}× no total):</p>
+                  {occurrences.map((o) => (
+                    <Link
+                      key={o.id}
+                      to={`/traducao?verso=${encodeURIComponent(o.id)}`}
+                      className="block rounded-lg px-2 py-1.5 hover:bg-black/5 dark:hover:bg-white/5"
+                    >
+                      <span className="block text-[11px] font-bold text-fg">{o.refLabel}</span>
+                      <span className="block font-greek text-sm text-muted truncate">{o.greekText}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-2">
+              {justAdded === selected.strongs ? (
+                <Pill tone="success" className="min-h-10 px-3">
+                  <Check className="h-3.5 w-3.5" /> Adicionado ao SM-2!
+                </Pill>
+              ) : (
+                !selectedCard && (
+                  <PrimaryButton className="min-h-10 text-xs" onClick={() => void addSelectedToSrs()}>
+                    <BookmarkPlus className="h-3.5 w-3.5" /> Adicionar ao SM-2
+                  </PrimaryButton>
+                )
+              )}
               <Link
                 to={`/traducao?q=${encodeURIComponent(selected.strongs)}`}
                 className="tap-target inline-flex items-center rounded-xl border border-line px-4 text-xs font-semibold text-fg hover:border-burgundy/50"
               >
-                Ver no corpus →
+                Ver todas no NT →
               </Link>
             </div>
           </Card>

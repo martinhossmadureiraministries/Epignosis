@@ -2,8 +2,8 @@
   "name": "Epignósis Koiné — Grego Bíblico & Exegese",
   "shortName": "Epignósis Koiné",
   "applicationId": "ao.martinhossmadureira.epignosiskoine",
-  "version": "1.0.1",
-  "description": "Currículo filológico de Grego Koiné em 5 níveis (NT, LXX e Pais Apostólicos), arena de jogos morfológicos, leitor interlinear SBLGNT e vocabulário SM-2 Strong. 100% local-first: PWA offline e app Android via Capacitor 8.",
+  "version": "1.1.0",
+  "description": "Currículo filológico de Grego Koiné em 5 níveis, Novo Testamento Grego completo (SBLGNT + MorphGNT, 27 livros offline em SQLite FTS5), 14 jogos morfológicos e vocabulário SM-2 Strong. App Android nativa 100% local-first via Capacitor 8.",
   "author": "Martin Hoss Madureira Ministries",
   "license": "Apache-2.0 (código) — ver NOTICE.md para textos, fontes e marca",
   "requestFramePermissions": []

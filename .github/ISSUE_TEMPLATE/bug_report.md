@@ -1,20 +1,24 @@
 ---
 name: Relatar um erro (Bug Report)
-about: Reporte problemas de interface, morfologia grega, sincronização Firebase ou PWA offline
+about: Reporte problemas de interface, morfologia grega, léxico, jogos, offline IndexedDB/SQLite ou app Android
 title: '[Bug]: '
 labels: bug
 ---
 
 ## Descrição do problema
-Explique claramente o que aconteceu e o que você esperava que acontecesse.
+Explique claramente o que aconteceu e o que esperava que acontecesse.
 
 ## Passos para reproduzir
-1. Acesse a rota (ex.: `/dashboard`, `/curso`, `/laboratorio/vocabulario-sm2`)
+1. Abra a rota ou aba (ex.: Início, `/licoes`, `/jogos`, Vocabulário → Dicionário Strong, Tradução às Cegas)
 2. Execute a ação...
 3. Veja o erro...
 
 ## Ambiente
-- Dispositivo / Sistema (Android, iOS, Windows, macOS, Linux):
-- Navegador (Chrome, Safari, Firefox, Edge):
-- Modo de execução (Navegador ou PWA instalado offline):
-- Logado com Firebase Google Auth? (Sim / Não):
+- Versão da app (Definições → Licenças, ex.: v1.1.0):
+- Dispositivo / Sistema (modelo Android + versão API, ex.: Samsung Galaxy A14 · Android 14):
+- Modo de execução (APK Android nativo / Preview web de desenvolvimento):
+- Corpus SQLite disponível em Definições? (schema v2 · 5.332 lemas · 7.927 versículos / Não):
+- Atualizou de uma versão anterior (ex.: v1.0.1 → v1.1.0) ou instalação limpa?
+
+## Evidências e logs
+Cole capturas de ecrã, mensagem de erro exibida (ex.: "Erro na base de dados local: ...") ou `adb logcat` relevante (sem dados pessoais).

@@ -118,8 +118,11 @@ const ALL_TABLES = (target: EpignosisDB) => [
 export class DexieProgressRepository implements ProgressRepository {
   constructor(private readonly target: EpignosisDB = db) {}
 
+  /**
+   * Leitura ESTRITAMENTE read-only: é chamada dentro de Dexie liveQuery(), que proíbe
+   * transações 'rw'. O seed corre ANTES da subscrição em ProgressProvider (e nos métodos de escrita).
+   */
   async loadSnapshot(): Promise<ProgressSnapshot> {
-    await ensureDatabaseSeeded(this.target);
     return this.target.transaction('r', ALL_TABLES(this.target), async () => {
       const [verses, lexicon, srsCards, lessons, blinds, games, activity, challenges, stats] =
         await Promise.all([

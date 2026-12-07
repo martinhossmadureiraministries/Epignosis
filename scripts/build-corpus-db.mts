@@ -1,17 +1,53 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
-import { INITIAL_LEXICON } from '../src/data/lexiconData';
+import { CURATED_LEXICON, CURATED_BY_STRONGS, uncuratedToLexiconEntry } from '../src/data/curatedLexicon';
+import { getBookByOrder, makeVerseId } from '../src/data/ntBooks';
 import { SBLGNT_CORPUS } from '../src/data/sblgntCorpus';
 import { stripGreekDiacritics } from '../src/lib/greekPhonetics';
+import { decodeMorphCode } from '../src/lib/morphGntParser';
 
 const OUT_DIR = 'dist-corpus';
 const OUT_DB = `${OUT_DIR}/epignosis_corpus.db`;
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
+
+interface StrongMetaJson {
+  s: string;
+  l: string;
+  p: string;
+  f: number;
+  g: string;
+  t: string;
+  c?: string;
+  m?: string;
+  er: string;
+  eg: string;
+}
+
+type CompactToken = [surface: string, strongsNum: number, morphCode: string];
+type CompactVerse = [bookOrder: number, chapter: number, verse: number, greek: string, tokens: CompactToken[], sigla: 0 | 1];
 
 async function main(): Promise<void> {
   await mkdir(OUT_DIR, { recursive: true });
   await rm(OUT_DB, { force: true });
+
+  const strongsMeta = JSON.parse(
+    await readFile('src/data/generated/strongsIndex.json', 'utf8'),
+  ) as Record<string, StrongMetaJson>;
+  const compactVerses = JSON.parse(
+    await readFile('src/data/generated/ntCompactCorpus.json', 'utf8'),
+  ) as CompactVerse[];
+
+  const annotatedById = new Map(SBLGNT_CORPUS.map((v) => [v.id, v]));
+
+  // Léxico completo: 546 curados em PT + 4.786 entradas base (Strong/Dodson EN) = 5.332 Strong
+  const allLexicon = [
+    ...CURATED_LEXICON,
+    ...Object.values(strongsMeta)
+      .filter((m) => !CURATED_BY_STRONGS.has(m.s))
+      .map(uncuratedToLexiconEntry),
+  ];
+  const lexByStrongs = new Map(allLexicon.map((e) => [e.strongs, e]));
 
   const db = new DatabaseSync(OUT_DB);
   try {
@@ -36,6 +72,7 @@ async function main(): Promise<void> {
         definition_pt TEXT NOT NULL,
         pos TEXT NOT NULL,
         freq_nt INTEGER NOT NULL CHECK (freq_nt >= 1),
+        curated INTEGER NOT NULL DEFAULT 0 CHECK (curated IN (0, 1)),
         root TEXT,
         example_ref TEXT NOT NULL,
         example_greek TEXT NOT NULL
@@ -53,35 +90,30 @@ async function main(): Promise<void> {
         greek_text TEXT NOT NULL,
         literal_pt TEXT NOT NULL,
         almeida_pt TEXT NOT NULL,
-        notes_pt TEXT
+        notes_pt TEXT,
+        has_textual_sigla INTEGER NOT NULL DEFAULT 0 CHECK (has_textual_sigla IN (0, 1))
       ) STRICT;
 
+      -- Normalizado: lema/frequência/glossa vivem em lexicon (por Strong); parsing deriva de (pos_code, morph_code).
       CREATE TABLE tokens (
         id INTEGER PRIMARY KEY,
         verse_id TEXT NOT NULL REFERENCES verses(id) ON DELETE CASCADE,
         token_index INTEGER NOT NULL,
         surface TEXT NOT NULL,
-        lemma TEXT NOT NULL,
-        lemma_unaccented TEXT NOT NULL,
         morph_code TEXT NOT NULL,
-        pos TEXT NOT NULL,
-        parsing_label TEXT NOT NULL,
+        pos_code TEXT NOT NULL,
         strongs TEXT NOT NULL REFERENCES lexicon(strongs),
-        freq_nt INTEGER NOT NULL,
-        gloss_pt TEXT NOT NULL,
-        lexicon_def TEXT NOT NULL,
         UNIQUE (verse_id, token_index)
       ) STRICT;
 
       CREATE INDEX idx_verses_canonical ON verses (corpus_id, book_order, chapter, verse);
       CREATE INDEX idx_verses_book_chapter ON verses (corpus_id, book_order, chapter);
       CREATE INDEX idx_tokens_strongs ON tokens (strongs);
-      CREATE INDEX idx_tokens_lemma ON tokens (lemma_unaccented);
       CREATE INDEX idx_tokens_morph ON tokens (morph_code);
+      CREATE INDEX idx_tokens_pos ON tokens (pos_code);
       CREATE INDEX idx_lexicon_freq ON lexicon (freq_nt DESC);
+      CREATE INDEX idx_lexicon_curated_freq ON lexicon (curated, freq_nt DESC);
 
-      -- unicode61 não remove diacríticos politónicos gregos (U+0313/0314/0342/0345);
-      -- indexamos lado a lado a forma NFC original e a forma sem diacríticos.
       CREATE VIRTUAL TABLE lexicon_fts USING fts5(
         strongs UNINDEXED,
         lemma,
@@ -107,108 +139,103 @@ async function main(): Promise<void> {
     insertMeta.run('schema_version', String(SCHEMA_VERSION));
     insertMeta.run('app', 'Epignósis Koiné');
     insertMeta.run('built_at', new Date().toISOString());
-    insertMeta.run('nt_source', 'SBLGNT (Society of Biblical Literature / Logos Bible Software) — ver NOTICE.md');
-    insertMeta.run('translation_source', 'Almeida (Domínio Público) + traduções literais próprias');
+    insertMeta.run(
+      'nt_source',
+      'SBLGNT (SBL/Logos) + MorphGNT v6.12 (CC BY-SA 3.0) + Strong 1890 (PD) + TAGNT Tyndale/STEPBible (CC BY 4.0) — ver NOTICE.md',
+    );
+    insertMeta.run('translation_source', 'Traduções literais e notas exegéticas próprias (pt-PT); glossas curadas em português.');
+    insertMeta.run('curated_lexicon_count', String(CURATED_LEXICON.length));
 
     const insertLex = db.prepare(`
       INSERT INTO lexicon (
         strongs, lemma, lemma_unaccented, transliteration, gloss_pt, definition_pt,
-        pos, freq_nt, root, example_ref, example_greek
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        pos, freq_nt, curated, root, example_ref, example_greek
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     const insertFtsLex = db.prepare(
       'INSERT INTO lexicon_fts (strongs, lemma, lemma_unaccented, transliteration, gloss_pt, definition_pt) VALUES (?, ?, ?, ?, ?, ?)',
     );
 
-    for (const e of INITIAL_LEXICON) {
+    for (const e of allLexicon) {
+      const unacc = stripGreekDiacritics(e.lemma);
       insertLex.run(
         e.strongs,
         e.lemma,
-        stripGreekDiacritics(e.lemma),
+        unacc,
         e.transliteration,
         e.glossPt,
         e.definitionPt,
         e.pos,
         e.freqNT,
+        e.curated === false ? 0 : 1,
         e.root ?? null,
         e.exampleRef,
         e.exampleGreek,
       );
-      insertFtsLex.run(
-        e.strongs,
-        e.lemma,
-        stripGreekDiacritics(e.lemma),
-        e.transliteration,
-        e.glossPt,
-        e.definitionPt,
-      );
+      insertFtsLex.run(e.strongs, e.lemma, unacc, e.transliteration, e.glossPt, e.definitionPt);
     }
 
     const insertVerse = db.prepare(`
       INSERT INTO verses (
         id, corpus_id, versification, book, book_order, chapter, verse, ref_label,
-        greek_text, literal_pt, almeida_pt, notes_pt
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        greek_text, literal_pt, almeida_pt, notes_pt, has_textual_sigla
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     const insertFtsVerse = db.prepare(
       'INSERT INTO verses_fts (id, greek_text, greek_unaccented, almeida_pt) VALUES (?, ?, ?, ?)',
     );
     const insertToken = db.prepare(`
-      INSERT INTO tokens (
-        verse_id, token_index, surface, lemma, lemma_unaccented, morph_code,
-        pos, parsing_label, strongs, freq_nt, gloss_pt, lexicon_def
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO tokens (verse_id, token_index, surface, morph_code, pos_code, strongs)
+      VALUES (?, ?, ?, ?, ?, ?)
     `);
 
-    const knownStrongs = new Set(INITIAL_LEXICON.map((e) => e.strongs));
-    // Tokens que usam forma alternativa ('ὁ' em vez de 'ὁ, ἡ, τό') partilham G3588
-    knownStrongs.add('G3588');
-
+    const siglaNote = 'O SBLGNT assinala neste versículo sinais de aparato crítico (variante textual de leitura incerta).';
     let tokenCount = 0;
-    for (const v of SBLGNT_CORPUS) {
-      const corpusId = v.corpusId ?? 'nt';
-      const versification = v.versification ?? 'mt';
-      insertVerse.run(
-        v.id,
-        corpusId,
-        versification,
-        v.book,
-        v.bookOrder,
-        v.chapter,
-        v.verse,
-        v.refLabel,
-        v.greekText,
-        v.literalPt,
-        v.almeidaPt,
-        v.notesPt ?? null,
-      );
-      insertFtsVerse.run(v.id, v.greekText, stripGreekDiacritics(v.greekText), v.almeidaPt);
 
-      v.tokens.forEach((t, idx) => {
-        if (!knownStrongs.has(t.strongs)) {
-          throw new Error(`Token ${t.lemma} (${t.strongs}) em ${v.id} não existe no léxico (FK falharia).`);
+    for (const [bookOrder, chapter, verse, greekText, toks, sigla] of compactVerses) {
+      const book = getBookByOrder(bookOrder);
+      if (!book) throw new Error(`Livro ${bookOrder} não existe no catálogo.`);
+      const id = makeVerseId(book.code, chapter, verse);
+      const annotated = annotatedById.get(id);
+      const refLabel = annotated?.refLabel ?? `${book.name} ${chapter}:${verse}`;
+      const literalPt = annotated?.literalPt ?? '';
+      const almeidaPt = annotated?.almeidaPt ?? '';
+      const notesPt =
+        annotated?.notesPt ?? (sigla ? siglaNote : null);
+
+      insertVerse.run(
+        id,
+        'nt',
+        'mt',
+        book.name,
+        bookOrder,
+        chapter,
+        verse,
+        refLabel,
+        greekText,
+        literalPt,
+        almeidaPt,
+        notesPt,
+        sigla,
+      );
+      insertFtsVerse.run(id, greekText, stripGreekDiacritics(greekText), almeidaPt);
+
+      toks.forEach(([surface, sNum, morphCode], idx) => {
+        const strongs = `G${sNum}`;
+        const lex = lexByStrongs.get(strongs);
+        if (!lex) throw new Error(`Strong ${strongs} em ${id}#${idx} não existe no léxico (FK falharia).`);
+        const posCode = strongsMeta[strongs].p;
+        // Valida no build que todos os códigos decodificam antes de empacotar
+        if (!decodeMorphCode(posCode, morphCode)) {
+          throw new Error(`MorphCode indecodificável em ${id}#${idx}: ${posCode} ${morphCode}`);
         }
-        insertToken.run(
-          v.id,
-          idx,
-          t.surface,
-          t.lemma,
-          stripGreekDiacritics(t.lemma),
-          t.morphCode,
-          t.pos,
-          t.parsingLabel,
-          t.strongs,
-          t.freqNT,
-          t.glossPt,
-          t.lexiconDef,
-        );
+        insertToken.run(id, idx, surface, morphCode, posCode, strongs);
         tokenCount++;
       });
     }
 
     db.exec('COMMIT;');
 
-    // Validação de integridade e teste real de busca FTS5 sem acentos
     const integrity = db.prepare('PRAGMA integrity_check;').get() as { integrity_check: string };
     if (integrity.integrity_check !== 'ok') {
       throw new Error(`Falha no PRAGMA integrity_check: ${integrity.integrity_check}`);
@@ -223,12 +250,23 @@ async function main(): Promise<void> {
     if (ftsHit?.strongs !== 'G3056') {
       throw new Error(`FTS5 sem acentos falhou para 'λογος': ${JSON.stringify(ftsHit)}`);
     }
+    const verseHit = db
+      .prepare(
+        `SELECT v.id FROM verses_fts f JOIN verses v ON v.id = f.id
+         WHERE verses_fts MATCH '"αρχη"* AND "λογος"*'
+         ORDER BY v.book_order, v.chapter, v.verse LIMIT 1`,
+      )
+      .get() as { id: string } | undefined;
+    if (verseHit?.id !== 'JHN.1.1') {
+      throw new Error('FTS5 de versículos sem acentos falhou para ἀρχῇ + λόγος.');
+    }
 
-    db.exec('VACUUM;');
     db.exec('PRAGMA optimize;');
+    db.exec('VACUUM;');
 
     console.log(
-      `Corpus DB gerado: ${INITIAL_LEXICON.length} lemas, ${SBLGNT_CORPUS.length} versículos, ${tokenCount} tokens. integrity_check=ok, FK=ok, FTS5('λογος')=${ftsHit.strongs}`,
+      `Corpus DB v${SCHEMA_VERSION}: ${allLexicon.length} lemas (${CURATED_LEXICON.length} curados PT), ${compactVerses.length} versículos, ${tokenCount} tokens. ` +
+        `integrity=ok, FK=ok, FTS5 léxico=${ftsHit.strongs}, FTS5 versos=${verseHit.id}`,
     );
   } finally {
     db.close();
@@ -244,8 +282,10 @@ async function main(): Promise<void> {
         schemaVersion: SCHEMA_VERSION,
         bytes: bytes.byteLength,
         sha256,
-        lexiconEntries: INITIAL_LEXICON.length,
-        verses: SBLGNT_CORPUS.length,
+        lexiconEntries: lexByStrongs.size,
+        curatedLexiconEntries: CURATED_LEXICON.length,
+        verses: compactVerses.length,
+        tokens: compactVerses.reduce((n, v) => n + v[4].length, 0),
       },
       null,
       2,

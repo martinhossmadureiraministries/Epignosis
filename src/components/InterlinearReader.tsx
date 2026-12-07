@@ -177,13 +177,16 @@ export function InterlinearReader({
               <p className="text-fg font-semibold mt-1">{selectedToken.parsingLabel || decodeMorphCode(selectedToken.pos, selectedToken.morphCode)}</p>
               {selectedToken.morphCode && (
                 <p className="font-mono text-[11px] text-muted mt-1">
-                  MorphGNT: {selectedToken.pos}-{selectedToken.morphCode}
+                  MorphGNT: {selectedToken.morphCode}
                 </p>
               )}
             </div>
             <div className="rounded-xl bg-black/[0.03] dark:bg-white/5 p-3">
               <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
                 Léxico · {selectedToken.freqNT}× no NT
+                {selectedToken.lexiconDef.startsWith('[Base') && (
+                  <Pill tone="neutral" className="ml-2">Base EN</Pill>
+                )}
               </p>
               <p className="text-fg font-semibold mt-1">{selectedToken.glossPt}</p>
               {selectedToken.lexiconDef && (
@@ -198,18 +201,27 @@ export function InterlinearReader({
       <div className="border-t border-line divide-y divide-line">
         <details className="group">
           <summary className="min-h-11 cursor-pointer list-none flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold text-burgundy dark:text-gold">
-            <span>Tradução interlinear literal (PT)</span>
+            <span>{verse.literalPt ? 'Tradução interlinear literal (PT)' : 'Glossa palavra a palavra (PT)'}</span>
             <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
           </summary>
-          <p className="px-4 pb-3 text-sm text-fg/90 leading-relaxed">{verse.literalPt}</p>
+          <p className="px-4 pb-3 text-sm text-fg/90 leading-relaxed">
+            {verse.literalPt || verse.tokens.map((t) => t.glossPt).join(' · ')}
+          </p>
+          {!verse.literalPt && (
+            <p className="px-4 pb-3 text-[11px] text-muted">
+              Versículo integral do SBLGNT sem tradução editorial própria: confronte a ordem grega com as glossas e a análise morfológica.
+            </p>
+          )}
         </details>
-        <details className="group">
-          <summary className="min-h-11 cursor-pointer list-none flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold text-muted">
-            <span>Almeida (domínio público) — para comparação</span>
-            <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
-          </summary>
-          <p className="px-4 pb-3 text-sm text-muted leading-relaxed italic">“{verse.almeidaPt}”</p>
-        </details>
+        {verse.almeidaPt && (
+          <details className="group">
+            <summary className="min-h-11 cursor-pointer list-none flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold text-muted">
+              <span>Almeida (domínio público) — para comparação</span>
+              <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
+            </summary>
+            <p className="px-4 pb-3 text-sm text-muted leading-relaxed italic">“{verse.almeidaPt}”</p>
+          </details>
+        )}
         {verse.notesPt && (
           <details className="group">
             <summary className="min-h-11 cursor-pointer list-none flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-bold text-muted">

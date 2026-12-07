@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import Dexie from 'dexie';
 import { INITIAL_LEXICON } from '../data/lexiconData';
+import { CURATED_LEXICON } from '../data/curatedLexicon';
 import { SBLGNT_CORPUS } from '../data/sblgntCorpus';
 import { ensureDatabaseSeeded, EpignosisDB } from './koineDb';
 
@@ -115,23 +116,29 @@ test('Dexie v2 -> v6 preserva progresso, traduções, jogos e unifica cartões p
   // Tabelas temporárias não podem permanecer no schema final
   assert.equal(db.tables.some((t) => t.name.startsWith('_legacy')), false);
 
-  // Seed deve cobrir todo o léxico unificado e todo o corpus
-  assert.equal(await db.lexicon.count(), INITIAL_LEXICON.length);
+  // Seed cobre os 546 lemas curados em PT; os 7.927 versículos NUNCA entram no Dexie
+  assert.equal(await db.lexicon.count(), CURATED_LEXICON.length);
   assert.equal(await db.verses.count(), SBLGNT_CORPUS.length);
-  assert.equal(await db.srsCards.count(), INITIAL_LEXICON.length);
+  assert.equal(await db.srsCards.count(), CURATED_LEXICON.length);
 
   db.close();
 });
 
-test('Dexie v6 em instalação nova é idempotente e não duplica seeds', async () => {
+test('Dexie v7 em instalação nova é idempotente: 546 curados PT com frequência real e apenas 15 versículos no Dexie', async () => {
   const name = uniqueName();
   const db = new EpignosisDB(name);
   await ensureDatabaseSeeded(db);
   await ensureDatabaseSeeded(db);
 
-  assert.equal(await db.lexicon.count(), INITIAL_LEXICON.length);
+  assert.equal(CURATED_LEXICON.length, 546);
+  assert.equal(await db.lexicon.count(), CURATED_LEXICON.length);
   assert.equal(await db.verses.count(), SBLGNT_CORPUS.length);
-  assert.equal(await db.srsCards.count(), INITIAL_LEXICON.length);
+  assert.equal(await db.srsCards.count(), CURATED_LEXICON.length);
+
+  // Frequência real contada nos 137.554 tokens do SBLGNT/MorphGNT
+  assert.equal((await db.lexicon.get('G3588'))?.freqNT, 19769);
+  assert.equal((await db.lexicon.get('G2532'))?.freqNT, 8973);
+  assert.equal((await db.lexicon.get('G3056'))?.freqNT, 330);
 
   const sampleVerse = await db.verses.get('JHN.1.1');
   assert.ok(sampleVerse);
@@ -139,6 +146,61 @@ test('Dexie v6 em instalação nova é idempotente e não duplica seeds', async 
     assert.match(token.strongs, /^G[0-9]{1,5}$/);
     assert.ok(await db.lexicon.get(token.strongs), `Token ${token.lemma} (${token.strongs}) deve ter entrada léxica`);
   }
+
+  db.close();
+});
+
+test('Upgrade v6 (v1.0.1) -> v7 (v1.1.0) preserva SM-2 existente e adiciona os 455 novos lemas curados', async () => {
+  const name = uniqueName();
+  const old = new Dexie(name);
+  old.version(6).stores({
+    lexicon: '&strongs, lemma, freqNT',
+    srsCards: '&strongs, lemma, nextReview, repetitions',
+    verses: 'id, corpusId, bookOrder, chapter, verse, [bookOrder+chapter+verse]',
+  });
+  await old.open();
+  await old.table('lexicon').bulkPut(INITIAL_LEXICON);
+  await old.table('srsCards').put({
+    strongs: 'G3056',
+    lemma: 'λόγος',
+    nextReview: 123456,
+    repetitions: 7,
+    interval: 42,
+    easeFactor: 2.1,
+    lapses: 1,
+    lastReviewed: 111111,
+  });
+  await old.table('srsCards').put({
+    strongs: 'G6075', // hapax não curado adicionado manualmente pelo aluno na v1.0.1
+    lemma: 'προσαίτης-teste',
+    nextReview: 999,
+    repetitions: 2,
+    interval: 6,
+    easeFactor: 2.5,
+    lapses: 0,
+    lastReviewed: 555,
+  });
+  old.close();
+
+  const db = new EpignosisDB(name);
+  await ensureDatabaseSeeded(db);
+
+  assert.equal(await db.lexicon.count(), CURATED_LEXICON.length);
+  // 546 curados + 1 cartão manual extra do aluno = 547 cartões
+  assert.equal(await db.srsCards.count(), CURATED_LEXICON.length + 1);
+
+  const logos = await db.srsCards.get('G3056');
+  assert.equal(logos?.repetitions, 7, 'repetitions do aluno intactas');
+  assert.equal(logos?.interval, 42, 'interval do aluno intacto');
+  assert.equal(logos?.easeFactor, 2.1, 'easeFactor do aluno intacto');
+  assert.equal(logos?.nextReview, 123456);
+
+  const manual = await db.srsCards.get('G6075');
+  assert.equal(manual?.repetitions, 2, 'cartão manual não curado preservado');
+
+  const agape = await db.lexicon.get('G26');
+  assert.equal(agape?.curated, true);
+  assert.equal(agape?.freqNT, 116);
 
   db.close();
 });

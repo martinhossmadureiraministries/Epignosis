@@ -13,7 +13,6 @@ import {
   UserRound,
 } from 'lucide-react';
 import {
-  BrowserRouter,
   HashRouter,
   Navigate,
   NavLink,
@@ -25,7 +24,6 @@ import {
 import CourseView from './components/CourseView';
 import DashboardView from './components/DashboardView';
 import GamesHubView from './components/GamesHubView';
-import { OfflineIndicator, PWAInstallButton } from './components/PWAControls';
 import TranslationLabView from './components/TranslationLabView';
 import { BrandMark } from './components/ui/primitives';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext';
@@ -34,7 +32,6 @@ import { ProgressProvider, useProgress } from './hooks/useProgress';
 import { calculateStreak } from './lib/dashboardMetrics';
 import { initializeNativeShell, useNativeAppShell } from './native/appShell';
 import { useKeepAwake } from './native/keepAwake';
-import { isNativeApp } from './native/platform';
 import PlacementTestPage from './pages/PlacementTestPage';
 import ProfilePage from './pages/ProfilePage';
 import SettingsPage from './pages/SettingsPage';
@@ -170,7 +167,7 @@ function AppShell() {
             </div>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <PWAInstallButton compact />
+            <span className="text-[11px] font-semibold text-on-dark-muted">NT Grego completo offline</span>
             <button
               type="button"
               onClick={() => updateSetting('theme', resolvedDark ? 'light' : 'dark')}
@@ -287,8 +284,6 @@ function AppShell() {
           </div>
         </nav>
       </div>
-
-      <OfflineIndicator />
     </div>
   );
 }
@@ -308,17 +303,15 @@ function LinkToXp({ xp }: { xp: number }) {
 
 export default function App() {
   useEffect(() => {
-    void initializeNativeShell();
+    initializeNativeShell();
   }, []);
-
-  const Router = isNativeApp() ? HashRouter : BrowserRouter;
 
   return (
     <SettingsProvider>
       <ProgressProvider>
-        <Router>
+        <HashRouter>
           <AppShell />
-        </Router>
+        </HashRouter>
       </ProgressProvider>
     </SettingsProvider>
   );

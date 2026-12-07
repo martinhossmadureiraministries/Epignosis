@@ -1,21 +1,26 @@
 # Epignósis Koiné — Grego Bíblico & Exegese
 
-> **ἐπίγνωσις τῆς ἀληθείας** — Plataforma **local-first** (PWA Web + app Android nativo Capacitor 8) em português (pt-PT) para aprender a ler o Novo Testamento em Grego Koiné: do alfabeto politónico à sintaxe exegética e crítica textual, **100% offline**, sem conta obrigatória e sem Firebase.
+> **ἐπίγνωσις τῆς ἀληθείας** — Aplicação **local-first** (**Android nativo Capacitor 8**, com build web para desenvolvimento/preview) em português (pt-PT) para aprender a ler o Novo Testamento em Grego Koiné: do alfabeto politónico à sintaxe exegética e crítica textual, **100% offline**, sem conta obrigatória e sem Firebase.
 
-[![CI](https://img.shields.io/badge/CI-tsc%20%C2%B7%20eslint%20%C2%B7%2041%20testes%20%C2%B7%20build-4A0D18)](#verificação-e-ci)
+[![CI](https://img.shields.io/badge/CI-tsc%20%C2%B7%20eslint%20%C2%B7%2069%20testes%20%C2%B7%20build-4A0D18)](#desenvolvimento)
 [![Android](https://img.shields.io/badge/Android-Capacitor%208%20%C2%B7%20API%2024%E2%80%9336-2E5B3E)](./docs/ANDROID_RELEASE.md)
 [![Offline](https://img.shields.io/badge/Dados-100%25%20Local--First-7A5312)](#arquitetura-local-first)
 [![License](https://img.shields.io/badge/Código-Apache--2.0-06142E)](./LICENSE)
 
 ---
 
-## O que há de novo na v1.0.0
+## O que há de novo na v1.1.0
 
-- **Identidade Scriptorium**: paleta pergaminho `#F5EAD2` · bordô `#4A0D18` · ouro `#D4A548` · navy `#06142E`, tipografia offline (Gentium Plus com `greek-ext` politónico, Cormorant Garamond, Plus Jakarta Sans, JetBrains Mono), tema claro/escuro/sistema com contraste AA e alvos de toque ≥ 44–48 px.
-- **Remoção total do Firebase** em runtime, testes, scripts e shell Android (ficheiros antigos arquivados apenas para referência histórica em `docs/archive/firebase/`).
-- **Base de dados local Dexie v6** com migração transacional para chaves **Strong canónicas** (`G3056`, não lemas ambíguos), fusão de duplicados, deduplicação concorrente de seed e livro-razão de XP (`xpLedger`) idempotente.
-- **`react-router` v8** com 5 abas (`Início · Lições · Jogos · Vocabulário · Perfil`), `BrowserRouter` na PWA e `HashRouter` no WebView Android.
-- **Shell Android nativo** `ao.martinhossmadureira.epignosiskoine` com SQLite FTS5 imutável (read-only), edge-to-edge, botão Voltar, háptica, TTS nativo (`el-GR` + instalador de voz), notificações locais com verificação de alarme exato, keep-awake, SAF/Documentos para backups e verificador manual de atualizações.
+- **Novo Testamento Grego COMPLETO (SBLGNT + MorphGNT)**: **27 livros · 7.927 versículos · 137.554 tokens morfológicos · 5.332 códigos Strong**, importados de fontes upstream pinadas por commit (`npm run corpus:import`) com reconciliação Strong clássica/estendida via TAGNT. As 26 omissões do SBLGNT face ao TR (ex.: Jo 7:53–8:11, Mc 9:44) são sinalizadas no leitor e saltadas na navegação versículo a versículo.
+- **SQLite v2 imutável + FTS5 completo** (`26 MB` raw · `~7,9 MiB` comprimido no APK): tokens normalizados por chave estrangeira (`morph_code`), índice `verses_fts` com grego original e coluna `greek_unaccented` (pesquisa sem acentos/espíritos), `has_sigla` em 4.475 versículos e metadados verificados por `manifest.json` (SHA-256).
+- **Léxico Grego–Português expandido para 5.332 lemas** (Dexie v7): **546 lemas curados em português** com frequência real no NT (91 base + todos os lemas com ≥ 26 ocorrências) e **4.786 lemas** com definição Strong/Dodson (domínio público, sinalizada na UI) até concluir a curadoria. Dicionário Strong com 3 vistas (`Curado em PT` · `NT completo` · `No meu baralho`), filtros combináveis, pesquisa com debounce e lista de ocorrências reais no NT; qualquer Strong pode ser adicionado manualmente ao SM-2 (novos cartões curados entram 10/sessão).
+- **Leitor Interlinear e Tradução às Cegas em todo o NT**: qualquer um dos 27 livros pode ser lido palavra a palavra (glossa, lema Strong, análise morfológica, áudio `el-GR` e botão `+` SM-2) e traduzido às cegas com guardar no caderno sob procura (lazy-load do corpus; nunca despeja 7.927 versículos no IndexedDB).
+- **Arena com 14 jogos jogáveis** (+6 novos sobre dados reais do NT): *Circuito das 24 Letras & Unciais* (inclui *scriptio continua*), *Trilha dos Ditongos* (próprios/impróprios com iota subscrito e diérese), *Falsos Amigos Grego–Português*, *Léxis* (Wordle grego politónico com diacríticos), *Intruso Morfológico* (validado contra o corpus completo) e *Restaurador de Manuscritos* (lacunas reais com distratares morfológicos).
+- **Foco nativo Android + arranque sem corrida**: `vite-plugin-pwa`/Service Worker removidos da distribuição (o WebView Android serve tudo localmente; o build web mantém-se para desenvolvimento/testes DOM). O `ProgressProvider` conclui o seed/migração Dexie **antes** de subscrever o `liveQuery` read-only, eliminando erros de `Readwrite transaction in liveQuery context` no arranque a frio.
+
+### Base da v1.0.x
+- Identidade *Scriptorium* (`#F5EAD2` · `#4A0D18` · `#D4A548` · `#06142E`), fontes offline (Gentium Plus politónico, Cormorant Garamond, Plus Jakarta Sans), tema claro/escuro/sistema AA e alvos ≥ 44–48 px.
+- Zero Firebase em runtime; `react-router` v8 (`HashRouter` nativo); shell Android `ao.martinhossmadureira.epignosiskoine` com edge-to-edge, botão Voltar, háptica, TTS nativo, notificações locais, SAF/Documentos para backups e verificador manual de atualizações.
 
 ---
 
@@ -32,7 +37,17 @@ Rota: `/curso/:nivelId/:moduloId/:licaoId/:passo` (`exposicao → laboratorio �
 
 Inclui **Teste de Nivelamento** (`/nivelamento`) com 10 perguntas diagnósticas (2 por nível) que recomenda o ponto de entrada. Aprovação por lição exige **≥ 70%**; **100%** concede bónus único de perfeição.
 
-### 2. Arena de Jogos (8 jogos jogáveis + 15 na rota v1.1–v1.5)
+### 2. Arena de Jogos (14 jogos jogáveis na v1.1.0)
+
+**Os 6 novos da v1.1.0 (corpus NT real):**
+- **Circuito das 24 Letras & Unciais** (`uncial_circuit`) — pares uncial ↔ minúscula + rondas de *scriptio continua* (separar palavras de versículos reais sem espaços).
+- **Trilha dos Ditongos** (`diphthong_trail`) — identificação de ditongos próprios/impróprios (`αι, ει, οι, αυ, ευ, ου, ηυ, υι, ᾳ, ῃ, ῳ`), preservando iota subscrito e diérese na divisão silábica.
+- **Falsos Amigos Grego–Português** (`false_friends`) — contrastes semânticos reais (ex.: `καιρός` ≠ cair, `πειρασμός` ≠ apenas pecado).
+- **Léxis — Palavra Grega do Dia** (`lexis`) — dedução de lemas gregos de 4–6 letras em NFC com avaliação em 2 passagens (exatos consomem inventário antes das letras presentes).
+- **Intruso Morfológico** (`intruder`) — 4 formas gregas partilham traço morfológico real (tempo/modo/caso/número/pessoa) e uma é intrusa; validado contra os 137.554 tokens do NT.
+- **Restaurador de Manuscritos** (`manuscript_restorer`) — preencher lacunas em cláusulas reais SBLGNT escolhendo entre 4 formas gregas morfologicamente plausíveis.
+
+**Clássicos (v1.0.x):**
 - **Tinta do Escriba** (`tinta`) — 6 gotas de tinta; palavras de João 1, *hapax* e resgate dos seus cartões SM-2 em risco, com ronda bónus de grafia politónica no `<GreekKeyboard />`.
 - **Caça-Palavras Morfológico** (`word_search`) — grelha 8×8 por toque início→fim (ou passo a passo em linha reta).
 - **Ordem das Palavras SBLGNT** (`word_order`) — reconstrução de cláusulas reais do NT.
@@ -44,9 +59,10 @@ Inclui **Teste de Nivelamento** (`/nivelamento`) com 10 perguntas diagnósticas 
 
 Os erros com código Strong reduzem ligeiramente a facilidade (EF − 0,10, mín. 1,30) e trazem o cartão para revisão. O catálogo completo de expansão (RPG *Guardiões da Koiné*, *Crítico do Códice*, *Cirurgia Verbal*, *Ditado Cego*, etc.) está em `src/games/registry.ts`.
 
-### 3. Leitor Interlinear, Tradução às Cegas & SM-2
-- **Interlinear SBLGNT/MorphGNT**: glossas e transliteração alternáveis; toque numa palavra para ouvir, ver lema Strong, análise morfológica real (inclui `RC`, graus comparativo/superlativo, particípios, pronomes), frequência no NT e adicionar ao SM-2. No Android, pesquisa também no **SQLite FTS5 nativo** (incluindo colunas sem diacríticos gregos).
-- **Tradução às Cegas**: guardar rascunho **não** revela o gabarito; "Revelar gabarito" é explícito; "Nova tentativa" recomeça com gabarito oculto sem duplicar XP. Importação offline de JSON MorphGNT suportada.
+### 3. Leitor Interlinear, Tradução às Cegas, Dicionário Strong & SM-2
+- **Interlinear SBLGNT/MorphGNT (27 livros completos)**: glossas e transliteração alternáveis; toque numa palavra para ouvir, ver lema Strong, análise morfológica real (inclui `RC`, graus comparativo/superlativo, particípios, pronomes), frequência no NT e adicionar ao SM-2 (`+`). No Android, pesquisa diretamente no **SQLite FTS5 nativo** (com ou sem diacríticos gregos).
+- **Dicionário Strong (`Vocabulário → Dicionário Strong`)**: 5.332 lemas com frequência real no NT, vistas `Curado em PT (546)` / `NT completo (5.332)` / `No meu baralho`, filtros por classe e faixa de frequência, ocorrências reais com salto para o leitor e botão **Adicionar ao SM-2**.
+- **Tradução às Cegas em qualquer livro do NT**: guardar rascunho **não** revela o gabarito; "Revelar gabarito" é explícito; "Nova tentativa" recomeça com gabarito oculto sem duplicar XP; versículos fora das 15 perícopes anotadas mostram tradução interlinear literal palavra a palavra como referência e podem ser guardados no caderno sob procura.
 - **SM-2 por Strong**: frente/verso Grego→PT ou PT→Grego, atalhos de teclado (`Espaço`, `1–4`), lapso reaprende em **10 minutos** (em vez de saltar 24 h), filtros por classe gramatical e 5 faixas de frequência no NT.
 - **Teclado Politónico `<GreekKeyboard />`**: 7 marcas cumulativas (espírito brando/áspero, agudo/grave/circunflexo, iota subscrito, diérese), normalização **NFC**, unciais e sigma final `ς` automático. Modo estrito por defeito, com opção de letras base em Definições.
 
@@ -70,9 +86,9 @@ Os erros com código Strong reduzem ligeiramente a facilidade (EF − 0,10, mín
    src/repositories/progressRepository.ts
                 │
                 ▼ (mutável — única fonte de verdade do progresso)
-   Dexie v6 (IndexedDB `KoineStudioOfflineDB`)   CapacitorSQLite READ-ONLY (imutável no APK)
+   Dexie v7 (IndexedDB `KoineStudioOfflineDB`)   CapacitorSQLite READ-ONLY v2 (imutável no APK)
    srsCards(&strongs) · lessonProgress ·         epignosis_corpus.db (node:sqlite + FTS5)
-   blindTranslations · gameRuns · xpLedger ·     verses · tokens · lexicon · verses_fts
+   blindTranslations · gameRuns · xpLedger ·     verses · tokens · morph_codes · lexicon · verses_fts
    dailyChallenges · dailyActivity · userStats   (nunca guarda dados do utilizador)
 ```
 
@@ -114,11 +130,12 @@ npm run verify       # typecheck + eslint + testes + build PWA
 | :--- | :--- |
 | `npm run dev` | Servidor Vite (porta 3000, `0.0.0.0`) |
 | `npm run typecheck` / `npm run lint` | `tsc --noEmit` estrito / ESLint 10 + `react-hooks` 7 |
-| `npm test` | 41 testes `node:test` via `tsx` (ortografia, fonética, MorphGNT, SM-2, métricas, jogos, currículo, diário, Dexie v6 e repositório) |
-| `npm run build` / `npm run build:native` | Build PWA (com Service Worker) / build WebView nativo (sem SW) |
-| `npm run verify` | Pipeline completo de verificação usado no CI |
-| `npm run brand:build` | Reconstrói ícones PWA/marca/hero a partir de `docs/brand/` (`sharp`) |
-| `npm run corpus:build` | Compila `dist-corpus/epignosis_corpus.db` (`node:sqlite`, FTS5, validação de FKs/integridade) |
+| `npm test` | **69 testes** `node:test` via `tsx` + loader `scripts/register-test-assets.mjs` (ortografia, fonética, MorphGNT, SM-2, XP, lógica dos 6 novos jogos, integridade do NT completo + `node:sqlite` FTS5 real, Dexie v6→v7 e testes DOM `jsdom` de `<App />` e jogos interativos completos) |
+| `npm run build` / `npm run build:native` | Build web de desenvolvimento / build WebView nativo Android |
+| `npm run verify` | Pipeline completo de verificação usado no CI (`typecheck` + `lint` + `test` + `build`) |
+| `npm run brand:build` | Reconstrói ícones de marca/hero a partir de `docs/brand/` (`sharp`) |
+| `npm run corpus:import` | Descarrega upstreams pinados (SBLGNT/MorphGNT/Strong XML/TAGNT) e gera `src/data/generated/*` |
+| `npm run corpus:build` / `npm run corpus:db` | Compila `dist-corpus/epignosis_corpus.db` **schema v2** (`node:sqlite`, FTS5 com `greek_unaccented`, FKs/integridade + `manifest.json` SHA-256) |
 | `npm run cap:sync` | Corpus + build nativo + injeção do `.db` em `dist/assets/databases` + `cap sync android` + `native:icons` |
 | `npm run assets:generate` | Ícones adaptativos e splash Android (`@capacitor/assets`) |
 | `npm run signing:setup` / `npm run signing:secrets` | Gera keystore release fora do Git / publica os 4 GitHub Secrets |
@@ -129,7 +146,7 @@ npm run verify       # typecheck + eslint + testes + build PWA
 
 Consulte o guia completo em **[`docs/ANDROID_RELEASE.md`](./docs/ANDROID_RELEASE.md)**.
 
-Resumo: após `npm run signing:setup && npm run signing:secrets` na sua máquina, publicar uma tag (`git tag v1.0.0 && git push origin v1.0.0`) executa `.github/workflows/android-release.yml`, que verifica tudo, compila e assina **`arm64-v8a`**, **`armeabi-v7a`**, **`universal`** (APK) + **`AAB`**, valida as assinaturas com `apksigner`/`jarsigner`, gera **`SHA256SUMS.txt`** e publica diretamente no **GitHub Release**.
+Resumo: com o keystore configurado (`ANDROID_SIGNING` ou os 4 secrets `ANDROID_KEYSTORE_*` já ativos no repositório), publicar uma tag (`git fetch origin main --quiet && git tag v1.1.0 origin/main && git push origin v1.1.0`) executa `.github/workflows/android-release.yml`, que corre `verify` (69 testes), sincroniza o SQLite v2, compila e assina **`arm64-v8a`**, **`armeabi-v7a`**, **`universal`** (APK) + **`AAB`**, valida as assinaturas com `apksigner`/`jarsigner`, gera **`SHA256SUMS.txt`** e publica diretamente no **GitHub Release**.
 
 ---
 
@@ -137,4 +154,4 @@ Resumo: após `npm run signing:setup && npm run signing:secrets` na sua máquina
 
 - Código da aplicação: **Apache-2.0** ([`LICENSE`](./LICENSE)).
 - Textos, dados morfológicos, traduções, fontes e marca: ver **[`NOTICE.md`](./NOTICE.md)**.
-- **Não** são incluídos NA28/UBS5 nem Rahlfs-Hanhart. NT em SBLGNT (licença SBL/Logos royalty-free com atribuição) + análises MorphGNT + edições em domínio público (WH/TR/Tischendorf/RP, Swete/Van Ess LXX) + Almeida (domínio público); Pais Apostólicos First1KGreek sob CC BY-SA 4.0 quando incluídos.
+- **Não** são incluídos NA28/UBS5 nem Rahlfs-Hanhart. NT completo em SBLGNT (© SBL/Logos, licença royalty-free com atribuição) + análises MorphGNT (**CC BY-SA 3.0**) + reconciliação TAGNT Tyndale House / STEPBible (**CC BY 4.0**) + Strong 1890 / Dodson, WH/TR/Tischendorf/RP e Almeida (domínio público). Os ficheiros gerados derivados do corpus MorphGNT (`src/data/generated/*`, `dist-corpus/epignosis_corpus.db`) seguem **CC BY-SA 3.0**.

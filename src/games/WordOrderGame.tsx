@@ -2,9 +2,12 @@ import { useMemo, useRef, useState } from 'react';
 import { Check, RotateCcw, X } from 'lucide-react';
 import { Pill, PrimaryButton, ProgressBar, SecondaryButton } from '../components/ui/primitives';
 import { WORD_ORDER_ROUNDS, type WordOrderRoundSeed } from '../data/gamesData';
+import gamePackJson from '../data/generated/ntGamePack.json';
 import { checkWordOrder, createShuffledTokens } from '../lib/greekGamesLogic';
+import { sampleDeterministic } from '../lib/expandedGamesLogic';
 import { audioService } from '../native/audio';
 import { hapticsAdapter } from '../native/haptics';
+import { useSessionSeed } from '../hooks/useSessionSeed';
 import type { GameComponentProps, GameMistake } from './types';
 
 const EXTRA_ROUNDS: WordOrderRoundSeed[] = [
@@ -52,7 +55,18 @@ const EXTRA_ROUNDS: WordOrderRoundSeed[] = [
   },
 ];
 
-const ALL_ROUNDS: WordOrderRoundSeed[] = [...WORD_ORDER_ROUNDS, ...EXTRA_ROUNDS];
+interface NtOrderToken {
+  id: string;
+  greek: string;
+  gloss: string;
+  role: string;
+  strongs?: string;
+}
+type FullNtRound = Omit<WordOrderRoundSeed, 'tokens'> & { tokens: NtOrderToken[] };
+
+const NT_CLAUSES = (gamePackJson as unknown as { clauses: FullNtRound[] }).clauses;
+const ALL_ROUNDS: FullNtRound[] = [...WORD_ORDER_ROUNDS, ...EXTRA_ROUNDS, ...NT_CLAUSES];
+const SESSION_SIZE = 8;
 
 export default function WordOrderGame({ onFinish, paused = false }: GameComponentProps) {
   const [roundIdx, setRoundIdx] = useState(0);
@@ -62,7 +76,13 @@ export default function WordOrderGame({ onFinish, paused = false }: GameComponen
   const [score, setScore] = useState(0);
   const mistakesRef = useRef<GameMistake[]>([]);
 
-  const round = ALL_ROUNDS[roundIdx]!;
+  // Cada partida sorteia 8 cláusulas entre os 22 trechos (João, Evangelhos, Atos, Paulo, Católicas, Apocalipse)
+  const sessionSeed = useSessionSeed('word_order');
+  const sessionRounds = useMemo(
+    () => sampleDeterministic(ALL_ROUNDS, SESSION_SIZE, sessionSeed),
+    [sessionSeed],
+  );
+  const round = sessionRounds[roundIdx]!;
   const shuffled = useMemo(
     () => createShuffledTokens(round.tokens, 41 + roundIdx * 23),
     [round, roundIdx],
@@ -100,12 +120,16 @@ export default function WordOrderGame({ onFinish, paused = false }: GameComponen
       audioService.sfx('miss');
       void hapticsAdapter.error();
       setFirstTryCorrect(false);
-      mistakesRef.current.push({ prompt: `${round.ref}: ${round.tokens.map((t) => t.greek).join(' ')}` });
+      const firstStrongs = round.tokens.find((t) => t.strongs && t.strongs !== 'G3588')?.strongs;
+      mistakesRef.current.push({
+        ...(firstStrongs ? { strongs: firstStrongs } : {}),
+        prompt: `${round.ref}: ${round.tokens.map((t) => t.greek).join(' ')}`,
+      });
     }
   };
 
   const next = () => {
-    if (roundIdx + 1 >= ALL_ROUNDS.length) {
+    if (roundIdx + 1 >= sessionRounds.length) {
       onFinish(score, mistakesRef.current);
       return;
     }
@@ -125,14 +149,14 @@ export default function WordOrderGame({ onFinish, paused = false }: GameComponen
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Pill tone="gold">
-          {round.ref} · {roundIdx + 1}/{ALL_ROUNDS.length}
+          {round.ref} · {roundIdx + 1}/{sessionRounds.length}
         </Pill>
         <div className="flex items-center gap-2 text-sm">
           <span className="text-muted">Pontos</span>
           <strong className="font-mono text-lg tabular-nums text-fg">{score}</strong>
         </div>
       </div>
-      <ProgressBar value={roundIdx} max={ALL_ROUNDS.length} />
+      <ProgressBar value={roundIdx} max={sessionRounds.length} />
 
       <div className="rounded-2xl border border-line bg-card p-4 sm:p-5 space-y-4">
         <div>
@@ -241,7 +265,7 @@ export default function WordOrderGame({ onFinish, paused = false }: GameComponen
             </>
           ) : (
             <PrimaryButton onClick={next} className="min-h-11">
-              {roundIdx + 1 >= ALL_ROUNDS.length ? 'Concluir partida' : 'Próxima cláusula →'}
+              {roundIdx + 1 >= sessionRounds.length ? 'Concluir partida' : 'Próxima cláusula →'}
             </PrimaryButton>
           )}
         </div>

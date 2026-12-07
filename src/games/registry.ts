@@ -9,6 +9,12 @@ const RootsGame = lazy(() => import('./RootsGame'));
 const HangmanGame = lazy(() => import('./HangmanGame'));
 const DailyChallengeGame = lazy(() => import('./DailyChallengeGame'));
 const WordOfTheDayGame = lazy(() => import('./WordOfTheDayGame'));
+const UncialCircuitGame = lazy(() => import('./UncialCircuitGame'));
+const DiphthongTrailGame = lazy(() => import('./DiphthongTrailGame'));
+const FalseFriendsGame = lazy(() => import('./FalseFriendsGame'));
+const LexisGame = lazy(() => import('./LexisGame'));
+const IntruderGame = lazy(() => import('./IntruderGame'));
+const ManuscriptRestorerGame = lazy(() => import('./ManuscriptRestorerGame'));
 
 export const GAME_REGISTRY: GameDefinition[] = [
   {
@@ -109,20 +115,87 @@ export const GAME_REGISTRY: GameDefinition[] = [
     selfManaged: true,
     component: WordOfTheDayGame,
   },
+  // --- Novos na v1.1.0 (6 jogos adicionais: 8 → 14 jogáveis) ---
+  {
+    id: 'a1',
+    title: 'Circuito das 24 Letras & Unciais',
+    shortTitle: 'Unciais & Papiros',
+    category: 'Alfabeto & Fonética',
+    description:
+      'Alterne entre parear minúsculas↔unciais (incluindo σ/ς → Σ) e segmentar scriptio continua de versículos reais do NT sem espaços nem acentos.',
+    recommendedLevel: 1,
+    release: '1.1.0',
+    accent: 'navy',
+    component: UncialCircuitGame,
+  },
+  {
+    id: 'a3',
+    title: 'Trilha dos Ditongos',
+    shortTitle: 'Trilha dos Ditongos',
+    category: 'Alfabeto & Fonética',
+    description:
+      'Distinga ditongos próprios (αι, ει, ηυ), impróprios com iota subscrito (ᾳ, ῃ, ῳ) e diérese (αϊ, ωϋ) em palavras reais do SBLGNT.',
+    recommendedLevel: 1,
+    release: '1.1.0',
+    accent: 'gold',
+    component: DiphthongTrailGame,
+  },
+  {
+    id: 'a4',
+    title: 'Falsos Amigos Exegéticos',
+    shortTitle: 'Falsos Amigos',
+    category: 'Vocabulário & Semântica',
+    description:
+      'Desarme armadilhas clássico↔koiné↔português: μυστήριον, ἐξουσία/δύναμις, καινός/νέος, ἀγαπάω/φιλέω, σάρξ, πίστις, δικαιόω.',
+    recommendedLevel: 3,
+    release: '1.1.0',
+    accent: 'burgundy',
+    component: FalseFriendsGame,
+  },
+  {
+    id: 'c1',
+    title: 'Palavra do Manuscrito (Léxis)',
+    shortTitle: 'Léxis Grego',
+    category: 'Vocabulário & Semântica',
+    description:
+      'Deduza lemas reais do NT (4, 5 e 6 letras) em até 6 tentativas com pistas morfológicas, teclado grego integrado e ficha léxica no fim.',
+    recommendedLevel: 2,
+    release: '1.1.0',
+    accent: 'gold',
+    component: LexisGame,
+  },
+  {
+    id: 'b2',
+    title: 'Intruso Gramatical',
+    shortTitle: 'Intruso Gramatical',
+    category: 'Morfologia',
+    description:
+      'Quatro formas reais do NT: três partilham a análise, uma é intrusa. Inclui sincretismo do 2º aoristo (ἦλθον = 1ª sg. ou 3ª pl.) e homógrafas.',
+    recommendedLevel: 2,
+    release: '1.1.0',
+    accent: 'burgundy',
+    component: IntruderGame,
+  },
+  {
+    id: 'd1',
+    title: 'Restaurador de Manuscritos',
+    shortTitle: 'Restaurador',
+    category: 'Sintaxe & Exegese',
+    description:
+      'Restaure lacunas de papiros em 14 passagens reais de todo o NT escolhendo o artigo ou relativo exigido pela concordância e regência.',
+    recommendedLevel: 3,
+    release: '1.1.0',
+    accent: 'success',
+    component: ManuscriptRestorerGame,
+  },
 ];
 
 export const UPCOMING_GAMES: UpcomingGameInfo[] = [
-  { id: 'a1', title: 'Circuito das 24 Letras & Unciais', category: 'Alfabeto & Fonética', release: '1.1', description: 'Pareamento minúscula↔uncial e segmentação de scriptio continua.' },
-  { id: 'a3', title: 'Trilha dos Ditongos', category: 'Alfabeto & Fonética', release: '1.1', description: 'Caminho BFS por ditongos próprios/impróprios (ᾳ, ῃ, ῳ) e diérese.' },
-  { id: 'a4', title: 'Falsos Amigos', category: 'Vocabulário & Semântica', release: '1.1', description: 'Armadilhas clássico↔koiné↔português (μυστήριον, ἐξουσία, νέος/καινός).' },
-  { id: 'c1', title: 'Palavra do Manuscrito (Léxis)', category: 'Vocabulário & Semântica', release: '1.1', description: 'Deduzir vocábulos reais do NT em até 6 tentativas com pistas morfológicas.' },
   { id: 'a2', title: 'Ouvido do Escriba (Ditado Cego)', category: 'Alfabeto & Fonética', release: '1.2', description: 'Ditado por áudio: contexto e glosa resolvem o iotacismo (η/ι/ει).' },
   { id: 'b1', title: 'Cirurgia Verbal', category: 'Morfologia', release: '1.2', description: 'Transforme tempo/voz/modo operando aumento, reduplicação e desinência.' },
-  { id: 'b2', title: 'Intruso Gramatical', category: 'Morfologia', release: '1.2', description: 'Encontre a forma que não pertence ao paradigma (aceita sincretismo ἔλυον).' },
   { id: 'b3', title: 'Arquiteto de Paradigmas', category: 'Morfologia', release: '1.2', description: 'Reconstrua tabelas inteiras das 3 declinações e 6 partes principais.' },
   { id: 'c2', title: 'Campos Semânticos 4×4 (Synápsis)', category: 'Vocabulário & Semântica', release: '1.3', description: '16 palavras em 4 campos lexicais com armadilhas de sinonímia parcial.' },
   { id: 'c4', title: 'Radar Semântico', category: 'Vocabulário & Semântica', release: '1.3', description: 'Posicione usos de λόγος, σάρξ, πίστις e πνεῦμα no espectro contextual.' },
-  { id: 'd1', title: 'Restaurador de Manuscritos', category: 'Sintaxe & Exegese', release: '1.4', description: 'Preencha lacunas de papiros com o artigo/partícula exigido pela concordância.' },
   { id: 'd2', title: 'Detetive de Concordância', category: 'Sintaxe & Exegese', release: '1.4', description: 'Neutro plural + verbo singular, constructio ad sensum e atração do relativo.' },
   { id: 'b4', title: 'Guardiões da Koiné (RPG 100 salas)', category: 'Morfologia', release: '1.4', description: 'Campanha em 100 salas: revisões SM-2 rendem azeite para a candeia e escudo.' },
   { id: 'e1', title: 'Crítico do Códice', category: 'Sintaxe & Exegese', release: '1.5', description: 'Avalie variantes reais (1Tm 3:16, Mc 16, Jo 7:53–8:11) por homoioteleuton/harmonização.' },

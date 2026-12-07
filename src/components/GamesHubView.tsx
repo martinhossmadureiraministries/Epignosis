@@ -1,5 +1,22 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, CalendarCheck, Clock, Droplet, Grid3X3, Keyboard, Layers, Lock, Sparkles, Trophy } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  CalendarCheck,
+  Clock,
+  Droplet,
+  FileText,
+  Grid3X3,
+  Keyboard,
+  Layers,
+  Lock,
+  Puzzle,
+  Search,
+  Sparkles,
+  Trophy,
+  Type,
+  Waves,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import { toLocalDateKey } from '../db/koineDb';
 import { GAME_REGISTRY, UPCOMING_GAMES } from '../games/registry';
@@ -15,6 +32,12 @@ const GAME_ICONS: Record<string, typeof Droplet> = {
   roots: Sparkles,
   diario: CalendarCheck,
   'palavra-do-dia': Sparkles,
+  a1: Type,
+  a3: Waves,
+  a4: AlertTriangle,
+  c1: Puzzle,
+  b2: Search,
+  d1: FileText,
 };
 
 const CATEGORIES = ['Todos', 'Diário', 'Alfabeto & Fonética', 'Morfologia', 'Vocabulário & Semântica', 'Sintaxe & Exegese'] as const;
@@ -51,7 +74,7 @@ export default function GamesHubView() {
       <PageHeader
         eyebrow="Arena de Jogos · SBLGNT & Strong"
         title="Treino Grego sem Decoreba Cega"
-        subtitle={`8 jogos jogáveis na v1.0.0 + ${UPCOMING_GAMES.length} na rota v1.1–v1.5. Os seus erros alimentam automaticamente o SM-2.`}
+        subtitle={`${GAME_REGISTRY.length} jogos jogáveis na v1.1.0 + ${UPCOMING_GAMES.length} na rota v1.2–v1.5. Os seus erros alimentam automaticamente o SM-2.`}
         right={<Pill tone="gold">{playsTotal} partidas registadas</Pill>}
       />
 
@@ -165,7 +188,7 @@ export default function GamesHubView() {
             <Lock className="h-5 w-5 text-burgundy dark:text-gold" />
             <div>
               <h2 className="font-display text-xl font-bold text-fg">
-                Roteiro de Expansão · +{UPCOMING_GAMES.length} jogos (v1.1 – v1.5)
+                Roteiro de Expansão · +{UPCOMING_GAMES.length} jogos (v1.2 – v1.5)
               </h2>
               <p className="text-xs text-muted">RPG Guardiões da Koiné, Crítico do Códice, Ditado Cego, Cirurgia Verbal e mais</p>
             </div>

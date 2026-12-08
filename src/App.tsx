@@ -1,17 +1,19 @@
 import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import {
-  BookOpen,
-  Brain,
+  BookOpenText,
+  Dumbbell,
   Flame,
   Gamepad2,
+  GraduationCap,
+  History,
   Home,
   Moon,
-  PenLine,
   ScrollText,
   Settings,
   Sparkles,
   Sun,
   UserRound,
+  Wrench,
 } from 'lucide-react';
 import {
   HashRouter,
@@ -41,13 +43,19 @@ import SettingsPage from './pages/SettingsPage';
 import VocabularyPage from './pages/VocabularyPage';
 
 const LessonPlayerPage = lazy(() => import('./pages/LessonPlayerPage'));
+const AcademyPage = lazy(() => import('./pages/AcademyPage'));
+const AcademyLessonPage = lazy(() => import('./pages/AcademyLessonPage'));
+const ContinuousReadingPage = lazy(() => import('./pages/ContinuousReadingPage'));
+const TrainingPage = lazy(() => import('./pages/TrainingPage'));
+const WorkbenchPage = lazy(() => import('./pages/WorkbenchPage'));
 
+/** Shell v1.4 em 5 áreas; ferramentas anteriores continuam ativas sob Treino / atalhos secundários. */
 const NAV_ITEMS = [
-  { to: '/', label: 'Início', icon: Home, end: true },
-  { to: '/licoes', label: 'Lições', icon: BookOpen, match: ['/licoes', '/curso', '/nivelamento'] },
-  { to: '/jogos', label: 'Jogos', icon: Gamepad2, match: ['/jogos'] },
-  { to: '/vocabulario', label: 'Vocabulário', icon: Brain, match: ['/vocabulario', '/traducao'] },
-  { to: '/perfil', label: 'Perfil', icon: UserRound, match: ['/perfil', '/definicoes'] },
+  { to: '/', label: 'Hoje', icon: Home, end: true },
+  { to: '/academia', label: 'Academia', icon: GraduationCap, match: ['/academia'] },
+  { to: '/leitura', label: 'Leitura', icon: BookOpenText, match: ['/leitura'] },
+  { to: '/treino', label: 'Treino', icon: Dumbbell, match: ['/treino', '/vocabulario', '/traducao', '/jogos', '/licoes', '/curso', '/nivelamento'] },
+  { to: '/bancada', label: 'Bancada', icon: Wrench, match: ['/bancada'] },
 ];
 
 function isItemActive(pathname: string, item: (typeof NAV_ITEMS)[number]): boolean {
@@ -62,7 +70,9 @@ function ScrollManager() {
     const prev = prevRef.current;
     prevRef.current = pathname;
     // Dentro da mesma lição, LessonPlayerPage gere o scroll ao mudar de passo
-    const sameLesson = prev.startsWith('/curso/') && pathname.startsWith('/curso/') && prev.split('/').slice(0, 5).join('/') === pathname.split('/').slice(0, 5).join('/');
+    const sameLesson =
+      (prev.startsWith('/curso/') && pathname.startsWith('/curso/') && prev.split('/').slice(0, 5).join('/') === pathname.split('/').slice(0, 5).join('/')) ||
+      (prev.startsWith('/academia/') && pathname.startsWith('/academia/') && prev.split('/')[2] === pathname.split('/')[2]);
     if (!sameLesson) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [pathname]);
   return null;
@@ -95,6 +105,7 @@ function AppShell() {
 
   const inFocusFlow =
     location.pathname.startsWith('/curso/') ||
+    location.pathname.startsWith('/academia/') ||
     location.pathname === '/vocabulario/sm2' ||
     location.pathname === '/vocabulario/interlinear' ||
     location.pathname === '/traducao';
@@ -131,9 +142,9 @@ function AppShell() {
               >
                 <item.icon className="h-5 w-5 shrink-0" />
                 <span className="flex-1">{item.label}</span>
-                {item.to === '/licoes' && snapshot.placementLevel ? (
+                {item.to === '/academia' ? (
                   <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${active ? 'bg-navy/10 text-navy' : 'bg-gold/15 text-gold-light'}`}>
-                    N{snapshot.placementLevel}
+                    GR101
                   </span>
                 ) : null}
               </NavLink>
@@ -141,30 +152,47 @@ function AppShell() {
           })}
 
           <div className="pt-4 mt-4 border-t border-white/10 space-y-1">
+            <p className="px-3.5 pb-1 text-[9px] font-bold uppercase tracking-[0.16em] text-on-dark-muted/70">Edição anterior & conta local</p>
             <NavLink
-              to="/vocabulario/interlinear"
-              className={`min-h-11 rounded-xl px-3.5 flex items-center gap-3 text-xs font-semibold transition-colors ${
-                location.pathname === '/vocabulario/interlinear' ? 'text-navy bg-gold-light/90 font-bold' : 'text-gold-light/90 hover:text-parchment hover:bg-white/5'
+              to="/licoes"
+              className={`min-h-10 rounded-xl px-3.5 flex items-center gap-3 text-xs font-semibold ${
+                location.pathname === '/licoes' || location.pathname.startsWith('/curso/') ? 'text-gold-light bg-white/10' : 'text-on-dark-muted hover:text-parchment hover:bg-white/5'
               }`}
             >
-              <ScrollText className="h-4 w-4" /> Bancada Exegética
-              <span className="ml-auto text-[9px] uppercase tracking-wider opacity-80">1.2</span>
+              <History className="h-4 w-4" /> Revisão Rápida · 41 lições
+              {snapshot.placementLevel ? <span className="ml-auto text-[10px] font-bold text-gold-light">N{snapshot.placementLevel}</span> : null}
             </NavLink>
             <NavLink
-              to="/traducao"
-              className={`min-h-11 rounded-xl px-3.5 flex items-center gap-3 text-xs font-semibold ${
-                location.pathname === '/traducao' ? 'text-gold-light bg-white/10' : 'text-on-dark-muted hover:text-parchment hover:bg-white/5'
+              to="/jogos"
+              className={`min-h-10 rounded-xl px-3.5 flex items-center gap-3 text-xs font-semibold ${
+                location.pathname.startsWith('/jogos') ? 'text-gold-light bg-white/10' : 'text-on-dark-muted hover:text-parchment hover:bg-white/5'
               }`}
             >
-              <PenLine className="h-4 w-4" /> Tradução às Cegas
+              <Gamepad2 className="h-4 w-4" /> Arena · 19 jogos
+            </NavLink>
+            <NavLink
+              to="/vocabulario/interlinear"
+              className={`min-h-10 rounded-xl px-3.5 flex items-center gap-3 text-xs font-semibold ${
+                location.pathname === '/vocabulario/interlinear' ? 'text-gold-light bg-white/10' : 'text-on-dark-muted hover:text-parchment hover:bg-white/5'
+              }`}
+            >
+              <ScrollText className="h-4 w-4" /> Interlinear clássico
+            </NavLink>
+            <NavLink
+              to="/perfil"
+              className={`min-h-10 rounded-xl px-3.5 flex items-center gap-3 text-xs font-semibold ${
+                location.pathname === '/perfil' ? 'text-gold-light bg-white/10' : 'text-on-dark-muted hover:text-parchment hover:bg-white/5'
+              }`}
+            >
+              <UserRound className="h-4 w-4" /> Perfil & medalhas
             </NavLink>
             <NavLink
               to="/definicoes"
-              className={`min-h-11 rounded-xl px-3.5 flex items-center gap-3 text-xs font-semibold ${
+              className={`min-h-10 rounded-xl px-3.5 flex items-center gap-3 text-xs font-semibold ${
                 location.pathname === '/definicoes' ? 'text-gold-light bg-white/10' : 'text-on-dark-muted hover:text-parchment hover:bg-white/5'
               }`}
             >
-              <Settings className="h-4 w-4" /> Definições & Backup
+              <Settings className="h-4 w-4" /> Definições & Backup v2
             </NavLink>
           </div>
         </nav>
@@ -214,6 +242,13 @@ function AppShell() {
                 {streak}
               </span>
               <LinkToXp xp={snapshot.xpTotal} />
+              <NavLink
+                to="/definicoes"
+                aria-label="Definições e Backup"
+                className={`h-10 w-9 rounded-xl inline-flex items-center justify-center hover:bg-white/10 ${location.pathname === '/definicoes' ? 'text-gold-light bg-white/10' : 'text-on-dark-muted'}`}
+              >
+                <Settings className="h-4 w-4" />
+              </NavLink>
               <button
                 type="button"
                 onClick={() => updateSetting('theme', resolvedDark ? 'light' : 'dark')}
@@ -252,6 +287,11 @@ function AppShell() {
           >
             <Routes>
               <Route path="/" element={<DashboardView />} />
+              <Route path="/academia" element={<AcademyPage />} />
+              <Route path="/academia/:licaoId/:bloco?" element={<AcademyLessonPage />} />
+              <Route path="/leitura" element={<ContinuousReadingPage />} />
+              <Route path="/treino" element={<TrainingPage />} />
+              <Route path="/bancada/:aba?" element={<WorkbenchPage />} />
               <Route path="/licoes" element={<CourseView />} />
               <Route path="/curso/:nivelId/:moduloId/:licaoId/:passo?" element={<LessonPlayerPage />} />
               <Route path="/nivelamento" element={<PlacementTestPage />} />

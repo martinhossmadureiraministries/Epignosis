@@ -1,0 +1,126 @@
+import type { AcademyCourseId } from './types';
+
+export type ReaderGlossThreshold = 30 | 20 | 12;
+
+export interface CompetencyDefinition {
+  id: string;
+  courseId: AcademyCourseId;
+  semester: 1 | 2 | 3 | 4 | 5 | 6;
+  title: string;
+  description: string;
+  masteryPct: number;
+  /** Limiar de Reader's Edition ativo a partir desta etapa. */
+  readerThreshold: ReaderGlossThreshold;
+}
+
+/**
+ * Taxonomia inicial de competências (v1.4.0: GR101 ativo; demais cursos declarados no mapa
+ * e ativados unidade a unidade após validação da lição-modelo).
+ */
+export const COMPETENCIES: readonly CompetencyDefinition[] = [
+  {
+    id: 'gr101.phon.alphabet',
+    courseId: 'GR101',
+    semester: 1,
+    title: 'Reconhecimento das 24 letras e unciais',
+    description: 'Associa grafema minúsculo/maiúsculo ao nome e valor fonológico sem depender de transliteração.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+  {
+    id: 'gr101.phon.vowels',
+    courseId: 'GR101',
+    semester: 1,
+    title: 'Vogais breves, longas e contrastes η/ε e ω/ο',
+    description: 'Distingue quantidade histórica relevante à acentuação e à morfologia na leitura Erasmiana e percebe a convergência Koiné.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+  {
+    id: 'gr101.phon.consonants',
+    courseId: 'GR101',
+    semester: 1,
+    title: 'Oclusivas, aspiradas, duplas e sigma final',
+    description: 'Lê σ/ς pela posição, distingue πτκ / φθχ / βγδ e reconhece ζ ξ ψ como encontros em um grafema.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+  {
+    id: 'gr101.phon.gamma_nasal',
+    courseId: 'GR101',
+    semester: 1,
+    title: 'Gama nasal antes de velar (γγ, γκ, γξ, γχ)',
+    description: 'Aplica a assimilação nasal do primeiro γ e separa corretamente sílaba e valor do segundo elemento.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+  {
+    id: 'gr101.phon.diphthongs',
+    courseId: 'GR101',
+    semester: 1,
+    title: 'Ditongos próprios, impróprios e diérese',
+    description: 'Lê αι ει οι υι αυ ευ ηυ ου como núcleo único, não vocaliza iota subscrito em ᾳ ῃ ῳ e separa vogais com trema.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+  {
+    id: 'gr101.phon.breathings_accents',
+    courseId: 'GR101',
+    semester: 1,
+    title: 'Espíritos, acento tónico e leitura de formas frequentes',
+    description: 'Respeita espírito áspero/brando na vogal ou ρ inicial e localiza a sílaba tónica em agudo e circunflexo.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+  {
+    id: 'gr101.morph.first_forms',
+    courseId: 'GR101',
+    semester: 1,
+    title: 'Primeiras pistas de desinência em formas reais',
+    description: 'Observa -ς / -ν / -ῃ / -ῆς e ἦν·ἐστιν como pistas iniciais de função, antes do estudo sistemático das declinações em GR102.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+  {
+    id: 'gr101.lex.john1_core',
+    courseId: 'GR101',
+    semester: 1,
+    title: 'Núcleo lexical de Jo 1:1–4 e 1 Jo 1:5 (≥55×)',
+    description: 'Reconhece sentidos-contextuais básicos de 12 lemas de alta frequência sem falácia etimológica.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+] as const;
+
+export const COMPETENCY_MAP: ReadonlyMap<string, CompetencyDefinition> = new Map(
+  COMPETENCIES.map((c) => [c.id, c]),
+);
+
+export const ACADEMY_COURSES: ReadonlyArray<{
+  id: AcademyCourseId;
+  semester: 1 | 2 | 3 | 4 | 5 | 6;
+  title: string;
+  focus: string;
+  companions: string;
+  status: 'active_model' | 'planned';
+}> = [
+  { id: 'GR101', semester: 1, title: 'Fonética, Escrita & Leitura em Voz Alta', focus: 'Alfabeto em contexto, ditongos, espíritos, silabificação, acentos, proclíticos/enclíticos', companions: 'Mounce · Merkle & Plummer · Kibuuka', status: 'active_model' },
+  { id: 'GR102', semester: 1, title: 'Frase & Morfologia Nominal', focus: 'Concordância, artigo, 1.ª–3.ª declinações, casos, adjetivos, pronomes, preposições', companions: 'Mounce · Merkle & Plummer · Kibuuka', status: 'planned' },
+  { id: 'GR201', semester: 2, title: 'Indicativo, Contratos & 6 Partes Principais', focus: 'Presente, imperfeito, futuro, aoristos, -θη-, perfeito, contratos, εἰμί, deponentes', companions: 'Mounce · Merkle & Plummer · Kibuuka', status: 'planned' },
+  { id: 'GR202', semester: 2, title: 'Modos, Infinitivo, Particípio & -μι', focus: 'Subjuntivo, imperativo, optativo (reconhecimento), infinitivo articular, particípios, verbos -μι', companions: 'Mounce · Merkle & Plummer · Kibuuka', status: 'planned' },
+  { id: 'GR203', semester: 2, title: 'Leitura I · 1 Jo 1–3 e Marcos/João', focus: 'Leitura guiada e fluência com Reader <30×; exame de Ano 1', companions: 'Merkle & Plummer · textos SBLGNT', status: 'planned' },
+  { id: 'GR301', semester: 3, title: 'Sistema de Casos em Exegese', focus: 'Usos de genitivo, dativo, acusativo e vocativo em contexto real', companions: 'Wallace · Going Deeper', status: 'planned' },
+  { id: 'GR302', semester: 3, title: 'Artigo, Pronomes, Condições & Orações', focus: 'Colwell, Sharp com condições, períodos condicionais e orações subordinadas', companions: 'Wallace · Going Deeper', status: 'planned' },
+  { id: 'GR303', semester: 3, title: 'Leitura II · 1 João completo & Mc 1–8', focus: 'Exegese acompanhada e diagnóstico de erros de estudantes', companions: 'Wallace · Reader <30×', status: 'planned' },
+  { id: 'GR401', semester: 4, title: 'Particípios, Infinitivos & Períodos', focus: 'Particípios adverbiais/atributivos/substantivos, genitivo absoluto, períodos longos', companions: 'Wallace · Going Deeper', status: 'planned' },
+  { id: 'GR402', semester: 4, title: 'Aspeto em Contexto & Diagramação', focus: 'Cláusulas, proposições e aspeto verbal observado no texto', companions: 'Wallace · Campbell (ponte)', status: 'planned' },
+  { id: 'GR403', semester: 4, title: 'Leitura III · Mc 9–16, Fp, Gl, Rm', focus: 'Reader <20×→<12×; Ef 1:3–14, Fp 2:5–11, Rm 5:1–11; 8:1–39; Hb 1:1–4', companions: 'SBLGNT · Wallace', status: 'planned' },
+  { id: 'GR501', semester: 5, title: 'Semântica Lexical & Anti-Falácias', focus: 'Sentido vs. referência, raiz, transferência de totalidade, anacronismo, palavra-conceito', companions: 'Silva · Louw & Nida', status: 'planned' },
+  { id: 'GR502', semester: 5, title: 'Aspeto Verbal & Voz Média', focus: 'Modelos tradicional, Porter/Fanning e Campbell em diálogo equilibrado', companions: 'Campbell · Silva · Wallace', status: 'planned' },
+  { id: 'GR503', semester: 5, title: 'Análise do Discurso', focus: 'Marcado/não marcado, tópico/foco, molduras, conectivos, quadros de discurso', companions: 'Runge', status: 'planned' },
+  { id: 'GR601', semester: 6, title: 'Lexicografia & Filologia Koiné', focus: 'Método contextual BDAG + domínios L&N; semitismos, itacismo, gramáticas de referência', companions: 'Louw & Nida · BDF/Robertson (refs)', status: 'planned' },
+  { id: 'GR602', semester: 6, title: 'Crítica Textual do NT', focus: 'Testemunhas, critérios externos/internos, SBLGNT vs. TR/Byz em variantes clássicas', companions: 'Paroschi · método Metzger/NA28', status: 'planned' },
+  { id: 'GR603', semester: 6, title: 'Oficinas Exegéticas Avançadas', focus: 'Do período grego à homilia/aula com argumentação filológica transparente', companions: 'Wallace · Runge · Silva', status: 'planned' },
+  { id: 'GR604', semester: 6, title: 'Tradução Bíblica: Teoria & Prática', focus: 'Análise–transferência–reestruturação, proposições, metáforas, implícitos, coesão', companions: 'Nida & Taber · Beekman & Callow · Paroschi', status: 'planned' },
+  { id: 'GR605', semester: 6, title: 'Didática do Grego & Portefólio', focus: 'Tradução anotada, plano de aula, correção de estudantes e defesa oral/escrita', companions: 'Síntese do percurso', status: 'planned' },
+];

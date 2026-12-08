@@ -257,6 +257,26 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     await waitForMatch(container, /Etapa 1\/8/, 'Jogo a1 na Etapa 1/8 via rota real');
     assert.match(container.textContent ?? '', /Minúscula → Uncial/);
 
+    // 7) Shell v1.4 em 5 áreas: Academia, Leitura Contínua (1 Jo 1 completo), Treino e Bancada
+    for (const href of ['#/academia', '#/leitura', '#/treino', '#/bancada']) {
+      assert.ok(container.querySelector(`nav[aria-label="Navegação principal"] a[href="${href}"]`), `Atalho principal ${href}`);
+    }
+    act(() => { harness.dom.window.location.hash = '#/academia'; });
+    await waitForMatch(container, /Academia de Grego Koiné/, 'Hub da Academia');
+    await waitForMatch(container, /Competências de GR101 · Unidade 1/, 'Painel de competências GR101');
+    assert.ok(container.querySelector('a[href*="#/academia/gr101-u1-l1"]'), 'Ligação para lição-modelo GR101.1');
+
+    act(() => { harness.dom.window.location.hash = '#/leitura?livro=62&cap=1'; });
+    await waitForMatch(container, /Leitura Contínua/, 'Área Leitura Contínua');
+    await waitForMatch(container, /1 João 1:10/, '1 João 1 completo (10 versículos) carregado lazy');
+    assert.match(container.textContent ?? '', /mensagem, anúncio/, 'Glossa Reader PT de ἀγγελία sem inglês cru');
+
+    act(() => { harness.dom.window.location.hash = '#/treino'; });
+    await waitForMatch(container, /Prática transversal & referência rápida/, 'Hub Treino');
+
+    act(() => { harness.dom.window.location.hash = '#/bancada/glossario'; });
+    await waitForMatch(container, /espírito áspero/, 'Glossário EN→PT na Bancada');
+
     // Confirma diretamente no IndexedDB que o seed v7 gravou 546 lemas curados (e só 15 versículos no Dexie)
     const names = (await Dexie.getDatabaseNames()).filter((n) => !n.startsWith('__'));
     assert.ok(names.length >= 1, 'Base IndexedDB criada pelo boot real');

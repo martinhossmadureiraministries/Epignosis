@@ -3,19 +3,20 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  BookOpenText,
   Brain,
   CalendarCheck,
   Flame,
   Gamepad2,
   GraduationCap,
-  PenLine,
-  ScrollText,
   Sparkles,
   Volume2,
+  Wrench,
 } from 'lucide-react';
 import { Link } from 'react-router';
 import { RecentLessonSuggestions } from './LessonSuggestionCard';
 import { useSettings } from '../contexts/SettingsContext';
+import { ACADEMY_LESSONS } from '../data/academy';
 import { ALL_LESSONS, ALL_MODULES, getContinueLocation, getLessonRecord, isLessonCompleted } from '../data/curriculum';
 import { toLocalDateKey } from '../db/koineDb';
 import { useProgress } from '../hooks/useProgress';
@@ -28,9 +29,9 @@ import heroImg from '../assets/images/koine-manuscript-hero.webp';
 import { Card, Pill, ProgressBar } from './ui/primitives';
 
 const QUICK_LINKS = [
+  { to: '/leitura', icon: BookOpenText, label: 'Leitura Contínua', desc: '1Jo → Mc · Reader <30×→<12×' },
   { to: '/vocabulario/sm2', icon: Brain, label: 'Revisão SM-2', desc: 'Cartões Strong devidos hoje' },
-  { to: '/vocabulario/interlinear', icon: ScrollText, label: 'Bancada Exegética', desc: 'Capítulo contínuo & realce sintático' },
-  { to: '/traducao', icon: PenLine, label: 'Tradução às Cegas', desc: 'Traduza antes de ver o gabarito' },
+  { to: '/bancada', icon: Wrench, label: 'Bancada & Caderno', desc: 'Glossário EN→PT · Anti-Falácias' },
   { to: '/jogos', icon: Gamepad2, label: 'Arena de Jogos', desc: '19 treinos interativos offline' },
 ];
 
@@ -84,6 +85,11 @@ export default function DashboardView() {
   const overallPct = ALL_LESSONS.length ? Math.round((lessonsDone / ALL_LESSONS.length) * 100) : 0;
 
   const continueRecord = getLessonRecord(snapshot.completedLessons, continueInfo.location.lesson);
+  const modelAcademyLesson = ACADEMY_LESSONS[0];
+  const academyRec = modelAcademyLesson ? snapshot.academyProgress[modelAcademyLesson.id] : undefined;
+  const academyBlocksDone = academyRec?.completedBlocks.length ?? 0;
+  const academyBlockOrder = ['objetivos', 'exposicao', 'voz_alta', 'lexico', 'analise', 'workbook', 'leitura', 'avaliacao'] as const;
+  const academyNextBlock = academyBlockOrder.find((b) => !academyRec?.completedBlocks.includes(b)) ?? 'avaliacao';
 
   return (
     <div className="space-y-6">
@@ -124,10 +130,24 @@ export default function DashboardView() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/15 bg-white/[0.06] backdrop-blur-sm p-4 max-w-xl">
+            <Link
+              to={modelAcademyLesson ? (academyRec?.completed ? `/academia/${modelAcademyLesson.id}` : `/academia/${modelAcademyLesson.id}/${academyNextBlock}`) : '/academia'}
+              className="group block rounded-2xl border border-gold/45 bg-gradient-to-br from-[#3B0A14]/90 to-[#0D2142]/90 backdrop-blur-sm p-4 max-w-xl hover:border-gold transition-colors"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold-light">Academia · GR101.1 (lição-modelo)</span>
+                <Pill tone="gold" onDark>{academyRec?.completed ? `${academyRec.bestOverallPct}% ✓` : `${academyBlocksDone}/8 blocos`}</Pill>
+              </div>
+              <p className="font-display text-lg font-bold text-parchment mt-1.5 leading-snug">Som, espírito & acento no texto vivo</p>
+              <p className="text-xs text-parchment/75 mt-1">Voz alta desde ἦν · 12 lemas reais · Jo 1:1–4 &amp; 1 Jo 1:5 · avaliação por competência.</p>
+              <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-gold-light group-hover:underline">
+                {academyRec ? (academyRec.completed ? 'Rever lição-modelo' : 'Continuar na Academia') : 'Validar a lição-modelo'} <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
+            <div className="rounded-2xl border border-white/15 bg-white/[0.06] backdrop-blur-sm p-4 max-w-xl opacity-95">
               <div className="flex items-center justify-between gap-2 text-xs text-on-dark-muted">
                 <span className="font-semibold text-parchment/85">
-                  Continuar · Nível {continueInfo.location.level.number} · Lição {continueInfo.location.lesson.code}
+                  Revisão Rápida · Nível {continueInfo.location.level.number} · Lição {continueInfo.location.lesson.code}
                 </span>
                 <span>{lessonsDone}/{ALL_LESSONS.length} lições</span>
               </div>
@@ -154,7 +174,7 @@ export default function DashboardView() {
             </div>
           </div>
 
-          {/* Cartões diários */}
+          {/* Academia + Cartões diários */}
           <div className="grid grid-cols-1 gap-3">
             <Link
               to="/jogos/palavra-do-dia"

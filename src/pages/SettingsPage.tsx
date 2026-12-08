@@ -18,7 +18,7 @@ import { toLocalDateKey } from '../db/koineDb';
 import { getNativeCorpusMeta, type NativeCorpusMeta } from '../db/nativeCorpusRepository';
 import { useProgress } from '../hooks/useProgress';
 import { APP_VERSION_LABEL, CURRENT_PHASE } from '../lib/appVersion';
-import { parseAndValidateBackup, serializeBackup, summarizeBackup, type BackupImportMode, type BackupPayloadV1 } from '../lib/backup';
+import { parseAndValidateBackup, serializeBackup, summarizeBackup, type BackupImportMode, type BackupPayloadV2 } from '../lib/backup';
 import { pickJsonFile, saveJsonFile } from '../native/backupIO';
 import { isNativeApp } from '../native/platform';
 import { cancelDailyReminder, scheduleDailyReminder } from '../native/reminders';
@@ -89,8 +89,8 @@ export default function SettingsPage() {
 
   const [backupMsg, setBackupMsg] = useState<string>('');
   const [backupError, setBackupError] = useState<string>('');
-  const [pendingImport, setPendingImport] = useState<{ fileName: string; payload: BackupPayloadV1 } | null>(null);
-  const [lastSafety, setLastSafety] = useState<BackupPayloadV1 | null>(null);
+  const [pendingImport, setPendingImport] = useState<{ fileName: string; payload: BackupPayloadV2 } | null>(null);
+  const [lastSafety, setLastSafety] = useState<BackupPayloadV2 | null>(null);
   const [reminderMsg, setReminderMsg] = useState<string>('');
   const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
@@ -109,7 +109,7 @@ export default function SettingsPage() {
 
   const set = <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => updateSetting(key, value);
 
-  const downloadPayload = async (payload: BackupPayloadV1, label: string) => {
+  const downloadPayload = async (payload: BackupPayloadV2, label: string) => {
     const stamp = `${toLocalDateKey()}-${label}`;
     const res = await saveJsonFile(`epignosis-koine-backup-${stamp}.json`, serializeBackup(payload));
     return res.location ? `Guardado em ${res.location}.` : 'Backup exportado.';
@@ -314,10 +314,10 @@ export default function SettingsPage() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-bold text-fg inline-flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-burgundy dark:text-gold" /> Backup Local Versionado (v1)
+              <ShieldCheck className="h-5 w-5 text-burgundy dark:text-gold" /> Backup Local Versionado (v2)
             </h2>
             <p className="text-xs text-muted mt-0.5">
-              Inclui lições, cartões SM-2, traduções, recordes, XP e definições. Formato <code>epignosis-koine-backup</code>.
+              Inclui Revisão Rápida, Academia (lições, competências e rascunhos de workbook), Caderno da Bancada, perfil do Reader, SM-2, traduções, recordes, XP e definições. Importa também ficheiros v1 anteriores sem perda.
             </p>
           </div>
           <FileJson className="h-6 w-6 text-muted shrink-0" />
@@ -343,8 +343,11 @@ export default function SettingsPage() {
                 <div className="text-sm text-fg space-y-1">
                   <p className="font-bold">Ficheiro: {pendingImport.fileName}</p>
                   <p className="text-xs text-muted">
-                    Exportado em {new Date(s.exportedAt).toLocaleString('pt-PT')} · {s.lessons} lições · {s.srsCards} cartões SM-2 ·{' '}
-                    {s.translations} traduções · {s.xpTotal} XP
+                    Formato v{s.sourceVersion}{s.sourceVersion === 1 ? ' (convertido para v2 na importação)' : ''} · exportado em {new Date(s.exportedAt).toLocaleString('pt-PT')}
+                  </p>
+                  <p className="text-xs text-muted">
+                    {s.lessons} lições Revisão Rápida · {s.academyLessons} lição(ões) Academia · {s.competenciesMastered} competências ≥80% ·{' '}
+                    {s.notes} notas no Caderno · {s.srsCards} cartões SM-2 · {s.translations} traduções · {s.xpTotal} XP
                   </p>
                 </div>
               );

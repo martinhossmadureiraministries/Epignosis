@@ -4,6 +4,13 @@ import { INITIAL_LEXICON, type LexiconEntry } from '../data/lexiconData';
 import { SBLGNT_CORPUS } from '../data/sblgntCorpus';
 import type { NtVerse } from '../lib/morphGntParser';
 import { normalizeGreekNFC } from '../lib/greekOrthography';
+import type {
+  AcademyDraftRecord,
+  AcademyLessonRecord,
+  CompetencyMasteryRecord,
+  NotebookEntry,
+  ReaderProfile,
+} from '../lib/academy/records';
 import {
   createInitialSrsState,
   getSrsKey,
@@ -147,6 +154,11 @@ export class EpignosisDB extends Dexie {
   dailyChallenges!: Table<DailyChallengeRecord, string>;
   dailyActivity!: Table<DailyActivityRecord, string>;
   userStats!: Table<UserStatsRecord, string>;
+  academyProgress!: Table<AcademyLessonRecord, string>;
+  competencyMastery!: Table<CompetencyMasteryRecord, string>;
+  academyDrafts!: Table<AcademyDraftRecord, string>;
+  notebookEntries!: Table<NotebookEntry, string>;
+  readerProfile!: Table<ReaderProfile, string>;
 
   constructor(name = 'KoineStudioOfflineDB') {
     super(name);
@@ -299,6 +311,16 @@ export class EpignosisDB extends Dexie {
           await tx.table('srsCards').bulkPut(missingCards);
         }
       });
+
+    // v8 (v1.4.0): MIGRAÇÃO PURAMENTE ADITIVA — nenhuma tabela/chave v1–v7 é alterada.
+    // XP, streak, SM-2, lições legadas, traduções e jogos permanecem intocados.
+    this.version(8).stores({
+      academyProgress: '&lessonId, courseId, unitId, completed, updatedAt',
+      competencyMastery: '&competencyId, courseId, dueAt, updatedAt',
+      academyDrafts: '&draftId, lessonId, updatedAt',
+      notebookEntries: '&entryId, updatedAt, refId, strongs',
+      readerProfile: '&id, updatedAt',
+    });
   }
 }
 

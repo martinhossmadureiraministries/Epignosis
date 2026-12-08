@@ -18,9 +18,11 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router';
 import { useProgress } from '../../hooks/useProgress';
+import { ACADEMY_LESSONS } from '../../data/academy';
 import { hasReaderGlossPt } from '../../data/readerGlossPt';
 import { getNativeLexiconEntry, getNativeVerseById } from '../../db/nativeCorpusRepository';
 import { COMPETENCY_MAP } from '../../lib/academy/competencies';
+import { getAdjacentAcademyLesson } from '../../lib/academy/curriculumProgress';
 import {
   canCompleteAcademyLesson,
   gradePtToGr,
@@ -546,8 +548,11 @@ export function GuidedReadingBlockView({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Link to="/leitura" className="min-h-10 inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy dark:text-gold hover:underline">
-              Continuar 1 João inteiro na área Leitura <ArrowRight className="h-3.5 w-3.5" />
+            <Link
+              to={lesson.readingTrackHint ? `/leitura?livro=${lesson.readingTrackHint.bookOrder}&cap=${lesson.readingTrackHint.chapter}` : '/leitura'}
+              className="min-h-10 inline-flex items-center gap-1.5 text-xs font-semibold text-burgundy dark:text-gold hover:underline"
+            >
+              Continuar {lesson.readingTrackHint?.label ?? 'a leitura contínua'} na área Leitura <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <PrimaryButton onClick={onDone}>Ir à Avaliação Cumulativa</PrimaryButton>
           </div>
@@ -635,18 +640,21 @@ export function AssessmentBlockView({
 
   const saveSummaryNote = async () => {
     const lines = Object.entries(record.competencyScores).map(([cid, s]) => `- ${COMPETENCY_MAP.get(cid)?.title ?? cid}: ${s.pct}%`);
+    const watch = lesson.summaryWatchPt
+      ?? lesson.blocks.exposicao.traps.slice(0, 3).map((t) => `${t.wrong} → ${t.right}`).join('; ');
     await academyRepository.saveNotebookEntry({
       entryId: `lesson-${lesson.id}-sintese`,
       lessonId: lesson.id,
-      refId: 'JHN.1.1',
+      refId: lesson.blocks.leitura.verseIds[0] ?? 'JHN.1.1',
       title: `Síntese · ${lesson.code}`,
-      bodyPt: `${lesson.title}\nMelhor resultado: ${record.bestOverallPct}%.\n${lines.join('\n')}\n\nPonto a vigiar: ἦν tem espírito brando; iota subscrito não cria sílaba; γ nasal antes de γ/κ/ξ/χ.`,
-      tags: ['GR101', 'síntese', 'voz-alta'],
+      bodyPt: `${lesson.title}\nMelhor resultado: ${record.bestOverallPct}%.\n${lines.join('\n')}\n\nPontos a vigiar: ${watch}.`,
+      tags: [lesson.courseId, 'síntese', 'voz-alta'],
     });
     setNoteMsg('Síntese guardada no Caderno da Bancada.');
   };
 
   const finished = result ? canCompleteAcademyLesson(result, passedSet) : record.completed;
+  const nextLesson = getAdjacentAcademyLesson(ACADEMY_LESSONS, lesson.id, 1);
 
   return (
     <div className="space-y-4">
@@ -821,9 +829,24 @@ export function AssessmentBlockView({
                 <SecondaryButton onClick={() => void saveSummaryNote()}>
                   <BookOpen className="h-4 w-4" /> Guardar síntese no Caderno
                 </SecondaryButton>
-                <Link to="/academia" className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-burgundy text-parchment dark:bg-gold dark:text-navy px-4 text-sm font-semibold">
-                  Voltar à Academia <Sparkles className="h-4 w-4" />
-                </Link>
+                {nextLesson ? (
+                  <Link
+                    to={`/academia/${nextLesson.id}/objetivos`}
+                    data-testid="academy-next-lesson-link"
+                    className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-burgundy text-parchment dark:bg-gold dark:text-navy px-4 text-sm font-semibold"
+                  >
+                    Próxima lição · {nextLesson.code} <ArrowRight className="h-4 w-4" />
+                  </Link>
+                ) : (
+                  <Link to="/academia" className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-burgundy text-parchment dark:bg-gold dark:text-navy px-4 text-sm font-semibold">
+                    Voltar à Academia <Sparkles className="h-4 w-4" />
+                  </Link>
+                )}
+                {nextLesson && (
+                  <Link to="/academia" className="min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-line px-4 text-xs font-semibold text-muted hover:text-fg">
+                    Ver trilho na Academia
+                  </Link>
+                )}
               </>
             )}
           </div>

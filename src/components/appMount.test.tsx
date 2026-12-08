@@ -264,12 +264,19 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     act(() => { harness.dom.window.location.hash = '#/academia'; });
     await waitForMatch(container, /Academia de Grego Koiné/, 'Hub da Academia');
     await waitForMatch(container, /Competências de GR101 · Unidade 1/, 'Painel de competências GR101');
-    assert.ok(container.querySelector('a[href*="#/academia/gr101-u1-l1"]'), 'Ligação para lição-modelo GR101.1');
+    await waitForMatch(container, /Competências de GR102 · Unidade 1/, 'Painel de competências GR102');
+    for (const id of ['gr101-u1-l1', 'gr101-u1-l2', 'gr101-u1-l3', 'gr102-u1-l1']) {
+      assert.ok(container.querySelector(`[data-testid="academy-lesson-card-${id}"] a[href*="#/academia/${id}/"]`), `Cartão ativo ${id}`);
+    }
 
     act(() => { harness.dom.window.location.hash = '#/leitura?livro=62&cap=1'; });
     await waitForMatch(container, /Leitura Contínua/, 'Área Leitura Contínua');
     await waitForMatch(container, /1 João 1:10/, '1 João 1 completo (10 versículos) carregado lazy');
     assert.match(container.textContent ?? '', /mensagem, anúncio/, 'Glossa Reader PT de ἀγγελία sem inglês cru');
+
+    act(() => { harness.dom.window.location.hash = '#/leitura?livro=43&cap=1'; });
+    await waitForMatch(container, /João 1:18/, 'João 1:18 carregado com ligação a GR102 · 1.1');
+    assert.match(container.textContent ?? '', /seio, regaço/, 'Glossa Reader PT de κόλπος sem inglês cru');
 
     act(() => { harness.dom.window.location.hash = '#/treino'; });
     await waitForMatch(container, /Prática transversal & referência rápida/, 'Hub Treino');

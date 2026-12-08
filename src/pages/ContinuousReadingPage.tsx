@@ -80,7 +80,9 @@ export default function ContinuousReadingPage() {
     [params],
   );
 
-  const [selection, setSelection] = useState<{ bookOrder: number; chapter: number } | null>(initialSel);
+  const [restoredSelection, setRestoredSelection] = useState<{ bookOrder: number; chapter: number } | null>(null);
+  const selection = initialSel ?? restoredSelection;
+  const selectionKey = selection ? `${selection.bookOrder}:${selection.chapter}` : null;
   const [stage, setStage] = useState<Stage>('year1');
   const [mode, setMode] = useState<ReaderDisplayMode>('reader_auto');
   const [showPt, setShowPt] = useState(false);
@@ -88,6 +90,9 @@ export default function ContinuousReadingPage() {
   const [sentRare, setSentRare] = useState(false);
 
   const [verses, setVerses] = useState<Awaited<ReturnType<typeof getNativeChapter>> | null>(null);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const chapterReady = Boolean(selectionKey && loadedKey === selectionKey && verses && verses.length > 0);
+  const activeVerses = chapterReady ? verses : null;
   const [rareWords, setRareWords] = useState<RareWordSummary[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selected, setSelected] = useState<{ token: MorphToken; ref: string } | null>(null);
@@ -106,7 +111,7 @@ export default function ContinuousReadingPage() {
     void academyRepository.getReaderProfile().then((p) => {
       if (!alive) return;
       const b = getBookByOrder(p.trackBookOrder) ?? getBookByOrder(62)!;
-      setSelection({ bookOrder: b.order, chapter: Math.max(1, Math.min(p.trackChapter, b.chapters)) });
+      setRestoredSelection({ bookOrder: b.order, chapter: Math.max(1, Math.min(p.trackChapter, b.chapters)) });
       setStage(p.stage);
       if (p.stage === 'sem4b') setMode('pure');
     });
@@ -117,6 +122,7 @@ export default function ContinuousReadingPage() {
   useEffect(() => {
     if (!selection) return;
     let alive = true;
+    const reqKey = `${selection.bookOrder}:${selection.chapter}`;
     void getNativeChapter(selection.bookOrder, selection.chapter)
       .then(async (rows) => {
         if (!rows.length) throw new Error('Capítulo vazio no repositório local.');
@@ -130,6 +136,7 @@ export default function ContinuousReadingPage() {
         const enriched = [...top, ...rare.slice(12)];
         if (!alive) return;
         setVerses(rows);
+        setLoadedKey(reqKey);
         setRareWords(enriched);
         setLoadError(null);
         setSentRare(false);
@@ -161,7 +168,8 @@ export default function ContinuousReadingPage() {
     const safeCh = Math.max(1, Math.min(chapter, b.chapters));
     const next = { bookOrder: b.order, chapter: safeCh };
     setVerses(null);
-    setSelection(next);
+    setLoadedKey(null);
+    setRestoredSelection(next);
     setParams({ livro: String(b.order), cap: String(safeCh) }, { replace: true });
     persistPosition(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -205,16 +213,16 @@ export default function ContinuousReadingPage() {
   };
 
   const glossedCount = useMemo(() => {
-    if (!verses || mode === 'pure') return 0;
-    return verses.reduce((sum, v) => sum + v.tokens.filter((t) => {
+    if (!activeVerses || mode === 'pure') return 0;
+    return activeVerses.reduce((sum, v) => sum + v.tokens.filter((t) => {
       if (mode === 'all_glosses') return true;
       const card = t.strongs ? snapshot.srsCards[t.strongs] : undefined;
       const mastered = Boolean(card?.lastReviewed && card.repetitions >= 3 && card.interval >= 7);
       return (t.freqNT > 0 && t.freqNT < thresholdFreq) || !mastered;
     }).length, 0);
-  }, [verses, mode, snapshot.srsCards, thresholdFreq]);
+  }, [activeVerses, mode, snapshot.srsCards, thresholdFreq]);
 
-  const totalTokens = useMemo(() => verses?.reduce((s, v) => s + v.tokens.length, 0) ?? 0, [verses]);
+  const totalTokens = useMemo(() => activeVerses?.reduce((s, v) => s + v.tokens.length, 0) ?? 0, [activeVerses]);
 
   return (
     <div className="space-y-5">
@@ -353,12 +361,12 @@ export default function ContinuousReadingPage() {
         </div>
       </Card>
 
-      {loadError && <Callout title="Não foi possível abrir este capítulo" tone="burgundy">{loadError}</Callout>}
-      {!verses && !loadError && (
+      {loadError && !chapterReady && <Callout title="Não foi possível abrir este capítulo" tone="burgundy">{loadError}</Callout>}
+      {!chapterReady && !loadError && (
         <div role="status"><Card className="p-8 text-center text-sm text-muted">A abrir {book ? `${book.name} ${selection?.chapter}` : 'o seu ponto de leitura'}…</Card></div>
       )}
 
-      {verses && book && selection && (
+      {chapterReady && activeVerses && book && selection && (
         <>
           {/* Pré-estudo de palavras raras do capítulo */}
           <Card className="p-4 sm:p-5 space-y-3">
@@ -395,7 +403,7 @@ export default function ContinuousReadingPage() {
           {/* Fluxo de leitura */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-2xl font-bold text-fg">{book.name} {selection.chapter} <span className="text-sm font-normal text-muted">· SBLGNT · {verses.length} versículos</span></h2>
+              <h2 className="font-display text-2xl font-bold text-fg">{book.name} {selection.chapter} <span className="text-sm font-normal text-muted">· SBLGNT · {activeVerses.length} versículos</span></h2>
               <div className="flex items-center gap-2">
                 {noteMsg && <span role="status" className="text-xs font-semibold text-success dark:text-emerald-300">{noteMsg}</span>}
                 <SecondaryButton className="min-h-9 text-xs" onClick={() => setNoteOpen((v) => !v)}>
@@ -424,7 +432,7 @@ export default function ContinuousReadingPage() {
             )}
 
             <Card className="p-4 sm:p-6 space-y-6 divide-y divide-line/60">
-              {verses.map((v) => (
+              {activeVerses.map((v) => (
                 <div key={v.id} className="pt-5 first:pt-0 space-y-3">
                   <ReaderVerseFlow
                     verse={v}
@@ -462,13 +470,21 @@ export default function ContinuousReadingPage() {
           </div>
 
           {selection.bookOrder === 62 && selection.chapter === 1 && (
-            <Callout title="Ligado à lição-modelo GR101.1" icon={Languages}>
-              1 Jo 1:5 faz parte do bloco 7 de <Link to="/academia/GR101.1/leitura" className="font-bold underline">Leitura Guiada da Academia</Link>. Depois de ler o capítulo, experimente esconder as glossas (modo «Grego puro») e tocar apenas onde hesitar.
+            <Callout title="Ligado a GR101 · 1.1 e 1.3" icon={Languages}>
+              1 Jo 1:5 integra a <Link to="/academia/gr101-u1-l1/leitura" className="font-bold underline">Leitura Guiada de GR101 · 1.1</Link> e 1 Jo 1:6–10 integra <Link to="/academia/gr101-u1-l3/leitura" className="font-bold underline">GR101 · 1.3</Link> (clíticos, οὐ/οὐκ/οὐχ e cola). Depois de ler o capítulo, experimente o modo «Grego puro» e toque apenas onde hesitar.
               <div className="flex flex-wrap gap-1.5 pt-2">
                 {LONG_PERIODS.slice(0, 2).map((p) => (
                   <Link key={p.verseId} to={`/bancada/periodos`} className="text-[11px] font-semibold text-burgundy dark:text-gold underline">{p.label}</Link>
                 ))}
               </div>
+            </Callout>
+          )}
+          {selection.bookOrder === 43 && selection.chapter === 1 && (
+            <Callout title="Ligado a GR101 · 1.1–1.2 e GR102 · 1.1" icon={Languages}>
+              O prólogo acompanha a trilha da Academia:{' '}
+              <Link to="/academia/gr101-u1-l1/leitura" className="font-bold underline">GR101 · 1.1 (Jo 1:1–4)</Link>,{' '}
+              <Link to="/academia/gr101-u1-l2/leitura" className="font-bold underline">GR101 · 1.2 (Jo 1:5–11)</Link> e{' '}
+              <Link to="/academia/gr102-u1-l1/leitura" className="font-bold underline">GR102 · 1.1 (Jo 1:12–18)</Link>.
             </Callout>
           )}
         </>

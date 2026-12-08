@@ -304,7 +304,7 @@ export function ReadAloudBlockView({
         );
       })}
       <div className="flex justify-end">
-        <PrimaryButton onClick={onDone}>Seguir para os 12 lemas nucleares</PrimaryButton>
+        <PrimaryButton onClick={onDone}>Seguir para o léxico nuclear</PrimaryButton>
       </div>
     </div>
   );

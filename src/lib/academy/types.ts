@@ -278,6 +278,12 @@ export interface AcademyLesson {
   };
   /** Ponte opcional com revisão rápida da edição anterior (não substitui os 8 blocos). */
   legacyReviewLessonId?: string;
+  /** Pontos de vigilância usados na síntese automática do bloco 8 para o Caderno da Bancada. */
+  summaryWatchPt?: string;
+  /** Rótulo curto dos textos-âncora (usado nos cartões Hoje/Academia). */
+  anchorLabel?: string;
+  /** Nome curto do trecho de leitura guiada para abrir diretamente em /leitura (ex.: «1 João 1»). */
+  readingTrackHint?: { bookOrder: number; chapter: number; label: string };
 }
 
 /** As 41 lições anteriores permanecem intactas como Revisão Rápida (ed. anterior). */

@@ -144,7 +144,7 @@ function AppShell() {
                 <span className="flex-1">{item.label}</span>
                 {item.to === '/academia' ? (
                   <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${active ? 'bg-navy/10 text-navy' : 'bg-gold/15 text-gold-light'}`}>
-                    GR101
+                    Sem. 1
                   </span>
                 ) : null}
               </NavLink>

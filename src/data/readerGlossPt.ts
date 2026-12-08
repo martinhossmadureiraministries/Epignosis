@@ -263,6 +263,19 @@ export const READER_GLOSS_PT: Readonly<Record<string, string>> = {
   G3192: 'mel',
   G66: 'silvestre, bravio',
   G2955: 'curvar-se, inclinar-se',
+  // GR102 · 3.1 (lição-modelo U3): Mc 2:3–11, Mt 18:20 e apoio de At 13:28 / Mt 19:19
+  G3885: 'paralítico',
+  G648: 'destelhar, remover o telhado',
+  G1846: 'escavar, abrir cavidade; arrancar',
+  G5465: 'baixar com corda, arriar; largar',
+  G2895: 'catre, maca, leito portátil',
+  G2621: 'estar deitado, jazer acamado; reclinar-se à mesa',
+  G1260: 'ponderar, discutir interiormente, raciocinar',
+  G2123: 'mais fácil (comparativo de εὔκοπος)',
+  G3757: 'onde (advérbio relativo de lugar)',
+  G156: 'causa, motivo; acusação, culpa',
+  G5091: 'honrar, respeitar; avaliar, estimar',
+  G4139: 'próximo, semelhante',
 };
 
 export function hasReaderGlossPt(strongs: string | undefined | null): boolean {

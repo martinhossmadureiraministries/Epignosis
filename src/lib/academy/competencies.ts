@@ -270,6 +270,24 @@ export const COMPETENCIES: readonly CompetencyDefinition[] = [
     masteryPct: 80,
     readerThreshold: 30,
   },
+  {
+    id: 'gr102.morph.numerals',
+    courseId: 'GR102',
+    semester: 1,
+    title: 'Numerais εἷς–τέσσαρες e negação quantitativa οὐδείς / μηδείς',
+    description: 'Declina εἷς/μία/ἕν (tema ἑν-), δύο (n./ac. invariável; dat. δυσί(ν)), τρεῖς/τρία e τέσσαρες/τέσσαρα e distingue uso atributivo, substantivado com artigo, partitivo (εἷς τῶν δώδεκα) e οὐδείς vs. μηδείς.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+  {
+    id: 'gr102.morph.reflexive_reciprocal',
+    courseId: 'GR102',
+    semester: 1,
+    title: 'Pronomes reflexos (ἐμαυτοῦ, σεαυτοῦ, ἑαυτοῦ / αὑτοῦ) e recíproco ἀλλήλων',
+    description: 'Distingue 1.ª, 2.ª e 3.ª pessoa do reflexo (incluindo αὑτ- de espírito suave vs. αὐτ- G846 e plural de 3.ª generalizado em Koiné) e o recíproco plural sem nominativo ἀλλήλων / ἀλλήλοις / ἀλλήλους.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
 ] as const;
 
 export const COMPETENCY_MAP: ReadonlyMap<string, CompetencyDefinition> = new Map(

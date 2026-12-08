@@ -33,6 +33,7 @@ import { ProgressProvider, useProgress } from './hooks/useProgress';
 import { APP_VERSION_LABEL } from './lib/appVersion';
 import { calculateStreak } from './lib/dashboardMetrics';
 import { initializeNativeShell, useNativeAppShell } from './native/appShell';
+import { VoiceNoticeHost } from './components/voice/VoiceNoticeHost';
 import { useKeepAwake } from './native/keepAwake';
 import PlacementTestPage from './pages/PlacementTestPage';
 import ProfilePage from './pages/ProfilePage';
@@ -300,6 +301,7 @@ function AppShell() {
             })}
           </div>
         </nav>
+        <VoiceNoticeHost />
       </div>
     </div>
   );

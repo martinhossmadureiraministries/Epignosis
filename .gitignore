@@ -43,3 +43,6 @@ epignosis-koine-backup-*.json
 
 # Cache local de fontes upstream (MorphGNT / Strong XML)
 .cache/
+
+# Caderno de estudo pessoal local (nunca commitar nem embutir no APK)
+estudo-pessoal/

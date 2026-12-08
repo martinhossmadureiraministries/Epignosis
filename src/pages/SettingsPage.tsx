@@ -11,7 +11,6 @@ import {
   ShieldCheck,
   Sun,
   Upload,
-  Volume2,
 } from 'lucide-react';
 import { Card, PageHeader, Pill, PrimaryButton, SecondaryButton } from '../components/ui/primitives';
 import { useSettings, type AppSettings } from '../contexts/SettingsContext';
@@ -24,7 +23,7 @@ import { pickJsonFile, saveJsonFile } from '../native/backupIO';
 import { isNativeApp } from '../native/platform';
 import { cancelDailyReminder, scheduleDailyReminder } from '../native/reminders';
 import { checkForAppUpdates, openReleasePage, type UpdateCheckResult } from '../native/updates';
-import { ttsAdapter } from '../native/tts';
+import { VoiceDiagnosticsPanel } from '../components/voice/VoiceDiagnosticsPanel';
 
 function ToggleRow({
   label,
@@ -95,7 +94,6 @@ export default function SettingsPage() {
   const [reminderMsg, setReminderMsg] = useState<string>('');
   const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
-  const [ttsMsg, setTtsMsg] = useState<string>('');
   const [corpusMeta, setCorpusMeta] = useState<NativeCorpusMeta | null>(null);
 
   useEffect(() => {
@@ -252,52 +250,7 @@ export default function SettingsPage() {
           </p>
         </div>
 
-        <div className="space-y-2 pt-2 border-t border-line">
-          <span className="block text-xs font-semibold text-muted">Sistema de pronúncia</span>
-          <SegmentedControl
-            ariaLabel="Sistema de pronúncia"
-            value={settings.pronunciation}
-            onChange={(v) => set('pronunciation', v)}
-            options={[
-              { value: 'erasmian', label: 'Erasmiana académica' },
-              { value: 'koine', label: 'Koiné Reconstruída (séc. I)' },
-            ]}
-          />
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <SecondaryButton
-              className="min-h-10 text-xs"
-              onClick={() =>
-                void ttsAdapter
-                  .speak({ text: 'Ἐν ἀρχῇ ἦν ὁ λόγος', lang: 'el-GR', fallbackSystem: settings.pronunciation })
-                  .then((engine) =>
-                    setTtsMsg(
-                      engine === 'native'
-                        ? 'Voz nativa Android (el-GR) ativa.'
-                        : engine === 'web'
-                          ? 'Voz do navegador (Web Speech API) ativa.'
-                          : 'Guia fonético sintetizado ativo (instale voz grega para áudio completo).',
-                    ),
-                  )
-              }
-            >
-              <Volume2 className="h-4 w-4" /> Testar voz (Jo 1:1a)
-            </SecondaryButton>
-            {isNativeApp() && (
-              <SecondaryButton
-                className="min-h-10 text-xs"
-                onClick={() =>
-                  void ttsAdapter
-                    .openVoiceInstall()
-                    .then(() => setTtsMsg('A abrir instalação de dados de voz TTS no Android…'))
-                    .catch(() => setTtsMsg('Instalador de vozes indisponível neste dispositivo.'))
-                }
-              >
-                Instalar voz grega (TTS)
-              </SecondaryButton>
-            )}
-          </div>
-          {ttsMsg && <p className="text-xs text-success dark:text-emerald-300 font-semibold">{ttsMsg}</p>}
-        </div>
+        <VoiceDiagnosticsPanel />
       </Card>
 
       {/* Feedback & Foco */}

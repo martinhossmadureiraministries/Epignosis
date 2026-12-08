@@ -9,6 +9,13 @@
 
 ---
 
+## O que há de novo na v1.3.1 — «Voz sem Falhas Silenciosas» + Plano da Academia
+
+- **Camada A · voz didática 100% offline incluída no APK (`greekG2P.ts` + `offlineGreekVoice.ts`)**: conversão politónica palavra a palavra (NFD, ditongos próprios/impróprios, iota subscrito, diérese, espírito áspero, γ-nasal `γγ/γκ/γξ/γχ`, `αυ/ευ/ηυ` surdos vs. sonoros, silabificação por ataques oclusiva+líquida e contorno de acento agudo/circunflexo) + sintetizador glotal de 3 formantes com oclusivas, aspiradas, fricativas, nasais e líquidas, **sem o antigo corte de 6 palavras**. Na **Erasmiana académica (predefinida)** é sempre esta voz que fala — nunca o `el-GR` de grego moderno; **Koiné séc. I** também fica disponível offline.
+- **Camada B · ponte nativa própria `EpignosisVoice` (`EpignosisVoicePlugin.java`)**: aguarda `onInit` (com timeout), verifica `isLanguageAvailable` e o retorno de `setLanguage` (`LANG_MISSING_DATA`/`LANG_NOT_SUPPORTED`), seleciona voz `el*` local (`localService` / sem `notInstalled` / sem rede), atribui áudio a `USAGE_MEDIA`, verifica o retorno síncrono de `speak()`, deteta `onError`, `SPEAK_TIMEOUT` e conclusão instantânea sem `onStart` (`SPEAK_SILENT_DONE`), e distingue vozes locais, de rede e por instalar. `<queries>` Android 11+ para `TTS_SERVICE`, `CHECK_TTS_DATA`, `INSTALL_TTS_DATA` e `TTS_SETTINGS`.
+- **Camada C · aviso e instalação verificada (`voicePlan.ts`, `tts.ts`, `VoiceNoticeHost`, `VoiceDiagnosticsPanel`)**: qualquer falha de voz nativa em Koiné/comparação toca imediatamente a Camada A **e** mostra aviso explícito; instalação guiada só confirma abertura real de Activity (`INSTALL_TTS_DATA` → `CHECK_TTS_DATA` → definições TTS → Play Store `com.google.android.tts`), com **re-verificação automática ao regressar à app**. Definições expõem os estados `pronta_offline`, `pronta_online`, `faltam_dados_de_voz`, `motor_sem_grego`, `a_iniciar`, `erro`, motor predefinido, vozes `el*` locais/rede/por instalar, testes de letras, palavra, Jo 1:1a e nativa el-GR, e último erro selecionável + relatório copiável.
+- **Rumo do produto**: Arena congelada nos **19 jogos**; plano completo da Academia seminal 100% offline e sem IA em [`docs/ACADEMY_PLAN.md`](docs/ACADEMY_PLAN.md) (GR101–GR605, 8 blocos por lição, leitura contínua precoce, Bancada e Backup v2 a partir da v1.4.0).
+
 ## O que há de novo na v1.3.0 — «Synápsis & Semântica Viva»
 
 - **+2 jogos semânticos sobre o SBLGNT real (19 jogáveis no total; restam 4 até v1.5)**:
@@ -55,7 +62,7 @@ Rota: `/curso/:nivelId/:moduloId/:licaoId/:passo` (`exposicao → laboratorio �
 
 Inclui **Teste de Nivelamento** (`/nivelamento`) com 10 perguntas diagnósticas (2 por nível) e **salto direto de fase N1–N5** (`PhaseJumpCard`). Aprovação por lição exige **≥ 70%**; **100%** concede bónus único de perfeição.
 
-### 2. Arena de Jogos (19 jogos jogáveis na v1.3.0)
+### 2. Arena de Jogos (19 jogos jogáveis — congelada em 19 desde a v1.3.1)
 
 **Os 2 novos da v1.3.0:**
 - **Campos Semânticos 4×4 (Synápsis)** (`c2`) — 16 lemas do NT em 4 campos semânticos com sinonímia parcial e notas exegéticas ao ligar.

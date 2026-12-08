@@ -12,6 +12,8 @@ export interface AppSettings {
   theme: ThemePreference;
   orthographyMode: OrthographyMode;
   pronunciation: PronunciationSystem;
+  /** Comparação opcional com TTS nativo el-GR (grego moderno); desligado por defeito. */
+  preferNativeTts: boolean;
   haptics: boolean;
   soundFx: boolean;
   reduceMotion: boolean;
@@ -27,6 +29,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
   orthographyMode: 'polytonic',
   pronunciation: 'erasmian',
+  preferNativeTts: false,
   haptics: true,
   soundFx: true,
   reduceMotion: false,
@@ -51,6 +54,7 @@ function hydrateFromStorage(raw: StoredPreferences = readLocalPreferencesSync())
     theme: raw.theme === 'dark' || raw.theme === 'system' ? raw.theme : 'light',
     orthographyMode: raw.orthographyMode === 'base' ? 'base' : DEFAULT_SETTINGS.orthographyMode,
     pronunciation: raw.pronunciation === 'koine' ? 'koine' : 'erasmian',
+    preferNativeTts: bool(raw.preferNativeTts, DEFAULT_SETTINGS.preferNativeTts),
     haptics: bool(raw.haptics, DEFAULT_SETTINGS.haptics),
     soundFx: bool(raw.soundFx, DEFAULT_SETTINGS.soundFx),
     reduceMotion: bool(raw.reduceMotion, DEFAULT_SETTINGS.reduceMotion),

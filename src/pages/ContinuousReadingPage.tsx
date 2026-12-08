@@ -27,11 +27,13 @@ import {
   SegmentedControl,
 } from '../components/ui/primitives';
 import { stepReaderScale, useSettings } from '../contexts/SettingsContext';
+import { ACADEMY_LESSONS } from '../data/academy';
 import { LONG_PERIODS } from '../data/academy/bancadaData';
 import { hasReaderGlossPt } from '../data/readerGlossPt';
 import { getBookByCode, getBookByOrder, NT_BOOK_CATALOG } from '../data/ntBooks';
 import { getNativeChapter, getNativeLexiconEntry } from '../db/nativeCorpusRepository';
 import { useProgress } from '../hooks/useProgress';
+import { getAcademyLessonsForChapter } from '../lib/academy/curriculumProgress';
 import { collectChapterRareWords, type RareWordSummary } from '../lib/academy/reader';
 import type { ReaderProfile } from '../lib/academy/records';
 import type { MorphToken } from '../lib/morphGntParser';
@@ -103,6 +105,7 @@ export default function ContinuousReadingPage() {
   const stageDef = STAGE_OPTIONS.find((s) => s.value === stage) ?? STAGE_OPTIONS[0]!;
   const thresholdFreq = stageDef.threshold;
   const book = selection ? getBookByOrder(selection.bookOrder) : undefined;
+  const academyLinks = selection ? getAcademyLessonsForChapter(ACADEMY_LESSONS, selection.bookOrder, selection.chapter) : [];
 
   // Arranque: restaura o ponto de leitura guardado quando não há parâmetro explícito no URL.
   useEffect(() => {
@@ -469,22 +472,36 @@ export default function ContinuousReadingPage() {
             </div>
           </div>
 
-          {selection.bookOrder === 62 && selection.chapter === 1 && (
-            <Callout title="Ligado a GR101 · 1.1 e 1.3" icon={Languages}>
-              1 Jo 1:5 integra a <Link to="/academia/gr101-u1-l1/leitura" className="font-bold underline">Leitura Guiada de GR101 · 1.1</Link> e 1 Jo 1:6–10 integra <Link to="/academia/gr101-u1-l3/leitura" className="font-bold underline">GR101 · 1.3</Link> (clíticos, οὐ/οὐκ/οὐχ e cola). Depois de ler o capítulo, experimente o modo «Grego puro» e toque apenas onde hesitar.
-              <div className="flex flex-wrap gap-1.5 pt-2">
-                {LONG_PERIODS.slice(0, 2).map((p) => (
-                  <Link key={p.verseId} to={`/bancada/periodos`} className="text-[11px] font-semibold text-burgundy dark:text-gold underline">{p.label}</Link>
-                ))}
-              </div>
-            </Callout>
-          )}
-          {selection.bookOrder === 43 && selection.chapter === 1 && (
-            <Callout title="Ligado a GR101 · 1.1–1.2 e GR102 · 1.1" icon={Languages}>
-              O prólogo acompanha a trilha da Academia:{' '}
-              <Link to="/academia/gr101-u1-l1/leitura" className="font-bold underline">GR101 · 1.1 (Jo 1:1–4)</Link>,{' '}
-              <Link to="/academia/gr101-u1-l2/leitura" className="font-bold underline">GR101 · 1.2 (Jo 1:5–11)</Link> e{' '}
-              <Link to="/academia/gr102-u1-l1/leitura" className="font-bold underline">GR102 · 1.1 (Jo 1:12–18)</Link>.
+          {academyLinks.length > 0 && (
+            <Callout
+              title={
+                academyLinks.length > 2
+                  ? `Ligado à Academia · ${academyLinks.length} lições (${academyLinks[0]!.lesson.code} – ${academyLinks[academyLinks.length - 1]!.lesson.code})`
+                  : `Ligado à Academia · ${academyLinks.map((x) => x.lesson.code).join(' · ')}`
+              }
+              icon={Languages}
+            >
+              Este capítulo liga-se à Leitura Guiada de{' '}
+              {academyLinks.map((x, i) => (
+                <span key={x.lesson.id}>
+                  {i > 0 ? (i === academyLinks.length - 1 ? ' e ' : ', ') : ''}
+                  <Link
+                    to={`/academia/${x.lesson.id}/leitura`}
+                    data-testid={`reader-academy-link-${x.lesson.id}`}
+                    className="font-bold underline"
+                  >
+                    {x.lesson.code}{x.spanLabel ? ` (${x.spanLabel})` : ''}
+                  </Link>
+                </span>
+              ))}
+              . Depois de ler por blocos de sentido, experimente o modo «Grego puro» e toque apenas onde hesitar.
+              {selection?.bookOrder === 62 && selection.chapter === 1 && (
+                <div className="flex flex-wrap gap-1.5 pt-2">
+                  {LONG_PERIODS.slice(0, 2).map((p) => (
+                    <Link key={p.verseId} to="/bancada/periodos" className="text-[11px] font-semibold text-burgundy dark:text-gold underline">{p.label}</Link>
+                  ))}
+                </div>
+              )}
             </Callout>
           )}
         </>

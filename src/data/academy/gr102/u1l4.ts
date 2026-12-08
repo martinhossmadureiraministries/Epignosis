@@ -1,0 +1,648 @@
+import type { AcademyLesson } from '../../../lib/academy/types';
+
+/**
+ * GR102 · Unidade 1 · Lição 1.4 — Sistema preposicional (1–3 casos), elisão e síntese espiral da U1.
+ * Texto original em PT-PT; formas e trechos NT verificados contra SBLGNT/MorphGNT.
+ */
+export const GR102_U1_L4: AcademyLesson = {
+  schema: 'academy.v1',
+  id: 'gr102-u1-l4',
+  code: 'GR102 · 1.4',
+  courseId: 'GR102',
+  semester: 1,
+  unitId: 'gr102-u1',
+  unitTitle: 'Unidade 1 · Frase Fundamental, Artigo e Primeiras Declinações',
+  unitIndex: 1,
+  lessonIndex: 4,
+  title: 'Preposições com Um, Dois ou Três Casos e Síntese da Unidade 1',
+  subtitle: 'Como μετά, κατά, παρά, ὑπό, διά, περί, ὑπέρ, ἐπί e πρός mudam de contribuição com o caso — e o que a elisão (μετ’, καθ’, ἐφ’) revela — em Jo 1:43–51, 1 Jo 2:1–6 e pares reais de Mateus, Marcos e Atos.',
+  status: 'published',
+  legacyReviewLessonId: 'm2-l2',
+  anchorLabel: 'Jo 1:43–51 · 1 Jo 2:1–6',
+  summaryWatchPt: '1 caso: εἰς + ac., ἐν/σύν + dat., ἀπό/ἐκ/πρό + gen.; 2 casos: διά (gen. meio · ac. causa), μετά (gen. com · ac. depois), περί (gen. acerca · ac. em redor/cerca), κατά (gen. contra · ac. segundo/por), ὑπέρ (gen. em favor · ac. acima/além), ὑπό (gen. agente · ac. debaixo); 3 casos: παρά (gen. de junto · dat. junto · ac. ao longo), ἐπί (gen./dat./ac. sobre, em, por cima segundo contexto), πρός (sobretudo ac.; raro gen./dat.); elisão perde vogal final e aspira π/τ diante de áspero (ἐφ’ ὅν, καθ’), mas πρό e περί não se elidem.',
+  readingTrackHint: { bookOrder: 43, chapter: 1, label: 'João 1 inteiro' },
+  competencies: [
+    'gr102.syntax.prep_system',
+    'gr102.syntax.prep_case',
+    'gr102.clause.core',
+    'gr102.morph.article',
+    'gr102.morph.pronouns',
+    'gr102.syntax.attr_pred',
+    'gr102.lex.witness_service',
+  ],
+  blocks: {
+    objetivos: {
+      estimatedMin: 70,
+      prerequisites: [
+        'GR102 · 1.1–1.3 concluídas: núcleo da oração, artigo, 1.ª/2.ª declinação, adjetivos 2–1–2, posições junto do artigo e pronomes.',
+        'Mapa inicial de 1.1 (ἀπό / ἐκ + gen.; ἐν / πρός / εἰς) e regras de GR101 · 1.3 para áspero/brando e elisão.',
+      ],
+      outcomes: [
+        'Organizar as preposições impróprias vs. próprias do núcleo do NT por número de casos regidos: 1 caso (εἰς, ἐν, σύν, ἀπό, ἐκ, πρό), 2 casos (διά, κατά, μετά, περί, ὑπέρ, ὑπό) e 3 casos (παρά, ἐπί, πρός).',
+        'Contrastar em pares reais do NT o genitivo e o acusativo de διά, μετά, περί, κατά, ὑπέρ e ὑπό sem reduzir cada preposição a uma palavra portuguesa fixa.',
+        'Distinguir os três casos de παρά (origem de pessoa / junto de pessoa / ao longo de ou para junto), de ἐπί e o uso dominante de πρός + acusativo face aos raros genitivo e dativo.',
+        'Ler a elisão preposicional com segurança: perda da vogal final (μετ’, κατ’, παρ’, ἀπ’, ὑπ’, δι’, ἐπ’), aspiração de π→φ e τ→θ diante de espírito áspero (ἐφ’ ὅν, καθ’ ὅν / καθ’ ἡμέραν) e não elisão de πρό e περί.',
+        'Integrar num só procedimento de leitura: artigo → concordância → posição de adjetivo/pronome → caso regido por preposição ou verbo → núcleo da oração, aplicado a Jo 1:43–51 e 1 Jo 2:1–6.',
+        'Reconhecer estruturas-chave de fecho da Unidade 1: artigo como substantivador de grupo preposicional (ὁ ἐν τοῖς οὐρανοῖς; τὸν ἀπὸ Ναζαρέτ), πρὸ τοῦ + acusativo e infinitivo temporal (Jo 1:48) e ἐν τούτῳ demonstrativo instrumental (1 Jo 2:3–5).',
+      ],
+      strands: ['input', 'form', 'output', 'fluency'],
+      companionRefs: [
+        { work: 'Mounce, Básico do Grego Bíblico', locator: 'capítulo de preposições (diagramas espaciais, caso regido e elisão)', note: 'Use os diagramas como memória inicial e confronte-os com os pares do NT abaixo.' },
+        { work: 'Merkle & Plummer, Beginning with New Testament Greek', locator: 'lição de preposições: significado nuclear e relação com genitivo, dativo e acusativo', note: 'Ajuda a evitar listas de equivalentes portugueses desligados do caso.' },
+        { work: 'Kibuuka, Gramática do Grego do NT', locator: 'preposições próprias e impróprias; apócope/elisão diante de vogal', note: 'Terminologia em português para regência preposicional.' },
+      ],
+      diagnosticPrompt: 'Fecho da Unidade 1: antes de estudar, explique por que μετ’ ἐμοῦ e Μετὰ τρεῖς ἡμέρας usam a mesma preposição com sentidos diferentes e por que παρὰ Ἰωάννου, παρ’ αὐτῷ e παρὰ τὴν θάλασσαν mudam de caso.',
+    },
+
+    exposicao: {
+      sections: [
+        {
+          id: 's1-um-caso',
+          title: '1 · Preposições de um só caso: o contributo do caso já vem quase pronto',
+          bodyPt:
+            'Em GR102 · 1.1 aprendemos o ponto de partida: o caso depois da preposição não é decorativo. Nas preposições de um só caso, a combinação é estável: εἰς rege sempre acusativo (limite/direção/entrada: ἐξελθεῖν εἰς τὴν Γαλιλαίαν, Jo 1:43; εἰς πειρασμόν, Mt 6:13); ἐν rege sempre dativo (esfera/lugar/meio: ἐν τῷ νόμῳ, Jo 1:45; ἐν τούτῳ, 1 Jo 2:3; ἐν ᾧ δόλος οὐκ ἔστιν, Jo 1:47); σύν rege dativo de companhia (σὺν ἐμοί, At 11:12; σύν τε χιλιάρχοις, At 25:23). Do lado do genitivo temos ἀπό (origem/afastamento a partir de: ἀπὸ Βηθσαϊδά, Jo 1:44; ἀπὸ τοῦ πονηροῦ, Mt 6:13), ἐκ / ἐξ (origem de dentro / procedência: ἐκ τῆς πόλεως, Jo 1:44; ἐκ τοῦ πατρός vs. ἐκ τοῦ κόσμου, 1 Jo 2:16) e πρό (anterioridade/local à frente, no NT sobretudo temporal: Πρὸ τοῦ σε Φίλιππον φωνῆσαι, Jo 1:48). Em Jo 1:44, ἀπὸ Βηθσαϊδά e ἐκ τῆς πόλεως Ἀνδρέου καὶ Πέτρου colaboram: proveniência da cidade de Betsaida, especificada como cidade de André e Pedro. Já em Jo 1:45, τὸν ἀπὸ Ναζαρέτ mostra o artigo acusativo masculino τόν a substantivar o grupo preposicional inteiro, em aposição a Ἰησοῦν υἱὸν τοῦ Ἰωσήφ: «Jesus, filho de José, o de Nazaré / aquele que é de Nazaré».',
+          examples: [
+            { greek: 'ἦν δὲ ὁ Φίλιππος ἀπὸ Βηθσαϊδά, ἐκ τῆς πόλεως Ἀνδρέου καὶ Πέτρου', sourceKind: 'nt', ref: 'Jo 1:44', verseId: 'JHN.1.44', focus: 'ἀπό + nome de cidade indeclinável; ἐκ + gen. fem. τῆς πόλεως + gen. appositivos', note: 'Dois genitivos de proveniência em coordenação.' },
+            { greek: 'Ἰησοῦν υἱὸν τοῦ Ἰωσὴφ τὸν ἀπὸ Ναζαρέτ', sourceKind: 'nt', ref: 'Jo 1:45b', verseId: 'JHN.1.45', focus: 'Artigo τόν + grupo preposicional substantivado', note: 'Paralelo a Πάτερ ἡμῶν ὁ ἐν τοῖς οὐρανοῖς (Mt 6:9).' },
+            { greek: 'Ἰσραηλίτης ἐν ᾧ δόλος οὐκ ἔστιν', sourceKind: 'nt', ref: 'Jo 1:47b', verseId: 'JHN.1.47', focus: 'ἐν + relativo dativo ᾧ concordando com Ἰσραηλίτης (masc. sg.)', note: '«israelita em quem não há dolo / falsidade».' },
+          ],
+          table: {
+            title: 'Preposições próprias de um caso no núcleo de Ano 1',
+            columns: ['Preposição', 'Caso', 'Núcleo relacional', 'Exemplo NT'],
+            rows: [
+              ['εἰς', 'Acusativo', 'direção para dentro / limite / objetivo', 'εἰς τὴν Γαλιλαίαν (Jo 1:43) · εἰς τὸν αἰῶνα (1 Jo 2:17)'],
+              ['ἐν', 'Dativo', 'esfera, lugar, meio, referência', 'ἐν τῷ νόμῳ (Jo 1:45) · ἐν τούτῳ (1 Jo 2:3)'],
+              ['σύν', 'Dativo', 'companhia / associação («com»)', 'σὺν ἐμοί (At 11:12)'],
+              ['ἀπό', 'Genitivo', 'afastamento / origem exterior / causa fonte', 'ἀπὸ Βηθσαϊδά (Jo 1:44) · ἀπὸ τοῦ πονηροῦ (Mt 6:13)'],
+              ['ἐκ (ἐξ)', 'Genitivo', 'saída de dentro / procedência / grupo de onde', 'ἐκ τῆς πόλεως (Jo 1:44) · ἐκ τοῦ πατρός (1 Jo 2:16)'],
+              ['πρό', 'Genitivo', 'antes de (tempo no NT)', 'Πρὸ τοῦ … φωνῆσαι (Jo 1:48)'],
+            ],
+            note: 'Advérbios-preposição («impróprias») como ὀπίσω + gen. (ὀπίσω μου, Jo 1:30) e ὑποκάτω + gen. (ὑποκάτω τῆς συκῆς, Jo 1:50) também se aprendem com o genitivo que regem.',
+          },
+        },
+        {
+          id: 's2-dois-casos',
+          title: '2 · Seis preposições de dois casos: contraste genitivo ↔ acusativo em pares reais',
+          bodyPt:
+            'Uma regra de orientação histórica útil — não um autómato infalível — vê no genitivo proximidade de origem, referência, agente ou associação e no acusativo extensão, direção, medida ou causa sobre a qual se avança. O que decide é sempre o par preposição + caso no contexto. διά: com genitivo marca mediação/instrumento ou travessia (ὑπὸ κυρίου διὰ τοῦ προφήτου, Mt 1:22 — «da parte do Senhor, por meio do profeta»); com acusativo marca causa/motivo (διὰ τί, «por quê / por causa de quê»; compare διὰ τοῦτο com genitivo neutro = «por isso»). μετά: com genitivo indica companhia (μετ’ ἐμοῦ, Mt 12:30); com acusativo indica sequência temporal (Μετὰ τρεῖς ἡμέρας, Mt 27:63; Mc 8:31 — «depois de três dias»). περί: com genitivo introduz o assunto ou objeto de preocupação/expiação (περὶ τῶν ἁμαρτιῶν ἡμῶν, 1 Jo 2:2; λέγει περὶ αὐτοῦ, Jo 1:47); com acusativo desenha redor ou aproximação temporal (περὶ δὲ τὴν ἐνάτην ὥραν, Mt 27:46 — «por volta da nona hora»). κατά: com genitivo frequenta oposição (μετ’ ἐμοῦ vs. κατ’ ἐμοῦ, Mt 12:30 — «comigo / contra mim») ou extensão «por toda»; com acusativo exprime norma, conformidade ou distribuição (Κατὰ τὴν πίστιν ὑμῶν, Mt 9:29 — «segundo a vossa fé»). ὑπέρ: com genitivo exprime benefício, representação ou assunto (ὑπὲρ τῶν προβάτων, Jo 10:11; ὑπὲρ οὗ ἐγὼ εἶπον, Jo 1:30); com acusativo, superioridade/além (mais raro neste estágio). ὑπό: com genitivo marca o agente pessoal da ação passiva (τὸ ῥηθὲν ὑπὸ κυρίου, Mt 1:22 — «o que foi dito pelo Senhor»); com acusativo marca posição/movimento debaixo ou tempo durante (ὄντα ὑπὸ τὴν συκῆν, Jo 1:48 — «estando debaixo da figueira»).',
+          examples: [
+            { greek: 'ὁ μὴ ὢν μετ’ ἐμοῦ κατ’ ἐμοῦ ἐστιν', sourceKind: 'nt', ref: 'Mt 12:30a', verseId: 'MAT.12.30', focus: 'μετά + gen. companhia ↔ κατά + gen. oposição', note: 'Mesmo caso (ἐμοῦ), preposições opostas.' },
+            { greek: 'τὸ ῥηθὲν ὑπὸ κυρίου διὰ τοῦ προφήτου', sourceKind: 'nt', ref: 'Mt 1:22b', verseId: 'MAT.1.22', focus: 'Agente último ὑπό + gen. ↔ mediação διά + gen.', note: 'Dupla cadeia de mediação na fórmula de cumprimento.' },
+            { greek: 'ὄντα ὑπὸ τὴν συκῆν', sourceKind: 'nt', ref: 'Jo 1:48b', verseId: 'JHN.1.48', focus: 'ὑπό + ac. fem. τὴν συκῆν = lugar debaixo', note: 'Não agente: a figueira não pratica ação verbal passiva aqui.' },
+          ],
+          table: {
+            title: 'Matriz de contraste das preposições de dois casos',
+            columns: ['Preposição', 'Com genitivo', 'Com acusativo'],
+            rows: [
+              ['διά', 'por meio de, através de (διὰ τοῦ προφήτου, Mt 1:22; δι’ αὐτοῦ, Jo 1:3; διὰ τοῦτο = «por isso»)', 'por causa de, por motivo de (διὰ τί)'],
+              ['μετά', 'com, em companhia de (μετ’ ἐμοῦ, Mt 12:30)', 'depois de (Μετὰ τρεῖς ἡμέρας, Mt 27:63)'],
+              ['περί', 'acerca de, a respeito de, por (περὶ τῶν ἁμαρτιῶν, 1 Jo 2:2; περὶ αὐτοῦ, Jo 1:47)', 'em redor de, cerca de (περὶ … τὴν ἐνάτην ὥραν, Mt 27:46)'],
+              ['κατά', 'contra (κατ’ ἐμοῦ, Mt 12:30); por toda a…', 'segundo, conforme, por (Κατὰ τὴν πίστιν ὑμῶν, Mt 9:29)'],
+              ['ὑπέρ', 'em favor de, por, a respeito de (ὑπὲρ τῶν προβάτων, Jo 10:11; ὑπὲρ οὗ, Jo 1:30)', 'acima de, mais do que / além de'],
+              ['ὑπό', 'por = agente do passivo (ὑπὸ κυρίου, Mt 1:22)', 'debaixo de / sob (ὑπὸ τὴν συκῆν, Jo 1:48)'],
+            ],
+            note: 'Não memorize só «διά = por»: diga sempre o caso em voz alta (διά + gen. vs. διά + ac.).',
+          },
+        },
+        {
+          id: 's3-tres-casos',
+          title: '3 · Três casos: παρά, ἐπί e πρός — lugar, pessoa e direção',
+          bodyPt:
+            'παρά distingue-se com especial nitidez quando o complemento é pessoa: (a) παρά + genitivo = proveniência de junto de alguém (τῶν ἀκουσάντων παρὰ Ἰωάννου, Jo 1:40 — «dos que tinham ouvido da parte de João / junto de João»); (b) παρά + dativo = presença junto de alguém ou «perante / para» alguém (παρ’ αὐτῷ ἔμειναν, Jo 1:39 — «permaneceram junto dele / com ele»; Παρὰ ἀνθρώποις … παρὰ δὲ θεῷ, Mt 19:26 — «para os homens / junto de Deus»; χάριτι παρὰ θεῷ καὶ ἀνθρώποις, Lc 2:52); (c) παρά + acusativo = movimento ou extensão ao longo / à beira de (παρὰ τὴν θάλασσαν τῆς Γαλιλαίας, Mt 4:18 — «junto ao mar da Galileia / à beira-mar»). ἐπί aparece nos três casos com rede espacial de apoio/contacto: com genitivo em lugar, presença ou tempo (συκῆν μίαν ἐπὶ τῆς ὁδοῦ, Mt 21:19 — «uma figueira à beira do caminho»; ἐφ’ ἑνός, Gl 3:16); com dativo em base, fundamento ou circunstância (ἐπ’ αὐτοῖς, Lc 18:7; ἐπὶ τοῖς λόγοις, Lc 4:22 — «por causa das palavras / sobre as palavras»); com acusativo em direção sobre ou extensão (ἔμεινεν ἐπ’ αὐτόν, Jo 1:32; ἐπὶ τὸν υἱὸν τοῦ ἀνθρώπου, Jo 1:51). πρός é largamente dominante com acusativo no NT: direção para junto de pessoa, relação, interlocução ou disposição (πρὸς αὐτόν, Jo 1:29,47; παράκλητον ἔχομεν πρὸς τὸν πατέρα, 1 Jo 2:1 — «temos um Intercessor junto do / para com o Pai»). O dativo de πρός é raro e local (πρὸς τῷ ὄρει, Mc 5:11 — «junto ao monte») e o genitivo sobrevive em expressão de vantagem/pertinência (πρὸς τῆς ὑμετέρας σωτηρίας, At 27:34 — «para vossa salvação / conducente à vossa preservação»).',
+          examples: [
+            { greek: 'Παρὰ ἀνθρώποις τοῦτο ἀδύνατόν ἐστιν, παρὰ δὲ θεῷ πάντα δυνατά', sourceKind: 'nt', ref: 'Mt 19:26b', verseId: 'MAT.19.26', focus: 'παρά + dativo de pessoa: esfera de possibilidade', note: '«Para os homens isto é impossível, mas para Deus tudo é possível».' },
+            { greek: 'Περιπατῶν δὲ παρὰ τὴν θάλασσαν τῆς Γαλιλαίας', sourceKind: 'nt', ref: 'Mt 4:18a', verseId: 'MAT.4.18', focus: 'παρά + acusativo fem. = extensão à beira de', note: '«Caminhando junto ao mar da Galileia».' },
+            { greek: 'παράκλητον ἔχομεν πρὸς τὸν πατέρα Ἰησοῦν Χριστὸν δίκαιον', sourceKind: 'nt', ref: '1 Jo 2:1b', verseId: '1JN.2.1', focus: 'πρός + ac. relação junto do Pai; δίκαιον em aposição ac. masc.', note: '«temos um Advogado/Intercessor junto do Pai: Jesus Cristo, o Justo / justo».' },
+          ],
+          table: {
+            title: 'παρά, ἐπί e πρός nos três casos',
+            columns: ['Preposição', 'Genitivo', 'Dativo', 'Acusativo'],
+            rows: [
+              ['παρά', 'da parte de / de junto de (παρὰ Ἰωάννου, Jo 1:40)', 'junto de, com, para (παρ’ αὐτῷ, Jo 1:39; παρὰ θεῷ, Mt 19:26)', 'à beira de, ao longo de, para junto (παρὰ τὴν θάλασσαν, Mt 4:18)'],
+              ['ἐπί', 'sobre, em, à beira de, no tempo de (ἐπὶ τῆς ὁδοῦ, Mt 21:19)', 'sobre, com base em, por causa de (ἐπὶ τοῖς λόγοις, Lc 4:22)', 'sobre, na direção de (ἐπ’ αὐτόν, Jo 1:32; ἐπὶ τὸν υἱόν, Jo 1:51)'],
+              ['πρός', 'raro: conducente a / em favor de (πρὸς τῆς … σωτηρίας, At 27:34)', 'raro: junto de / perto de (πρὸς τῷ ὄρει, Mc 5:11)', 'dominante: para junto de, com, perante (πρὸς αὐτόν, Jo 1:47; πρὸς τὸν πατέρα, 1 Jo 2:1)'],
+            ],
+          },
+        },
+        {
+          id: 's4-elisao-aspiracao',
+          title: '4 · Elisão sem sustos: μετ’, κατ’, καθ’, παρ’, ἀπ’, ὑπ’, δι’, ἐπ’, ἐφ’',
+          bodyPt:
+            'Diante de palavra iniciada por vogal, várias preposições dissílabas terminadas em vogal curta perdem essa vogal e escrevem apóstrofo (U+2019 ’ no SBLGNT): μετά → μετ’, κατά → κατ’, παρά → παρ’, ἀπό → ἀπ’, ὑπό → ὑπ’, διά → δι’, ἐπί → ἐπ’. Se a vogal seguinte tem espírito áspero, a oclusiva surda simples aspira-se: π → φ e τ → θ. Assim, diante de brando fica ἐπ’ αὐτόν (Jo 1:32, porque αὐ- é brando) e κατ’ ἐμοῦ / κατ’ ἐξοχήν; diante de áspero fica Ἐφ’ ὃν (Jo 1:33, áspero em ὅν), ἐφ’ ἑνός (Gl 3:16) e καθ’ antes de palavra com áspero (atestado no SBLGNT em καθ’ ὑμῶν, Mt 5:11 e Lc 9:50; καθ’ ἑαυτῆς, Mt 12:25; καθ’ ἡμέραν, Mt 26:55 e Lc 9:23). ἀπό comporta-se do mesmo modo: ἀπ’ diante de brando e ἀφ’ diante de áspero. ὑπό faz ὑπ’ diante de brando (ὑπ’ αὐτόν etc.) e ὑφ’ diante de áspero; μετά e διά têm dentais sonoras/fricativas e aparecem no NT como μετ’ ἐμοῦ, δι’ αὐτοῦ, δι’ ἐμοῦ sem mudança para θ porque δ não é τ surda e ζ/σ de διά já tem comportamento próprio: observe a forma real em vez de inventar regras universais. Duas preposições importantes NÃO se elidem: πρό e περί (daí Πρὸ τοῦ e περὶ αὐτοῦ, nunca *πρ’ / περ’* no NT). Monossílabas como ἐν, εἰς, σύν não perdem vogal por elisão; ἐκ conserva κ e torna-se ἐξ diante de vogal (ἐκ τῆς πόλεως, Jo 1:44; ἐξ οὐρανοῦ, Jo 1:32; ἐξ Ἱεροσολύμων, Jo 1:19). Em tradução ou produção PT→GR, apóstrofo nunca muda o caso: μετ’ ἐμοῦ continua genitivo.',
+          examples: [
+            { greek: 'πάντα δι’ αὐτοῦ ἐγένετο', sourceKind: 'nt', ref: 'Jo 1:3a', verseId: 'JHN.1.3', focus: 'διά elidida diante de αὐτοῦ brando', note: 'Não há oclusiva π/τ final para aspirar: δι’ + gen.' },
+            { greek: 'καὶ ἔμεινεν ἐπ’ αὐτόν', sourceKind: 'nt', ref: 'Jo 1:32b', verseId: 'JHN.1.32', focus: 'π preservado antes de brando', note: 'Contraste com Ἐφ’ ὃν em Jo 1:33 (áspero).' },
+            { greek: 'Πρὸ τοῦ σε Φίλιππον φωνῆσαι', sourceKind: 'nt', ref: 'Jo 1:48b', verseId: 'JHN.1.48', focus: 'πρό não elide diante de artigo τοῦ', note: 'Construção temporal: πρό + artigo gen. neutro τοῦ + ac. σε + infinitivo φωνῆσαι + objeto Φίλιππον.' },
+          ],
+          table: {
+            title: 'Elisão preposicional diante de vogal',
+            columns: ['Forma plena', 'Antes de brando', 'Antes de áspero', 'Elide-se?'],
+            rows: [
+              ['ἐπί', 'ἐπ’ αὐτόν (Jo 1:32)', 'Ἐφ’ ὃν (Jo 1:33) · ἐφ’ ἑνός (Gl 3:16)', 'Sim: π → φ diante de áspero'],
+              ['κατά', 'κατ’ ἐμοῦ (Mt 12:30) · κατ’ ἐξοχήν (At 25:23)', 'καθ’ ὑμῶν (Mt 5:11) · καθ’ ἡμέραν (Lc 9:23)', 'Sim: τ → θ diante de áspero'],
+              ['ἀπό', 'ἀπ’ (antes de brando)', 'ἀφ’ (antes de áspero)', 'Sim: π → φ diante de áspero'],
+              ['μετά / παρά / διά', 'μετ’ ἐμοῦ · παρ’ αὐτῷ · δι’ αὐτοῦ', 'μετ’ / παρ’ / δι’ conforme o contexto', 'Sim; observe dental de μετά e ausência de π/τ em διά'],
+              ['ὑπό', 'ὑπ’ (antes de brando)', 'ὑφ’ (antes de áspero)', 'Sim: π → φ diante de áspero'],
+              ['πρό / περί', 'Πρὸ τοῦ (Jo 1:48)', 'περὶ τῶν · περὶ ὅλου (1 Jo 2:2)', 'Não se elidem'],
+              ['ἐκ', '—', 'ἐξ οὐρανοῦ (Jo 1:32) · ἐξ Ἱεροσολύμων (Jo 1:19)', 'Não é elisão: κ → ξ diante de vogal'],
+            ],
+          },
+        },
+        {
+          id: 's5-sintese-u1',
+          title: '5 · Síntese espiral da Unidade 1: cinco passos em Jo 1:43–51 e 1 Jo 2:1–6',
+          bodyPt:
+            'Fechamos a Unidade 1 juntando tudo num método curto que cabe num cartão de estudo: (1) localize o verbo finito e pergunta quem faz o quê; (2) sublinhe artigos e pronomes para delimitar grupos; (3) verifique concordância por género·número·caso e posição junto do artigo; (4) ligue cada preposição ao caso que rege e pergunte que relação exprime ali; (5) só então traduza em português idiomático e explique as escolhas. Veja 1 Jo 2:3–5: sujeito «nós» incluído em γινώσκομεν; meio/critério ἐν τούτῳ (dativo neutro demonstrativo: «nisto / por isto»); conteúdo ὅτι ἐγνώκαμεν αὐτόν (perfeito «conhecemo-lo / chegámos a conhecê-lo», objeto αὐτόν); condição ἐὰν τὰς ἐντολὰς αὐτοῦ τηρῶμεν (objeto ac. pl. fem. + genitivo possessivo + subjuntivo presente «guardarmos»). Em 2:4, ὁ λέγων + μὴ τηρῶν são particípios substantivados no nominativo e τὰς ἐντολάς permanece objeto; ψεύστης ἐστίν é predicado nominativo e ἐν τούτῳ aponta para essa pessoa (masc. dativo) antes de ἡ ἀλήθεια οὐκ ἔστιν. Em 2:5, ὃς δ’ ἂν τηρῇ (relativo nom. sg. masc. com valor indefinido «quem quer que guarde») rege αὐτοῦ τὸν λόγον (objeto ac. com genitivo possessivo anteposto); ἐν τούτῳ retoma esse fiel (masc.) e ἡ ἀγάπη τοῦ θεοῦ τετελείωται tem sujeito fem. sg. + perfeito passivo («foi / está aperfeiçoado»). Em Jo 1:49, σὺ εἶ ὁ υἱὸς τοῦ θεοῦ, σὺ βασιλεὺς εἶ τοῦ Ἰσραήλ contrasta predicado articulado (ὁ υἱός) com predicado anartro inicial (βασιλεύς). Em Jo 1:51, Ἀμὴν ἀμὴν λέγω ὑμῖν introduz visão com objeto τὸν οὐρανὸν ἀνεῳγότα (perfeito part. ac. sg. masc., «aberto») e τοὺς ἀγγέλους … ἀναβαίνοντας καὶ καταβαίνοντας (ac. pl. masc. + dois particípios concordantes) + direção ἐπὶ τὸν υἱὸν τοῦ ἀνθρώπου.',
+          examples: [
+            { greek: 'ἐὰν τὰς ἐντολὰς αὐτοῦ τηρῶμεν', sourceKind: 'nt', ref: '1 Jo 2:3b', verseId: '1JN.2.3', focus: 'Artigo + subst. ac. pl. fem. + αὐτοῦ + subjuntivo', note: '«se guardarmos os seus mandamentos / as suas ordens».' },
+            { greek: 'ἀληθῶς ἐν τούτῳ ἡ ἀγάπη τοῦ θεοῦ τετελείωται', sourceKind: 'nt', ref: '1 Jo 2:5a', verseId: '1JN.2.5', focus: 'Demonstrativo dativo + sujeito articulado fem. + genitivo + perfeito', note: '«em verdade, nele / neste o amor de Deus chegou ao seu alvo».' },
+            { greek: 'τοὺς ἀγγέλους τοῦ θεοῦ ἀναβαίνοντας καὶ καταβαίνοντας ἐπὶ τὸν υἱὸν τοῦ ἀνθρώπου', sourceKind: 'nt', ref: 'Jo 1:51b', verseId: 'JHN.1.51', focus: 'Ac.+particípio plural + ἐπί + ac. com artigo', note: 'Alusão a Gn 28:12 reorientada para o Filho do Homem.' },
+          ],
+        },
+      ],
+      traps: [
+        {
+          id: 't1-uma-palavra-fixa',
+          competencyId: 'gr102.syntax.prep_system',
+          wrong: 'Decorar «μετά = com», «ὑπό = por», «παρά = junto» sem olhar para o caso e traduzir Μετὰ τρεῖς ἡμέρας como «com três dias» ou ὑπὸ τὴν συκῆν como agente «pela figueira».',
+          right: 'Diga sempre preposição + caso: μετά + gen. = «com» vs. μετά + ac. = «depois de»; ὑπό + gen. = agente («pelo Senhor») vs. ὑπό + ac. = «debaixo de».',
+          why: 'Em preposições de 2–3 casos, o caso participa diretamente na construção do sentido.',
+          coachScript: 'Peça pares em voz alta antes de traduzir: «μετά + genitivo» / «μετά + acusativo»; «ὑπό + genitivo» / «ὑπό + acusativo». Só depois mostre Mt 12:30, Mt 27:63, Mt 1:22 e Jo 1:48.',
+        },
+        {
+          id: 't2-para-tres-casos',
+          competencyId: 'gr102.syntax.prep_system',
+          wrong: 'Confundir παρὰ Ἰωάννου (gen.), παρ’ αὐτῷ / παρὰ θεῷ (dat.) e παρὰ τὴν θάλασσαν (ac.) ou inverter origem e presença.',
+          right: 'gen. = de junto / da parte de (Jo 1:40); dat. = junto / com / para (Jo 1:39; Mt 19:26; Lc 2:52); ac. = à beira / ao longo (Mt 4:18).',
+          why: 'Os três casos distinguem origem, localização estática junto de pessoa e extensão/direção.',
+          coachScript: 'Desenhe três setas: para fora de uma pessoa (gen.), ponto parado ao lado de uma pessoa (dat.), linha que acompanha a margem (ac.). Associe um versículo a cada desenho.',
+        },
+        {
+          id: 't3-elisao-muda-caso',
+          competencyId: 'gr102.syntax.prep_case',
+          wrong: 'Ler μετ’ ἐμοῦ ou ἐφ’ ὅν como se o apóstrofo fosse marca de genitivo/dativo, ou aspirar diante de brando (*ἐφ’ αὐτόν* em Jo 1:32).',
+          right: 'Elisão apenas omite vogal final diante de vogal; aspira π→φ / τ→θ só diante de áspero: ἐπ’ αὐτόν (brando) vs. Ἐφ’ ὃν (áspero); o caso continua visível no artigo/pronome.',
+          why: 'Fonotática de junção ≠ morfologia de caso.',
+          coachScript: 'Tape a preposição e leia só αὐτόν / ὅν / ἐμοῦ: identifique o caso aí. Depois destape ἐπ’ vs. ἐφ’ e verifique brando/áspero na vogal seguinte.',
+        },
+        {
+          id: 't4-elidir-pro-peri',
+          competencyId: 'gr102.syntax.prep_system',
+          wrong: 'Produzir *πρ’ τοῦ* ou *περ’ αὐτοῦ* por generalizar a elisão a todas as preposições.',
+          right: 'πρό e περί não se elidem: Πρὸ τοῦ … φωνῆσαι (Jo 1:48) e περὶ αὐτοῦ (Jo 1:47) / περὶ τῶν ἁμαρτιῶν (1 Jo 2:2).',
+          why: 'Nem toda vogal final preposicional cai em contacto vocálico; πρό e περί mantêm-se íntegras.',
+          coachScript: 'Contraste duas colunas: «elidem-se» (μετά, κατά, παρά, ἀπό, ὑπό, διά, ἐπί) vs. «não se elidem» (πρό, περί). Leia Jo 1:47–48 em voz alta.',
+        },
+        {
+          id: 't5-artigo-grupo-prep',
+          competencyId: 'gr102.morph.article',
+          wrong: 'Procurar substantivo depois de τόν em τὸν ἀπὸ Ναζαρέτ (Jo 1:45) ou de ὁ em ὁ ἐν τοῖς οὐρανοῖς (Mt 6:9) e perder a aposição.',
+          right: 'O artigo substantiva o grupo preposicional inteiro: τὸν ἀπὸ Ναζαρέτ = «o de Nazaré / aquele que é de Nazaré» concordando com Ἰησοῦν; ὁ ἐν τοῖς οὐρανοῖς qualifica Πάτερ.',
+          why: 'O artigo grego nominaliza não só adjetivos e particípios mas também sintagmas preposicionais e advérbios.',
+          coachScript: 'Ponha parênteses: Ἰησοῦν (υἱὸν τοῦ Ἰωσήφ) (τὸν [ἀπὸ Ναζαρέτ]). Mostre que τόν concorda em ac. sg. masc. com Ἰησοῦν.',
+        },
+        {
+          id: 't6-en-touto-caso',
+          competencyId: 'gr102.clause.core',
+          wrong: 'Traduzir todo ἐν τούτῳ de 1 Jo 2:3–5 do mesmo modo sem distinguir o neutro instrumental («nisto / por isto») do masculino pessoal («nele / neste»).',
+          right: 'Em 2:3 e no fim de 2:5, ἐν τούτῳ apresenta o critério («nisto sabemos»); em 2:4 e início de 2:5 retoma a pessoa que guarda ou não guarda («neste / nele»).',
+          why: 'O dativo singular masculino e neutro do artigo e do demonstrativo partilham superfície (τῷ, τούτῳ); o contexto decide o referente.',
+          coachScript: 'Numere as quatro ocorrências de ἐν τούτῳ em 1 Jo 2:3–5 e pergunte em cada uma: «estamos a falar do meio de conhecer ou da pessoa?»',
+        },
+      ],
+    },
+
+    voz_alta: {
+      instructionsPt:
+        'Leia preposição + artigo/pronome como unidade proclítica; na elisão ligue a consoante final à vogal seguinte sem pausa (δι’ αὐτοῦ → [di au-…]; μετ’ ἐμοῦ → [met e-…]), marcando a aspiração apenas onde há áspero.',
+      items: [
+        { id: 'ra1', greek: 'ἀπὸ · ἐκ · ἐξ · πρό · εἰς · ἐν · σύν', sourceKind: 'paradigm', focus: 'Preposições de um caso', competencyId: 'gr102.syntax.prep_system', echoTip: 'Grave em fluxo: ἀ-πὸ · ἐκ / ἐξ · πρὸ · εἰς · ἐν · σύν (agudo em pausa: ἀπό, πρό).' },
+        { id: 'ra2', greek: 'διὰ · μετὰ · περὶ · κατὰ · ὑπὲρ · ὑπὸ', sourceKind: 'paradigm', focus: 'Seis preposições de dois casos em fluxo', competencyId: 'gr102.syntax.prep_system', echoTip: 'Todas com grave na última sílaba quando seguidas de complemento; em pausa: διά, μετά, περί, κατά, ὑπέρ, ὑπό.' },
+        { id: 'ra3', greek: 'παρὰ · ἐπὶ · πρὸς', sourceKind: 'paradigm', focus: 'Três preposições que o NT usa com até três casos', competencyId: 'gr102.syntax.prep_system', echoTip: 'πα-ρὰ · ἐ-πὶ · πρὸς: mantenha sílaba inicial curta e ligação ao artigo.' },
+        { id: 'ra4', greek: 'μετ’ ἐμοῦ · κατ’ ἐμοῦ · ἐπ’ αὐτόν · Ἐφ’ ὃν · δι’ αὐτοῦ · παρ’ αὐτῷ', sourceKind: 'paradigm', focus: 'Elisão e contraste brando vs. áspero', competencyId: 'gr102.syntax.prep_case', echoTip: 'Sinta [p] em ἐπ’ αὐτόν vs. [pʰ] em Ἐφ’ ὃν; nenhuma pausa no apóstrofo.' },
+        { id: 'ra5', greek: 'Ἰησοῦν υἱὸν τοῦ Ἰωσὴφ τὸν ἀπὸ Ναζαρέτ', sourceKind: 'nt', ref: 'Jo 1:45b', verseId: 'JHN.1.45', focus: 'Aposição com artigo + grupo preposicional', competencyId: 'gr102.morph.article', echoTip: 'Ἰ-η-σοῦν υἱ-ὸν τοῦ Ἰ-ω-σήφ | τὸν ἀ-πὸ Να-ζα-ρέτ.' },
+        { id: 'ra6', greek: 'Πρὸ τοῦ σε Φίλιππον φωνῆσαι ὄντα ὑπὸ τὴν συκῆν εἶδόν σε', sourceKind: 'nt', ref: 'Jo 1:48b', verseId: 'JHN.1.48', focus: 'πρό sem elisão + infinitivo; ὑπό + acusativo', competencyId: 'gr102.syntax.prep_system', echoTip: 'Πρὸ τοῦ σε Φί-λιπ-πον φω-νῆ-σαι | ὄν-τα ὑ-πὸ τὴν συ-κῆν | εἶ-δόν σε.' },
+        { id: 'ra7', greek: 'Καὶ ἐν τούτῳ γινώσκομεν ὅτι ἐγνώκαμεν αὐτόν, ἐὰν τὰς ἐντολὰς αὐτοῦ τηρῶμεν.', sourceKind: 'nt', ref: '1 Jo 2:3', verseId: '1JN.2.3', focus: 'Síntese U1: dativo demonstrativo + perfeito + condicional com ac. pl. fem.', competencyId: 'gr102.clause.core', echoTip: 'Καὶ ἐν τού-τῳ γι-νώ-σκο-μεν | ὅ-τι ἐ-γνώ-κα-μεν αὐ-τόν, | ἐ-ὰν τὰς ἐν-το-λὰς αὐ-τοῦ τη-ρῶ-μεν.' },
+      ],
+    },
+
+    lexico: {
+      band: 'Ano 1 · Faixa ≥35× (14 lemas reais entre 35× e 885×)',
+      items: [
+        { strongs: 'G2596', lemma: 'κατά', freqNT: 469, glossPt: '(+ gen.) contra, por toda; (+ ac.) segundo, conforme, por', posPt: 'Preposição de 2 casos', phoneticNote: 'κα-τά (fluxo κα-τὰ); elide em κατ’ / καθ’; grave em fluxo.', exampleRef: 'Mt 12:30 · Mt 9:29', exampleGreek: 'κατ’ · Κατὰ', competencyId: 'gr102.syntax.prep_system' },
+        { strongs: 'G5228', lemma: 'ὑπέρ', freqNT: 155, glossPt: '(+ gen.) em favor de, por, a respeito de; (+ ac.) acima de, além de', posPt: 'Preposição de 2 casos', phoneticNote: 'ὑ-πέρ com áspero; fluxo ὑ-πὲρ; não se elide com apóstrofo normal neste núcleo.', exampleRef: 'Jo 10:11 · Jo 1:30', exampleGreek: 'ὑπὲρ', competencyId: 'gr102.syntax.prep_system' },
+        { strongs: 'G5259', lemma: 'ὑπό', freqNT: 220, glossPt: '(+ gen.) por (agente do passivo); (+ ac.) debaixo de, sob', posPt: 'Preposição de 2 casos', phoneticNote: 'ὑ-πό (fluxo ὑ-πὸ); elide em ὑπ’ / ὑφ’.', exampleRef: 'Mt 1:22 · Jo 1:48', exampleGreek: 'ὑπὸ', competencyId: 'gr102.syntax.prep_system' },
+        { strongs: 'G3844', lemma: 'παρά', freqNT: 193, glossPt: '(+ gen.) da parte de; (+ dat.) junto de, para; (+ ac.) à beira de, ao longo', posPt: 'Preposição de 3 casos', phoneticNote: 'πα-ρά (fluxo πα-ρὰ); elide em παρ’ (παρ’ αὐτῷ, Jo 1:39).', exampleRef: 'Jo 1:39–40 · Mt 19:26 · Mt 4:18', exampleGreek: 'παρ’ · παρὰ', competencyId: 'gr102.syntax.prep_system' },
+        { strongs: 'G1909', lemma: 'ἐπί', freqNT: 885, glossPt: '(+ gen./dat./ac.) sobre, em, à beira de, por causa de, na direção de', posPt: 'Preposição de 3 casos', phoneticNote: 'ἐ-πί (fluxo ἐ-πὶ); elide em ἐπ’ diante de brando e ἐφ’ diante de áspero.', exampleRef: 'Jo 1:32–33,51 · Mt 21:19', exampleGreek: 'ἐπ’ · Ἐφ’ · ἐπὶ', competencyId: 'gr102.syntax.prep_system' },
+        { strongs: 'G4862', lemma: 'σύν', freqNT: 129, glossPt: 'com, em companhia de (+ dativo)', posPt: 'Preposição de 1 caso', phoneticNote: 'σύν (fluxo σὺν); distinga-se de μετά + gen. pelo caso dativo e menor produtividade no NT.', exampleRef: 'At 11:12 · At 25:23', exampleGreek: 'σὺν · σύν', competencyId: 'gr102.syntax.prep_system' },
+        { strongs: 'G4253', lemma: 'πρό', freqNT: 47, glossPt: 'antes de (+ genitivo); no NT sobretudo temporal', posPt: 'Preposição de 1 caso', phoneticNote: 'πρό (fluxo πρὸ); NÃO se elide: Πρὸ τοῦ … φωνῆσαι.', exampleRef: 'Jo 1:48 · Mt 5:12', exampleGreek: 'Πρὸ · πρὸ', competencyId: 'gr102.syntax.prep_system' },
+        { strongs: 'G3694', lemma: 'ὀπίσω', freqNT: 35, glossPt: 'atrás, depois de, após (+ genitivo); para trás', posPt: 'Advérbio / preposição imprópria (+ gen.)', phoneticNote: 'ὀ-πί-σω brando; ὀπίσω μου = «atrás de mim / após mim» (Jo 1:30).', exampleRef: 'Jo 1:30 · Mt 3:11', exampleGreek: 'ὀπίσω', competencyId: 'gr102.lex.witness_service' },
+        { strongs: 'G1785', lemma: 'ἐντολή', freqNT: 66, glossPt: 'mandamento, ordem, preceito', posPt: 'Substantivo fem. 1.ª decl. (η contínua)', phoneticNote: 'ἐν-το-λή; ac. pl. τὰς ἐντολάς (fluxo ἐντολὰς); nom. sg. ἡ ἐντολή em Rm 7:12.', exampleRef: '1 Jo 2:3–4 · Rm 7:12', exampleGreek: 'ἐντολὰς · ἐντολή', competencyId: 'gr102.lex.witness_service' },
+        { strongs: 'G26', lemma: 'ἀγάπη', freqNT: 116, glossPt: 'amor', posPt: 'Substantivo fem. 1.ª decl. (η contínua)', phoneticNote: 'ἀ-γά-πη; sujeito articulado ἡ ἀγάπη em 1 Jo 2:5; família de ἀγαπάω / ἀγαπητός.', exampleRef: '1 Jo 2:5,15', exampleGreek: 'ἀγάπη', competencyId: 'gr102.lex.witness_service' },
+        { strongs: 'G5083', lemma: 'τηρέω', freqNT: 71, glossPt: 'guardar, observar, preservar, cumprir', posPt: 'Verbo contratado em -έω', phoneticNote: 'τη-ρέ-ω; subj. pres. 1.ª pl. τηρῶμεν / 3.ª sg. τηρῇ; part. μὴ τηρῶν.', exampleRef: '1 Jo 2:3–5', exampleGreek: 'τηρῶμεν · τηρῇ · τηρῶν', competencyId: 'gr102.lex.witness_service' },
+        { strongs: 'G907', lemma: 'βαπτίζω', freqNT: 77, glossPt: 'batizar, imergir', posPt: 'Verbo', phoneticNote: 'βαπ-τί-ζω; 1.ª sg. βαπτίζω; part. substantivado ὁ βαπτίζων.', exampleRef: 'Jo 1:26,33 · Mt 3:11', exampleGreek: 'βαπτίζω · βαπτίζων · βαπτίζειν', competencyId: 'gr102.lex.witness_service' },
+        { strongs: 'G305', lemma: 'ἀναβαίνω', freqNT: 81, glossPt: 'subir', posPt: 'Verbo composto (ἀνά + βαίνω)', phoneticNote: 'ἀ-να-βαί-νω; part. pres. ac. pl. masc. ἀναβαίνοντας.', exampleRef: 'Jo 1:51', exampleGreek: 'ἀναβαίνοντας', competencyId: 'gr102.lex.witness_service' },
+        { strongs: 'G2597', lemma: 'καταβαίνω', freqNT: 80, glossPt: 'descer', posPt: 'Verbo composto (κατά + βαίνω)', phoneticNote: 'κα-τα-βαί-νω; part. neutro καταβαῖνον (ac. sg.) / masc. pl. καταβαίνοντας.', exampleRef: 'Jo 1:32–33,51', exampleGreek: 'καταβαῖνον · καταβαίνοντας', competencyId: 'gr102.lex.witness_service' },
+      ],
+    },
+
+    analise: {
+      items: [
+        {
+          id: 'p1-met-elisao', surface: 'μετ’', sourceKind: 'nt', ref: 'Mt 12:30a', strongs: 'G3326', morphCode: 'P', kind: 'morphological',
+          promptPt: 'Em ὁ μὴ ὢν μετ’ ἐμοῦ (Mt 12:30), decomponha μετ’ e identifique forma plena e caso regido.', competencyId: 'gr102.syntax.prep_case', trapId: 't3-elisao-muda-caso',
+          segments: [
+            { text: 'μετ', role: 'Base preposicional sem vogal final', explanation: 'μετά perde α final diante de ἐ de ἐμοῦ.' },
+            { text: '’', role: 'Apóstrofo de elisão', explanation: 'Marca a vogal omitida; ἐμοῦ é brando e continua genitivo singular tónico: «comigo».' },
+          ],
+          question: 'μετ’ ἐμοῦ rege que caso e com que sentido?',
+          options: ['Acusativo: «depois de mim»', 'Genitivo singular de ἐγώ: «comigo» (companhia)', 'Dativo plural', 'Nominativo'],
+          correctIndex: 1,
+          answerSummaryPt: 'μετ(ά)’ + ἐμοῦ (gen. sg.) = «comigo».',
+        },
+        {
+          id: 'p2-kat-oposicao', surface: 'κατ’', sourceKind: 'nt', ref: 'Mt 12:30a', strongs: 'G2596', morphCode: 'P', kind: 'morphological',
+          promptPt: 'No contraste μετ’ ἐμοῦ κατ’ ἐμοῦ ἐστιν (Mt 12:30), decomponha κατ’ e compare com Κατὰ τὴν πίστιν (Mt 9:29).', competencyId: 'gr102.syntax.prep_system', trapId: 't1-uma-palavra-fixa',
+          segments: [
+            { text: 'κατ', role: 'Base de κατά elidida', explanation: 'Perda de α final diante de ἐμοῦ; τ permanece surda simples diante de brando.' },
+            { text: '’', role: 'Apóstrofo', explanation: 'Sinal gráfico da elisão; com genitivo de pessoa exprime aqui oposição: «contra mim».' },
+          ],
+          question: 'Qual contraste está certo?',
+          options: ['κατά + gen. em Mt 12:30 = «contra» · κατά + ac. em Mt 9:29 = «segundo / conforme»', 'Ambos significam «com»', 'κατ’ ἐμοῦ = «segundo mim»', 'Κατὰ τὴν πίστιν = agente passivo'],
+          correctIndex: 0,
+          answerSummaryPt: 'κατά + gen. = oposição («contra mim»); κατά + ac. = norma («segundo a vossa fé»).',
+        },
+        {
+          id: 'p3-hypo-agente', surface: 'ὑπὸ', sourceKind: 'nt', ref: 'Mt 1:22b', strongs: 'G5259', morphCode: 'P', kind: 'morphological',
+          promptPt: 'Em τὸ ῥηθὲν ὑπὸ κυρίου (Mt 1:22), decomponha ὑπό e contraste com ὑπὸ τὴν συκῆν (Jo 1:48).', competencyId: 'gr102.syntax.prep_system', trapId: 't1-uma-palavra-fixa',
+          segments: [
+            { text: 'ὑ', role: '1.ª sílaba com áspero', explanation: 'υ breve [y] com [h] inicial na Erasmiana.' },
+            { text: 'πὸ', role: '2.ª sílaba com grave', explanation: 'Agudo de ὑπό vira grave antes de κυρίου; aqui + genitivo κυρίου junto de particípio passivo ῥηθέν: agente («pelo Senhor / da parte do Senhor»).' },
+          ],
+          question: 'O que distingue ὑπὸ κυρίου (Mt 1:22) de ὑπὸ τὴν συκῆν (Jo 1:48)?',
+          options: ['Nada: ambos agentes', 'Mt 1:22 = ὑπό + gen. de agente com forma passiva («pelo Senhor»); Jo 1:48 = ὑπό + ac. de lugar («debaixo da figueira»)', 'Mt 1:22 é acusativo', 'Jo 1:48 é genitivo'],
+          correctIndex: 1,
+          answerSummaryPt: 'ὑπό + gen. = agente do passivo; ὑπό + ac. = posição sob/debaixo.',
+        },
+        {
+          id: 'p4-dia-mediacao', surface: 'διὰ', sourceKind: 'nt', ref: 'Mt 1:22b', strongs: 'G1223', morphCode: 'P', kind: 'morphological',
+          promptPt: 'Em ὑπὸ κυρίου διὰ τοῦ προφήτου (Mt 1:22), decomponha διά e compare com δι’ αὐτοῦ (Jo 1:3).', competencyId: 'gr102.syntax.prep_system',
+          segments: [
+            { text: 'δι', role: '1.ª sílaba', explanation: 'Base δι- de διά.' },
+            { text: 'ὰ', role: 'Vogal final com grave', explanation: 'Mantém α antes de consoante (τοῦ); diante de vogal elide: δι’ αὐτοῦ / δι’ ἐμοῦ. Com τοῦ προφήτου (gen.) marca mediação.' },
+          ],
+          question: 'Em Mt 1:22, como colaboram ὑπό + gen. e διά + gen.?',
+          options: ['ὑπό = origem/agência («da parte do Senhor») e διά = mediação («por meio do profeta»)', 'ὑπό = tempo depois; διά = lugar debaixo', 'Ambos acusativos', 'διά = companhia'],
+          correctIndex: 0,
+          answerSummaryPt: 'ὑπὸ κυρίου (agente/origem) + διὰ τοῦ προφήτου (intermediário): «pelo Senhor, por meio do profeta».',
+        },
+        {
+          id: 'p5-para-dativo', surface: 'παρὰ', sourceKind: 'nt', ref: 'Mt 19:26b', strongs: 'G3844', morphCode: 'P', kind: 'morphological',
+          promptPt: 'Em Παρὰ ἀνθρώποις … παρὰ δὲ θεῷ πάντα δυνατά (Mt 19:26), decomponha παρά e identifique o caso dos dois complementos.', competencyId: 'gr102.syntax.prep_system', trapId: 't2-para-tres-casos',
+          segments: [
+            { text: 'πα', role: '1.ª sílaba', explanation: 'Base par- de παρά.' },
+            { text: 'ρὰ', role: 'Vogal final com grave', explanation: 'Antes de consoante (ἀνθρώποις / θεῷ) mantém-se παρὰ; ἀνθρώποις e θεῷ são dativos plurais e singular: «para os homens / junto de Deus».' },
+          ],
+          question: 'Que caso rege παρά em Mt 19:26 e como difere de Mt 4:18?',
+          options: ['Dativo (ἀνθρώποις, θεῷ): esfera «para / junto de»; em Mt 4:18 παρὰ τὴν θάλασσαν tem acusativo de extensão «à beira de»', 'Genitivo nos dois', 'Acusativo em Mt 19:26', 'Nominativo'],
+          correctIndex: 0,
+          answerSummaryPt: 'παρά + dat. (θεῷ / ἀνθρώποις) vs. παρά + ac. (τὴν θάλασσαν) vs. παρά + gen. (Ἰωάννου, Jo 1:40).',
+        },
+        {
+          id: 'p6-par-elisao', surface: 'παρ’', sourceKind: 'nt', ref: 'Jo 1:39b', strongs: 'G3844', morphCode: 'P', kind: 'morphological',
+          promptPt: 'Em παρ’ αὐτῷ ἔμειναν (Jo 1:39), decomponha παρ’ e ligue a permanência ao dativo.', competencyId: 'gr102.syntax.prep_case', trapId: 't3-elisao-muda-caso',
+          segments: [
+            { text: 'παρ', role: 'Base de παρά sem vogal final', explanation: 'α final elidida diante de αὐ- de αὐτῷ.' },
+            { text: '’', role: 'Apóstrofo', explanation: 'Não altera o caso: αὐτῷ é dativo sg. masc., coerente com ἔμειναν («permaneceram») = presença estática «com ele / em casa dele».' },
+          ],
+          question: 'Por que o dativo αὐτῷ combina com ἔμειναν παρ’ αὐτῷ?',
+          options: ['Exprime permanência junto de pessoa («ficaram com ele»)', 'Exprime origem «dele para fora»', 'É acusativo de duração', 'Porque todo apóstrofo pede dativo'],
+          correctIndex: 0,
+          answerSummaryPt: 'παρ(ά)’ + dat. αὐτῷ = localização/convívio junto dele.',
+        },
+        {
+          id: 'p7-pro-infinitivo', surface: 'Πρὸ', sourceKind: 'nt', ref: 'Jo 1:48b', strongs: 'G4253', morphCode: 'P', kind: 'morphological',
+          promptPt: 'Em Πρὸ τοῦ σε Φίλιππον φωνῆσαι (Jo 1:48), decomponha πρό e reconheça artigo + infinitivo temporal.', competencyId: 'gr102.syntax.prep_system', trapId: 't4-elidir-pro-peri',
+          segments: [
+            { text: 'Πρ', role: 'Ataque consonantal', explanation: 'π + ρ iniciam monossílabo.' },
+            { text: 'ὸ', role: 'Vogal final com grave, sem elisão', explanation: 'πρό mantém ο diante de τοῦ; artigo neutro genitivo τοῦ + ac. σε + inf. aoristo φωνῆσαι + objeto Φίλιππον = «antes de Filipe chamar-te».' },
+          ],
+          question: 'Qual análise de Πρὸ τοῦ σε Φίλιππον φωνῆσαι está correta?',
+          options: ['Elisão de *πρό* + dativo', 'πρό + artigo gen. neutro τοῦ + acusativo sujeito do infinitivo (σε) + objeto (Φίλιππον) + inf. φωνῆσαι: «antes de Filipe te chamar»', 'πρό + nominativo', 'Conjunção causal sem infinitivo'],
+          correctIndex: 1,
+          answerSummaryPt: 'πρό não se elide; τοῦ … φωνῆσαι é infinitivo articulado no genitivo com sujeito no acusativo (σε).',
+        },
+        {
+          id: 'p8-peri-assunto', surface: 'περὶ', sourceKind: 'nt', ref: '1 Jo 2:2a', strongs: 'G4012', morphCode: 'P', kind: 'morphological',
+          promptPt: 'Em ἱλασμός ἐστιν περὶ τῶν ἁμαρτιῶν ἡμῶν (1 Jo 2:2), decomponha περί e contraste com Mt 27:46.', competencyId: 'gr102.syntax.prep_system', trapId: 't4-elidir-pro-peri',
+          segments: [
+            { text: 'πε', role: '1.ª sílaba brando', explanation: 'Base per- de περί.' },
+            { text: 'ρὶ', role: 'ι final com grave, não elidido', explanation: 'Mantém ι diante de τῶν; com genitivo plural τῶν ἁμαρτιῶν marca referência/objeto («pelos / a respeito dos nossos pecados»); com ac. em Mt 27:46 = aproximação («por volta da nona hora»).' },
+          ],
+          question: 'Qual par sobre περί está correto?',
+          options: ['Elide sempre em *περ’*', 'περί + gen. = «a respeito de / por» (1 Jo 2:2); περί + ac. = «em redor de / cerca de» (Mt 27:46)', 'Só rege acusativo', 'Só marca agente'],
+          correctIndex: 1,
+          answerSummaryPt: 'περί não se elide: + gen. referência (1 Jo 2:2); + ac. redor/aproximação (Mt 27:46).',
+        },
+        {
+          id: 'p9-epi-acusativo', surface: 'ἐπὶ', sourceKind: 'nt', ref: 'Jo 1:51b', strongs: 'G1909', morphCode: 'P', kind: 'morphological',
+          promptPt: 'Em καταβαίνοντας ἐπὶ τὸν υἱὸν τοῦ ἀνθρώπου (Jo 1:51), decomponha ἐπί e ligue à cadeia acusativa.', competencyId: 'gr102.syntax.prep_case',
+          segments: [
+            { text: 'ἐ', role: '1.ª sílaba brando', explanation: 'ε breve inicial.' },
+            { text: 'πὶ', role: 'ι final com grave', explanation: 'Antes de consoante (τόν) mantém-se ἐπί; τὸν υἱόν é ac. sg. masc.: direção/sobre («sobre o Filho do Homem»).' },
+          ],
+          question: 'Como se relacionam ἐπὶ τὸν υἱόν, ἐπ’ αὐτόν (Jo 1:32) e Ἐφ’ ὅν (Jo 1:33)?',
+          options: ['Os três têm ἐπί + acusativo; difere apenas consoante vs. brando vs. áspero no encontro', 'Jo 1:51 tem dativo', 'ἐφ’ é outra preposição sem relação com ἐπί', 'O apóstrofo muda o sentido para «contra»'],
+          correctIndex: 0,
+          answerSummaryPt: 'ἐπί + ac. em todos: ἐπὶ τόν (antes de cons.) · ἐπ’ αὐτόν (brando) · ἐφ’ ὅν (áspero).',
+        },
+        {
+          id: 'p10-hyper-gen', surface: 'ὑπὲρ', sourceKind: 'nt', ref: 'Jo 1:30a', strongs: 'G5228', morphCode: 'P', kind: 'morphological',
+          promptPt: 'Espiral de 1.2–1.3: decomponha ὑπέρ em ὑπὲρ οὗ ἐγὼ εἶπον (Jo 1:30) e compare ὑπὲρ τῶν προβάτων (Jo 10:11).', competencyId: 'gr102.syntax.prep_system', trapId: 't1-uma-palavra-fixa',
+          segments: [
+            { text: 'ὑ', role: '1.ª sílaba com áspero', explanation: 'υ breve inicial com [h].' },
+            { text: 'πὲρ', role: '2.ª sílaba fechada com grave', explanation: 'Agudo de ὑπέρ vira grave antes de οὗ; rege genitivo relativo οὗ («por quem / a respeito de quem») e em Jo 10:11 gen. pl. τῶν προβάτων («pelas ovelhas»).' },
+          ],
+          question: 'Nos dois exemplos (Jo 1:30; Jo 10:11), ὑπέρ rege…',
+          options: ['Acusativo de tempo', 'Genitivo: referência («a respeito de quem») em Jo 1:30 e benefício («em favor das ovelhas») em Jo 10:11', 'Dativo de lugar', 'Nominativo'],
+          correctIndex: 1,
+          answerSummaryPt: 'ὑπέρ + gen.: o contexto precisa referência («a respeito de») ou favor («por / em prol de»).',
+        },
+        {
+          id: 'p11-apo-origem', surface: 'ἀπὸ', sourceKind: 'nt', ref: 'Jo 1:44a', strongs: 'G575', morphCode: 'P', kind: 'morphological',
+          promptPt: 'Em ἀπὸ Βηθσαϊδά e τὸν ἀπὸ Ναζαρέτ (Jo 1:44–45), decomponha ἀπό e explique τόν em 1:45.', competencyId: 'gr102.morph.article', trapId: 't5-artigo-grupo-prep',
+          segments: [
+            { text: 'ἀ', role: '1.ª sílaba brando', explanation: 'Início de ἀπό.' },
+            { text: 'πὸ', role: '2.ª sílaba com grave', explanation: 'Antes de consoante (Βηθσαϊδά, Ναζαρέτ) mantém-se ἀπό + genitivo de proveniência; em 1:45 o artigo τόν nominaliza [ἀπὸ Ναζαρέτ] em concordância ac. sg. masc. com Ἰησοῦν.' },
+          ],
+          question: 'O que faz τόν em Ἰησοῦν … τὸν ἀπὸ Ναζαρέτ?',
+          options: ['Torna Ναζαρέτ verbo', 'Substantiva o grupo preposicional como aposição ac. sg. masc.: «o de Nazaré / aquele que vem de Nazaré»', 'Marca dativo plural', 'É relativo'],
+          correctIndex: 1,
+          answerSummaryPt: 'τόν + [ἀπὸ Ναζαρέτ] = grupo nominalizado em aposição a Ἰησοῦν (ac. sg. masc.).',
+        },
+        {
+          id: 'p12-touto-en', surface: 'τούτῳ', sourceKind: 'nt', ref: '1 Jo 2:3a', strongs: 'G3778', morphCode: 'RD-DSN', kind: 'morphological',
+          promptPt: 'Em ἐν τούτῳ γινώσκομεν (1 Jo 2:3) e ἐν τούτῳ ἡ ἀλήθεια οὐκ ἔστιν (1 Jo 2:4), decomponha τούτῳ e discuta o referente.', competencyId: 'gr102.clause.core', trapId: 't6-en-touto-caso',
+          segments: [
+            { text: 'τού', role: 'Ditongo inicial tónico', explanation: 'Forma dativa com ου- diante de ω.' },
+            { text: 'τῳ', role: 'τ + desinência dat. sg. masc./neutro -ῳ', explanation: 'Com ἐν: dativo sg. Em 2:3 lê-se naturalmente neutro de critério («nisto»); em 2:4 retoma a pessoa ὁ λέγων … μὴ τηρῶν («neste / nele»).' },
+          ],
+          question: 'Por que ἐν τούτῳ não se traduz mecanicamente sempre da mesma forma em 1 Jo 2:3–5?',
+          options: ['Porque muda de declinação', 'Porque dat. sg. masc. e neutro partilham a superfície: 2:3 (e fim de 2:5) indica o meio «nisto»; 2:4 (e início de 2:5) retoma a pessoa «nele / neste»', 'Porque ἐν rege acusativo', 'Porque τούτῳ é plural'],
+          correctIndex: 1,
+          answerSummaryPt: 'τούτῳ = dat. sg. masc./neutro: critério («nisto») vs. referente pessoal («neste») conforme o período.',
+        },
+      ],
+    },
+
+    workbook: {
+      grToPt: [
+        {
+          id: 'w-gp1', verseId: 'JHN.1.48', ref: 'Jo 1:48', greek: 'λέγει αὐτῷ Ναθαναήλ· Πόθεν με γινώσκεις; ἀπεκρίθη Ἰησοῦς καὶ εἶπεν αὐτῷ· Πρὸ τοῦ σε Φίλιππον φωνῆσαι ὄντα ὑπὸ τὴν συκῆν εἶδόν σε.',
+          taskPt: 'Traduza às cegas articulando a pergunta de origem do conhecimento (Πόθεν) com a resposta temporal πρὸ τοῦ + infinitivo e o particípio ὄντα + ὑπό + acusativo.',
+          competencyId: 'gr102.syntax.prep_system',
+          hints: [
+            'Πόθεν = «donde / de onde / como»; με γινώσκεις = «me conheces»; αὐτῷ (2×) = dativo indireto «a ele / lhe».',
+            'Πρὸ τοῦ … φωνῆσαι = «antes de chamar»; σε é sujeito passivo-alvo («chamar-te a ti») com Φίλιππον objeto; ὄντα (ac. sg. masc., «estando») descreve σε + ὑπὸ τὴν συκῆν.',
+          ],
+          rubric: [
+            { id: 'r1', labelPt: 'Pergunta de Natanael: «Donde me conheces? / De onde me conheces?» com dativo αὐτῷ', required: true },
+            { id: 'r2', labelPt: 'Moldura da resposta: «Jesus respondeu-lhe e disse»', required: true },
+            { id: 'r3', labelPt: 'Construção πρό + artigo gen. + infinitivo: «Antes de Filipe te chamar / chamar por ti…»', required: true },
+            { id: 'r4', labelPt: 'Particípio + ὑπό + acusativo + verbo principal: «…quando estavas debaixo da figueira, vi-te»', required: true },
+          ],
+          referencePt: 'Natanael disse-lhe: «Donde me conheces?» Jesus respondeu-lhe: «Antes de Filipe te chamar, quando estavas debaixo da figueira, eu te vi.»',
+          alternativesPt: [
+            { text: 'Perguntou-lhe Natanael: «Como é que me conheces?» Respondeu Jesus: «Antes de Filipe chamar-te, estando tu debaixo da figueira, vi-te.»', whenValid: '«Como é que» é leitura contextual corrente de Πόθεν aqui; «estando tu» traduz ὄντα concordando com σε.' },
+            { text: 'Natanael perguntou-lhe: «De onde me conheces?» Jesus replicou: «Antes que Filipe te chamasse, vi-te debaixo da figueira.»', whenValid: 'Condensa ὄντα no complemento de lugar de εἶδόν σε sem contradizer o particípio.' },
+          ],
+          commentaryPt: 'A construção Πρὸ τοῦ σε Φίλιππον φωνῆσαι é o primeiro infinitivo articulado preposicional que analisamos de propósito: πρό + genitivo do artigo neutro τοῦ + infinitivo aoristo φωνῆσαι exprime anterioridade («antes de chamar»). Na ordem grega, σε está no acusativo (alvo da chamada: «chamar-te») e Φίλιππον também no acusativo (objeto pessoal de φωνέω: «chamar Filipe»); em português resolve-se naturalmente «antes de Filipe te chamar». O acusativo particípio presente de εἰμί, ὄντα (ac. sg. masc.), concorda com σε e liga-se ao grupo ὑπὸ τὴν συκῆν (ὑπό + ac. fem. sg., lugar debaixo, não agente): «estando [tu] debaixo da figueira». O verbo principal εἶδόν σε («vi-te») retoma σε. Note que πρό não sofre elisão diante de τοῦ e que o apóstrofo não aparece em lado nenhum deste grupo.',
+        },
+        {
+          id: 'w-gp2', verseId: '1JN.2.2', ref: '1 Jo 2:2', greek: 'καὶ αὐτὸς ἱλασμός ἐστιν περὶ τῶν ἁμαρτιῶν ἡμῶν, οὐ περὶ τῶν ἡμετέρων δὲ μόνον ἀλλὰ καὶ περὶ ὅλου τοῦ κόσμου.',
+          taskPt: 'Traduza ligando as três ocorrências de περί + genitivo e distinguindo αὐτός (anafórico/intensivo), ἡμῶν / ἡμετέρων e o artigo ὅλου.',
+          competencyId: 'gr102.clause.core',
+          hints: [
+            'αὐτός retoma Jesus Cristo de 2:1; ἱλασμός é predicado anartro («propiciação / meio de expiação / reconciliação»).',
+            'ἀλλά está plena antes de consoante (καί); οὐ … μόνον ἀλλὰ καί = «não só … mas também»; περὶ ὅλου τοῦ κόσμου = genitivo com adjetivo predicativo/totalizante «do mundo inteiro».',
+          ],
+          rubric: [
+            { id: 'r1', labelPt: 'Sujeito e predicado: «E ele mesmo / ele é propiciação (ou meio de expiação)…»', required: true },
+            { id: 'r2', labelPt: 'Primeiro περί + genitivo: «…pelos nossos pecados / a respeito dos nossos pecados»', required: true },
+            { id: 'r3', labelPt: 'Restrição e ampliação: «e não somente pelos nossos [pecados], mas também…»', required: true },
+            { id: 'r4', labelPt: 'Terceiro περί + ὅλος: «…pelos do mundo inteiro / por todo o mundo»', required: true },
+          ],
+          referencePt: 'E ele mesmo é propiciação pelos nossos pecados — e não somente pelos nossos, mas também pelos do mundo inteiro.',
+          alternativesPt: [
+            { text: 'Ele é o meio de expiação pelos nossos pecados, e não apenas pelos nossos, como também pelos de todo o mundo.', whenValid: '«Como também» reflete ἀλλὰ καί após negação; «todo o mundo» traduz bem ὅλου τοῦ κόσμου.' },
+            { text: 'É ele quem reconcilia quanto aos nossos pecados; não só quanto aos nossos, mas também quanto aos de todo o mundo.', whenValid: 'Interpreta ἱλασμός dinamicamente; aceite se mantiver o alcance das três preposições sem apagar a referência sacrificial.' },
+          ],
+          commentaryPt: 'Em 1 Jo 2:1–2, αὐτός retoma Ἰησοῦν Χριστὸν δίκαιον: quem é παράκλητος junto do Pai (πρὸς τὸν πατέρα) é também ἱλασμός περὶ τῶν ἁμαρτιῶν ἡμῶν. As três ocorrências de περί regem genitivo e não sofrem elisão: (1) περὶ τῶν ἁμαρτιῶν ἡμῶν, com genitivo possessivo enclítico/pós-nominal ἡμῶν; (2) περὶ τῶν ἡμετέρων, onde o artigo gen. pl. fem. τῶν + adjetivo possessivo ἡμετέρων substantiva «os nossos [pecados]» concordando com ἁμαρτιῶν subentendido; (3) περὶ ὅλου τοῦ κόσμου, com ὅλος em posição predicativa totalizante («o mundo inteiro / todo o mundo»). ἀλλά mantém α final porque a palavra seguinte começa por consoante (καί). Evite transformar o versículo num arsenal de disputas doutrinárias desligadas da sintaxe: veja como a repetição de περί estrutura a ampliação «não só … mas também».',
+        },
+        {
+          id: 'w-gp3', verseId: 'MAT.12.30', ref: 'Mt 12:30', greek: 'ὁ μὴ ὢν μετ’ ἐμοῦ κατ’ ἐμοῦ ἐστιν, καὶ ὁ μὴ συνάγων μετ’ ἐμοῦ σκορπίζει.',
+          taskPt: 'Traduza o paralelismo de duas orações com artigo + μή + particípio e os pares preposicionais elididos μετ’ / κατ’.',
+          competencyId: 'gr102.syntax.prep_case',
+          hints: [
+            'ὁ μὴ ὢν = artigo + negação participial + part. pres. de εἰμί («quem não está / aquele que não é»); ὁ μὴ συνάγων = «quem não ajunta / recolhe comigo».',
+            'μετ’ ἐμοῦ = μετά + gen. «comigo»; κατ’ ἐμοῦ = κατά + gen. «contra mim»; σκορπίζει = «espalha / dispersa».',
+          ],
+          rubric: [
+            { id: 'r1', labelPt: 'Primeiro sujeito participial: «Quem não está comigo / Aquele que não é comigo»', required: true },
+            { id: 'r2', labelPt: 'Predicação com oposição: «…está contra mim / é contra mim»', required: true },
+            { id: 'r3', labelPt: 'Segundo sujeito participial + μετά + gen.: «e quem não ajunta / recolhe comigo…»', required: true },
+            { id: 'r4', labelPt: 'Verbo final de dispersão: «…espalha / dispersa»', required: true },
+          ],
+          referencePt: 'Quem não está comigo está contra mim; e quem não ajunta comigo espalha.',
+          alternativesPt: [
+            { text: 'Aquele que não é comigo é contra mim, e o que não recolhe comigo dispersa.', whenValid: 'Mantém o paralelismo nominal dos particípios substantivados com artigo.' },
+            { text: 'Quem não está do meu lado está contra mim; e quem não colabora comigo a reunir, desgarra o rebanho.', whenValid: '«Desgarra o rebanho» acrescenta objeto não expresso: só aceite «dispersa / espalha» sem objeto inventado.' },
+          ],
+          commentaryPt: 'As duas metades têm sujeito formado por artigo nom. sg. masc. + μή (negação própria de particípio com valor geral/condicional) + particípio presente: ὁ μὴ ὤν (de εἰμί; no SBLGNT lê-se ὢν com grave em fluxo antes de μετ’) e ὁ μὴ συνάγων (presente ativo de συνάγω, ele mesmo composto com σύν-). μετ’ ἐμοῦ aparece duas vezes com genitivo tónico de companhia («comigo») elidido diante de ἐ- brando; entre elas, κατ’ ἐμοῦ usa o mesmo pronome genitivo mas κατά + genitivo de oposição («contra mim»). O contraste verbal συνάγω ↔ σκορπίζω («ajuntar / recolher» ↔ «espalhar») espelha μετά ↔ κατά. Não se acrescente objeto a σκορπίζει porque o grego não o traz.',
+        },
+      ],
+      ptToGr: [
+        {
+          id: 'w-pg1', promptPt: 'Traduza para grego politónico, segundo Jo 1:48: «debaixo da figueira».',
+          competencyId: 'gr102.syntax.prep_system',
+          hints: ['Use ὑπό no sentido de lugar sob → acusativo singular feminino: artigo τήν (em fluxo τὴν) + ac. sg. fem. de συκῆ.', 'Escreva ὑπὸ τὴν συκῆν (não genitivo *τῆς συκῆς*, que seria leitura de agente noutro contexto; compare ὑποκάτω τῆς συκῆς em Jo 1:50).'],
+          acceptedForms: ['ὑπὸ τὴν συκῆν', 'ὑπό τὴν συκῆν', 'Ὑπὸ τὴν συκῆν'],
+          referenceGreek: 'ὑπὸ τὴν συκῆν',
+          commentaryPt: 'Com ὑπό + acusativo marca-se posição debaixo; com ὑποκάτω (Jo 1:50) rege-se genitivo: ὑποκάτω τῆς συκῆς.',
+        },
+        {
+          id: 'w-pg2', promptPt: 'Traduza para grego politónico, segundo Mt 12:30: «quem não está comigo» (particípio substantivado com negação μή).',
+          competencyId: 'gr102.syntax.prep_case',
+          hints: ['Artigo nom. sg. masc. ὁ + negação participial μή + part. pres. de εἰμί (ὤν / em fluxo ὢν) + μετά elidida antes de ἐμοῦ.', 'Escreva ὁ μὴ ὢν μετ’ ἐμοῦ (forma tónica de 1.ª pessoa no genitivo depois da preposição).'],
+          acceptedForms: ['ὁ μὴ ὢν μετ’ ἐμοῦ', 'ὁ μὴ ὤν μετ’ ἐμοῦ', 'Ὁ μὴ ὢν μετ’ ἐμοῦ', 'ὁ μὴ ὢν μετὰ ἐμοῦ'],
+          referenceGreek: 'ὁ μὴ ὢν μετ’ ἐμοῦ',
+          commentaryPt: 'Não use οὐ com este particípio de referência geral (μή é o esperado) nem enclítico *μου* em vez de ἐμοῦ após μετά.',
+        },
+      ],
+      explainForm: [
+        {
+          id: 'w-ef1',
+          promptPt: 'Ensine um colega a não decorar preposições isoladas: contraste μετά, κατά, ὑπό e παρά usando Mt 12:30, Mt 27:63, Mt 9:29, Mt 1:22, Jo 1:48, Jo 1:39–40, Mt 19:26 e Mt 4:18.',
+          competencyId: 'gr102.syntax.prep_system',
+          trapId: 't1-uma-palavra-fixa',
+          hintPt: 'Para cada preposição diga em voz alta o caso antes do sentido português; em παρά mostre os três casos.',
+          requiredNotions: [
+            { id: 'n1', labelPt: 'Contrasta μετά + gen. («com», Mt 12:30) e μετά + ac. («depois de», Mt 27:63)', required: true },
+            { id: 'n2', labelPt: 'Contrasta κατά + gen. («contra», Mt 12:30) e κατά + ac. («segundo», Mt 9:29)', required: true },
+            { id: 'n3', labelPt: 'Contrasta ὑπό + gen. (agente, Mt 1:22) e ὑπό + ac. («debaixo de», Jo 1:48)', required: true },
+            { id: 'n4', labelPt: 'Distingue παρά + gen. (Jo 1:40), + dat. (Jo 1:39; Mt 19:26) e + ac. (Mt 4:18)', required: true },
+          ],
+          modelAnswerPt: '«Não guardes “μετά = com” sem o caso: diz sempre preposição + caso. μετά + genitivo indica companhia — μετ’ ἐμοῦ em Mt 12:30, «comigo»; μετά + acusativo indica sequência — Μετὰ τρεῖς ἡμέρας em Mt 27:63, «depois de três dias». κατά + genitivo pode exprimir oposição — no mesmo Mt 12:30, κατ’ ἐμοῦ é «contra mim»; κατά + acusativo exprime norma — Κατὰ τὴν πίστιν ὑμῶν em Mt 9:29, «segundo a vossa fé». ὑπό + genitivo junto de forma passiva apresenta o agente: τὸ ῥηθὲν ὑπὸ κυρίου (Mt 1:22), «o que foi dito pelo Senhor»; ὑπό + acusativo apresenta posição debaixo: ὄντα ὑπὸ τὴν συκῆν (Jo 1:48), «estando debaixo da figueira». παρά tem três casos claros: com genitivo, origem de junto de pessoa — παρὰ Ἰωάννου (Jo 1:40), «da parte de João»; com dativo, presença ou esfera junto de pessoa — παρ’ αὐτῷ ἔμειναν (Jo 1:39), «ficaram com ele», e παρὰ θεῷ (Mt 19:26), «para Deus / junto de Deus»; com acusativo, extensão à beira — παρὰ τὴν θάλασσαν (Mt 4:18), «junto ao mar». O artigo e a desinência do complemento mostram qual destas relações está ativa.»',
+        },
+        {
+          id: 'w-ef2',
+          promptPt: 'Explique as regras de elisão preposicional e o que NÃO muda quando há apóstrofo, comparando ἐπ’ αὐτόν, Ἐφ’ ὅν, μετ’ ἐμοῦ, δι’ αὐτοῦ, Πρὸ τοῦ e περὶ αὐτοῦ; feche com τὸν ἀπὸ Ναζαρέτ.',
+          competencyId: 'gr102.syntax.prep_case',
+          trapId: 't3-elisao-muda-caso',
+          hintPt: 'Separe três perguntas: cai vogal final? há brando ou áspero a seguir? que caso está no artigo/pronome?',
+          requiredNotions: [
+            { id: 'n1', labelPt: 'Explica elisão da vogal final diante de vogal com apóstrofo sem mudança de caso', required: true },
+            { id: 'n2', labelPt: 'Explica aspiração π→φ / τ→θ diante de áspero (ἐπ’ αὐτόν brando vs. Ἐφ’ ὅν áspero; κατ’ vs. καθ’)', required: true },
+            { id: 'n3', labelPt: 'Nota que πρό e περί não se elidem e ἐκ vira ἐξ diante de vogal', required: true },
+            { id: 'n4', labelPt: 'Explica artigo que substantiva grupo preposicional (τὸν ἀπὸ Ναζαρέτ; ὁ ἐν τοῖς οὐρανοῖς)', required: true },
+          ],
+          modelAnswerPt: '«Diante de palavra iniciada por vogal, preposições como μετά, κατά, παρά, ἀπό, ὑπό, διά e ἐπί podem perder a vogal final: o apóstrofo assinala apenas essa queda, não muda o caso regido. Assim μετ’ ἐμοῦ continua μετά + genitivo («comigo») e δι’ αὐτοῦ continua διά + genitivo («por meio dele»). Se a vogal seguinte tem espírito brando, π e τ ficam simples: ἐπ’ αὐτόν em Jo 1:32; se tem áspero, aspiram-se em φ e θ: Ἐφ’ ὅν em Jo 1:33 (e καθ’ diante de áspero vs. κατ’ ἐμοῦ diante de brando). Há exceções importantes à elisão: πρό e περί não se elidem — lemos Πρὸ τοῦ em Jo 1:48 e περὶ αὐτοῦ em Jo 1:47 — e ἐκ não perde vogal, mas escreve-se ἐξ diante de vogal (ἐξ οὐρανοῦ). Para decidir o caso olha sempre para o artigo/pronome: αὐτόν e ὅν são acusativos, ἐμοῦ e αὐτοῦ genitivos, αὐτῷ dativo. Por fim, em Jo 1:45 τὸν ἀπὸ Ναζαρέτ mostra o artigo acusativo masculino τόν a substantivar o sintagma preposicional inteiro em aposição a Ἰησοῦν: «Jesus…, o de Nazaré», como Πάτερ ἡμῶν ὁ ἐν τοῖς οὐρανοῖς em Mt 6:9.»',
+        },
+      ],
+    },
+
+    leitura: {
+      track: '1jn',
+      title: 'Leitura guiada de síntese U1: Jo 1:43–51 e 1 Jo 2:1–6',
+      verseIds: [
+        'JHN.1.43', 'JHN.1.44', 'JHN.1.45', 'JHN.1.46', 'JHN.1.47',
+        'JHN.1.48', 'JHN.1.49', 'JHN.1.50', 'JHN.1.51',
+        '1JN.2.1', '1JN.2.2', '1JN.2.3', '1JN.2.4', '1JN.2.5', '1JN.2.6',
+      ],
+      rareWordThresholdFreq: 30,
+      preStudyStrongs: ['G966', 'G3482', 'G2475', 'G3478', 'G1388', 'G4808', 'G5270', 'G3875', 'G2434', 'G281'],
+      chunks: [
+        { id: 'c1', verseId: 'JHN.1.44', greek: 'ἀπὸ Βηθσαϊδά, ἐκ τῆς πόλεως Ἀνδρέου καὶ Πέτρου', taskPt: 'Compare ἀπό + nome de cidade com ἐκ + artigo genitivo feminino.', competencyId: 'gr102.syntax.prep_case' },
+        { id: 'c2', verseId: 'JHN.1.45', greek: 'Ἰησοῦν υἱὸν τοῦ Ἰωσὴφ τὸν ἀπὸ Ναζαρέτ', taskPt: 'Agrupe aposições acusativas e artigo que substantiva preposição.', competencyId: 'gr102.morph.article' },
+        { id: 'c3', verseId: 'JHN.1.47', greek: 'λέγει περὶ αὐτοῦ· Ἴδε ἀληθῶς Ἰσραηλίτης ἐν ᾧ δόλος οὐκ ἔστιν', taskPt: 'περί sem elisão + gen.; ἐν + relativo dativo com antecedente masc. sg.', competencyId: 'gr102.morph.pronouns' },
+        { id: 'c4', verseId: 'JHN.1.48', greek: 'Πρὸ τοῦ σε Φίλιππον φωνῆσαι ὄντα ὑπὸ τὴν συκῆν εἶδόν σε', taskPt: 'Infinitivo articulado temporal + particípio ac. + ὑπό + acusativo.', competencyId: 'gr102.syntax.prep_system' },
+        { id: 'c5', verseId: 'JHN.1.49', greek: 'σὺ εἶ ὁ υἱὸς τοῦ θεοῦ, σὺ βασιλεὺς εἶ τοῦ Ἰσραήλ', taskPt: 'Contraste predicado articulado ὁ υἱός com predicado anartro βασιλεύς.', competencyId: 'gr102.syntax.attr_pred' },
+        { id: 'c6', verseId: '1JN.2.1', greek: 'παράκλητον ἔχομεν πρὸς τὸν πατέρα Ἰησοῦν Χριστὸν δίκαιον', taskPt: 'Objeto ac. + πρός + ac.; cadeia em aposição terminando no adjetivo ac. masc. δίκαιον.', competencyId: 'gr102.clause.core' },
+        { id: 'c7', verseId: '1JN.2.3', greek: 'Καὶ ἐν τούτῳ γινώσκομεν ὅτι ἐγνώκαμεν αὐτόν, ἐὰν τὰς ἐντολὰς αὐτοῦ τηρῶμεν', taskPt: 'Critério ἐν + dativo neutro e condição com objeto ac. pl. fem.', competencyId: 'gr102.clause.core' },
+        { id: 'c8', verseId: 'JHN.1.51', greek: 'ἀναβαίνοντας καὶ καταβαίνοντας ἐπὶ τὸν υἱὸν τοῦ ἀνθρώπου', taskPt: 'Dois particípios ac. pl. masc. + ἐπί + acusativo articulado.', competencyId: 'gr102.lex.witness_service' },
+      ],
+      observations: [
+        { id: 'o1', verseId: 'JHN.1.45', promptPt: 'Selecione o artigo que substantiva o grupo ἀπὸ Ναζαρέτ e o nome de Jesus com que concorda no acusativo.', expectedTokens: ['τὸν', 'Ἰησοῦν'], feedbackPt: 'τόν (em τὸν ἀπὸ Ναζαρέτ) concorda em ac. sg. masc. com Ἰησοῦν: grupo preposicional substantivado em aposição.', competencyId: 'gr102.morph.article' },
+        { id: 'o2', verseId: 'JHN.1.48', promptPt: 'Selecione as duas preposições NÃO elididas deste versículo: uma temporal de 1 caso e uma espacial de 2 casos.', expectedTokens: ['Πρὸ', 'ὑπὸ'], feedbackPt: 'Πρό + τοῦ (gen. articular do infinitivo: «antes de…») e ὑπό + τὴν συκῆν (ac.: «debaixo da figueira»); πρό não se elide.', competencyId: 'gr102.syntax.prep_system' },
+        { id: 'o3', verseId: '1JN.2.2', promptPt: 'Selecione a preposição repetida três vezes sem elisão e o adjetivo genitivo que exprime totalidade («inteiro»).', expectedTokens: ['περὶ', 'ὅλου'], feedbackPt: 'περὶ (3×) rege genitivo e nunca se elide; περὶ ὅλου τοῦ κόσμου = «pelos [pecados] do mundo inteiro / por todo o mundo».', competencyId: 'gr102.syntax.prep_system' },
+        { id: 'o4', verseId: '1JN.2.3', promptPt: 'Selecione o artigo acusativo plural feminino e o substantivo «mandamentos» que forma com αὐτοῦ o objeto de τηρῶμεν.', expectedTokens: ['τὰς', 'ἐντολὰς'], feedbackPt: 'τὰς ἐντολὰς αὐτοῦ = ac. pl. fem. + gen. sg. possessivo: «as suas ordens / os seus mandamentos».', competencyId: 'gr102.clause.core' },
+      ],
+    },
+
+    avaliacao: {
+      passPct: 80,
+      competencyMasteryPct: 80,
+      items: [
+        {
+          id: 'a1', competencyId: 'gr102.syntax.prep_system', promptPt: 'Qual coluna associa corretamente preposições de um só caso e respetivo caso?',
+          options: ['εἰς + ac. · ἐν + dat. · σύν + dat. · ἀπό / ἐκ / πρό + gen.', 'εἰς + dat. · ἐν + ac. · σύν + gen. · πρό + ac.', 'ἀπό + ac. · ἐκ + dat. · εἰς + gen.', 'Todas regem genitivo'],
+          correctIndex: 0, feedbackPt: 'Estabilidade de um caso: entrada εἰς + ac.; esfera/companhia ἐν/σύν + dat.; origem/anterioridade ἀπό/ἐκ/πρό + gen.',
+          remediation: { block: 'exposicao', sectionId: 's1-um-caso', actionPt: 'Reveja s1 e a tabela de um caso.' },
+        },
+        {
+          id: 'a2', competencyId: 'gr102.syntax.prep_system', promptPt: 'Em μετ’ ἐμοῦ (Mt 12:30) vs. Μετὰ τρεῖς ἡμέρας (Mt 27:63), a diferença decisiva é…',
+          options: ['Só maiúscula', 'Genitivo = companhia («comigo») vs. acusativo = sequência temporal («depois de três dias»)', 'O apóstrofo muda o sentido sozinho', 'Ambos são dativos'],
+          correctIndex: 1, feedbackPt: 'Diga sempre μετά + gen. / μετά + ac.',
+          remediation: { block: 'analise', trapId: 't1-uma-palavra-fixa', actionPt: 'Reveja s2, t1 e p1.' },
+        },
+        {
+          id: 'a3', competencyId: 'gr102.syntax.prep_system', promptPt: 'Em τὸ ῥηθὲν ὑπὸ κυρίου (Mt 1:22) e ὄντα ὑπὸ τὴν συκῆν (Jo 1:48), temos…',
+          options: ['Agente com genitivo («pelo Senhor») vs. lugar com acusativo («debaixo da figueira»)', 'Dois agentes pessoais', 'Dois dativos', 'Tempo em ambos'],
+          correctIndex: 0, feedbackPt: 'κυρίου (gen.) + part. passivo ῥηθέν → agente; τὴν συκῆν (ac.) + ὄντα → posição sob.',
+          remediation: { block: 'analise', trapId: 't1-uma-palavra-fixa', actionPt: 'Reveja p3 e w-gp1.' },
+        },
+        {
+          id: 'a4', competencyId: 'gr102.syntax.prep_system', promptPt: 'Associe os três casos de παρά: παρὰ Ἰωάννου (Jo 1:40) · παρ’ αὐτῷ / παρὰ θεῷ (Jo 1:39; Mt 19:26) · παρὰ τὴν θάλασσαν (Mt 4:18).',
+          options: ['dat. · ac. · gen.', 'gen. («da parte de») · dat. («junto de / para») · ac. («à beira de / ao longo»)', 'ac. · gen. · dat.', 'todos genitivos'],
+          correctIndex: 1, feedbackPt: 'Origem de pessoa (gen.), presença/esfera junto de pessoa (dat.), extensão marginal (ac.).',
+          remediation: { block: 'exposicao', sectionId: 's3-tres-casos', trapId: 't2-para-tres-casos', actionPt: 'Reveja s3, t2, p5–p6 e w-ef1.' },
+        },
+        {
+          id: 'a5', competencyId: 'gr102.syntax.prep_system', promptPt: 'Quais duas preposições importantes NÃO se elidem diante de vogal?',
+          options: ['μετά e κατά', 'πρό e περί', 'ἀπό e ὑπό', 'διά e παρά'],
+          correctIndex: 1, feedbackPt: 'Daí Πρὸ τοῦ (Jo 1:48) e περὶ αὐτοῦ / περὶ τῶν (Jo 1:47; 1 Jo 2:2).',
+          remediation: { block: 'exposicao', sectionId: 's4-elisao-aspiracao', trapId: 't4-elidir-pro-peri', actionPt: 'Reveja s4, t4, p7–p8.' },
+        },
+        {
+          id: 'a6', competencyId: 'gr102.syntax.prep_case', promptPt: 'Por que Jo 1:32 escreve ἐπ’ αὐτόν e Jo 1:33 escreve Ἐφ’ ὅν?',
+          options: ['Porque αὐτόν tem espírito brando (π simples) e ὅν tem espírito áspero (π → φ); ambos são ἐπί + acusativo', 'Porque ἐφ’ rege dativo', 'Por variante de Strong diferente', 'Por erro tipográfico'],
+          correctIndex: 0, feedbackPt: 'Brando não aspira a oclusiva; áspero aspira π→φ e τ→θ.',
+          remediation: { block: 'exposicao', trapId: 't3-elisao-muda-caso', actionPt: 'Reveja s4, t3, p9 e ra4.' },
+        },
+        {
+          id: 'a7', competencyId: 'gr102.syntax.prep_case', promptPt: 'Em Mt 1:22 (ὑπὸ κυρίου διὰ τοῦ προφήτου), a dupla cadeia de genitivos exprime…',
+          options: ['Origem/agência última («da parte do Senhor») + mediação («por meio do profeta»)', 'Companhia + oposição', 'Lugar sob + tempo depois', 'Dois objetos diretos'],
+          correctIndex: 0, feedbackPt: 'ὑπό + gen. e διά + gen. colaboram sem se confundirem.',
+          remediation: { block: 'analise', actionPt: 'Reveja p4 e s2.' },
+        },
+        {
+          id: 'a8', competencyId: 'gr102.clause.core', promptPt: 'Em Πρὸ τοῦ σε Φίλιππον φωνῆσαι (Jo 1:48), τοῦ + infinitivo e os dois acusativos funcionam como…',
+          options: ['Artigo neutro genitivo com infinitivo temporal; σε = alvo «te» e Φίλιππον = objeto pessoal de φωνῆσαι → em PT «antes de Filipe te chamar»', 'τοῦ = sujeito nominativo; Φίλιππον = vocativo', 'πρό + dativo plural', 'Construção de agente passivo'],
+          correctIndex: 0, feedbackPt: 'Infinitivo articulado após πρό exprime anterioridade; o português reorganiza naturalmente os acusativos.',
+          remediation: { block: 'workbook', actionPt: 'Reveja p7 e w-gp1.' },
+        },
+        {
+          id: 'a9', competencyId: 'gr102.clause.core', promptPt: 'Em 1 Jo 2:3–5, a leitura mais cuidada de ἐν τούτῳ é…',
+          options: ['Sempre neutro sem exceção', 'Em 2:3 e no fim de 2:5 indica o critério («nisto»); em 2:4 e início de 2:5 retoma a pessoa («neste / nele»)', 'Sempre acusativo plural', 'Significa «no mundo»'],
+          correctIndex: 1, feedbackPt: 'Dativo sg. masc./neutro partilha superfície; a função discursiva decide.',
+          remediation: { block: 'exposicao', sectionId: 's5-sintese-u1', trapId: 't6-en-touto-caso', actionPt: 'Reveja s5, t6 e p12.' },
+        },
+        {
+          id: 'a10', competencyId: 'gr102.morph.article', promptPt: 'O que têm em comum τὸν ἀπὸ Ναζαρέτ (Jo 1:45) e ὁ ἐν τοῖς οὐρανοῖς (Mt 6:9)?',
+          options: ['São verbos finitos', 'O artigo substantiva/integra um sintagma preposicional sem substantivo logo a seguir («o de Nazaré», «o que estás nos céus»)', 'Elidem a preposição', 'Estão no acusativo plural'],
+          correctIndex: 1, feedbackPt: 'Artigo + sintagma preposicional é recurso normal de nominalização no grego.',
+          remediation: { block: 'analise', trapId: 't5-artigo-grupo-prep', actionPt: 'Reveja t5, p11 e o1.' },
+        },
+        {
+          id: 'a11', competencyId: 'gr102.morph.pronouns', promptPt: 'Espiral de 1.3: em Jo 1:47 (Ἰσραηλίτης ἐν ᾧ δόλος οὐκ ἔστιν), ᾧ é…',
+          options: ['Artigo neutro', 'Relativo dat. sg. masc. (áspero + subscrito), concordando com Ἰσραηλίτης e regido por ἐν: «em quem»', 'Pronome enclítico de 1.ª pessoa', 'Conjunção causal'],
+          correctIndex: 1, feedbackPt: 'Masc. sg. do antecedente Ἰσραηλίτης; dativo por causa de ἐν.',
+          remediation: { block: 'leitura', actionPt: 'Reveja c3 e a dupla seta do relativo (1.3).' },
+        },
+        {
+          id: 'a12', competencyId: 'gr102.syntax.attr_pred', promptPt: 'Espiral de 1.2–1.3: em Jo 1:49 (σὺ εἶ ὁ υἱὸς τοῦ θεοῦ, σὺ βασιλεὺς εἶ τοῦ Ἰσραήλ) e 1 Jo 2:2 (περὶ ὅλου τοῦ κόσμου), assinale a análise certa:',
+          options: ['ὁ υἱός = predicado articulado; βασιλεύς = predicado anartro em realce; ὅλου em posição totalizante = «do mundo inteiro»', 'βασιλεύς é objeto acusativo', 'ὁ υἱός é vocativo', 'ὅλου é dativo'],
+          correctIndex: 0, feedbackPt: 'Copula com σύ liga nominativos; ὅλος fora da cadeia imediata totaliza o genitivo.',
+          remediation: { block: 'leitura', actionPt: 'Reveja c5 e w-gp2.' },
+        },
+        {
+          id: 'a13', competencyId: 'gr102.lex.witness_service', promptPt: 'Associe os pares de Jo 1:51 e 1 Jo 2:3–5: ἀναβαίνω / καταβαίνω · τηρέω · ἐντολή · ἀγάπη.',
+          options: ['subir / descer · guardar/cumprir · mandamento · amor', 'descer / subir · enviar · lei escrita · paz', 'ver / ouvir · batizar · caminho · fé', 'entrar / sair · responder · testemunho · vida'],
+          correctIndex: 0, feedbackPt: 'ἀνά- «para cima» vs. κατά- «para baixo» com -βαίνω; τηρῶμεν τὰς ἐντολάς; ἡ ἀγάπη τοῦ θεοῦ.',
+          remediation: { block: 'lexico', actionPt: 'Reveja G305, G2597, G5083, G1785 e G26.' },
+        },
+        {
+          id: 'a14', competencyId: 'gr102.lex.witness_service', promptPt: 'Qual frase usa corretamente ὀπίσω, βαπτίζω e πρό?',
+          options: ['ὀπίσω μου = «após / atrás de mim» (gen.) · ἐν ὕδατι βαπτίζω = «batizo com/em água» · Πρὸ τοῦ … φωνῆσαι = «antes de chamar»', 'ὀπίσω rege acusativo em Jo 1:30', 'βαπτίζω significa «enviar»', 'πρό significa «depois de»'],
+          correctIndex: 0, feedbackPt: 'Três peças recorrentes de Jo 1 que agora lê sem glosa de emergência.',
+          remediation: { block: 'lexico', actionPt: 'Reveja G3694, G907 e G4253.' },
+        },
+        {
+          id: 'a15', competencyId: 'gr102.syntax.prep_system', promptPt: 'Sobre πρός e ἐπί no nosso corpus, qual síntese é fiel?',
+          options: ['πρός só rege genitivo e ἐπί só dativo', 'πρός é sobretudo + ac. (πρὸς αὐτόν; πρὸς τὸν πατέρα), com raros gen. (At 27:34) e dat. (Mc 5:11); ἐπί ocorre com gen., dat. e ac.', 'πρός e παρά são a mesma forma', 'ἐπί nunca se elide'],
+          correctIndex: 1, feedbackPt: 'Conheça o centro de gravidade (πρός + ac.) sem apagar os usos minoritários atestados.',
+          remediation: { block: 'exposicao', sectionId: 's3-tres-casos', actionPt: 'Reveja a tabela de s3.' },
+        },
+      ],
+      remediationChecks: [
+        { id: 'rc-sys', competencyId: 'gr102.syntax.prep_system', promptPt: 'Check: associe — Μετὰ τρεῖς ἡμέρας · ὑπὸ τὴν συκῆν · παρὰ θεῷ · Πρὸ τοῦ … φωνῆσαι.', options: ['gen. · dat. · ac. · elisão', 'ac. («depois de») · ac. («debaixo de») · dat. («para / junto de») · gen. articular sem elisão («antes de»)', 'todos genitivos', 'dat. · gen. · ac. · ac.'], correctIndex: 1, feedbackPt: 'Leia sempre preposição + caso; πρό não se elide.', remediation: { block: 'exposicao', trapId: 't1-uma-palavra-fixa', actionPt: 'Rever s2–s4 e w-ef1.' } },
+        { id: 'rc-case', competencyId: 'gr102.syntax.prep_case', promptPt: 'Check: em μετ’ ἐμοῦ, ἐπ’ αὐτόν e Ἐφ’ ὅν, o apóstrofo e φ indicam…', options: ['mudança de caso para dativo', 'vogal final elidida; φ aparece diante de áspero (ὅν) e π diante de brando (αὐτόν), mantendo gen. em ἐμοῦ e ac. em αὐτόν / ὅν', 'plural', 'que πρό também se elide'], correctIndex: 1, feedbackPt: 'Fonética de junção não altera regência.', remediation: { block: 'exposicao', trapId: 't3-elisao-muda-caso', actionPt: 'Rever s4 e p1/p9.' } },
+        { id: 'rc-clause', competencyId: 'gr102.clause.core', promptPt: 'Check: em 1 Jo 2:3 e Jo 1:48, qual par de análise está certo?', options: ['ἐν τούτῳ = critério «nisto»; Πρὸ τοῦ … φωνῆσαι = oração temporal com infinitivo articulado', 'ἐν τούτῳ = ac. pl.; Πρὸ τοῦ = agente', 'τὰς ἐντολάς = sujeito de γινώσκομεν', 'σε em Jo 1:48 é dativo'], correctIndex: 0, feedbackPt: 'Dativo neutro de critério em 2:3; πρό + gen. articular + infinitivo em Jo 1:48.', remediation: { block: 'workbook', trapId: 't6-en-touto-caso', actionPt: 'Rever s5, p12 e w-gp1.' } },
+        { id: 'rc-article', competencyId: 'gr102.morph.article', promptPt: 'Check: em τὸν ἀπὸ Ναζαρέτ (Jo 1:45), τόν…', options: ['é relativo', 'substantiva o grupo preposicional e concorda em ac. sg. masc. com Ἰησοῦν («o de Nazaré»)', 'rege dativo', 'é artigo neutro'], correctIndex: 1, feedbackPt: 'Artigo + sintagma preposicional = aposição nominalizada.', remediation: { block: 'analise', trapId: 't5-artigo-grupo-prep', actionPt: 'Rever p11 e o1.' } },
+        { id: 'rc-pron', competencyId: 'gr102.morph.pronouns', promptPt: 'Check: em Ἰσραηλίτης ἐν ᾧ δόλος οὐκ ἔστιν (Jo 1:47), ᾧ toma género/número de ___ e caso de ___.', options: ['δόλος · nominativo', 'Ἰσραηλίτης (masc. sg.) · ἐν + dativo («em quem»)', 'Ἰησοῦς no ac. · genitivo', 'artigo τῷ · plural'], correctIndex: 1, feedbackPt: 'Dupla seta do relativo: antecedente masc. sg.; regência de ἐν dá dativo.', remediation: { block: 'leitura', actionPt: 'Rever c3 e 1.3 s4.' } },
+        { id: 'rc-pos', competencyId: 'gr102.syntax.attr_pred', promptPt: 'Check: em σὺ εἶ ὁ υἱὸς τοῦ θεοῦ, σὺ βασιλεὺς εἶ τοῦ Ἰσραήλ (Jo 1:49), temos…', options: ['dois objetos acusativos', 'dois sujeitos σύ em realce + cópula εἶ com predicado articulado (ὁ υἱός) e predicado anartro em destaque (βασιλεύς)', 'vocativo + genitivo', 'segundo artigo atributivo'], correctIndex: 1, feedbackPt: 'Ambos os predicados estão no nominativo, um com artigo e outro sem artigo inicial.', remediation: { block: 'leitura', actionPt: 'Rever c5 e 1.2 s3.' } },
+        { id: 'rc-lex', competencyId: 'gr102.lex.witness_service', promptPt: 'Check: complete — τοὺς ἀγγέλους ___ καὶ ___ · τὰς ___ αὐτοῦ ___ («guardemos os seus mandamentos»).', options: ['ἀναβαίνοντας · καταβαίνοντας · ἐντολὰς · τηρῶμεν', 'καταβαίνοντας · ἀναβαίνοντας · ἀγάπας · βαπτίζωμεν', 'ὁδοὺς · ὕδατα · μαρτυρίας · ὀπίσω', 'βαπτίζοντας · πέμποντας · ψυχὰς · ὀφείλωμεν'], correctIndex: 0, feedbackPt: 'subindo · descendo · mandamentos (ac. pl. fem.) · guardemos (1.ª pl. subj.).', remediation: { block: 'lexico', actionPt: 'Rever G305, G2597, G1785 e G5083.' } },
+      ],
+    },
+  },
+};

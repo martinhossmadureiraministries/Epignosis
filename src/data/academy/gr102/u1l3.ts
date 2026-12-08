@@ -1,0 +1,648 @@
+import type { AcademyLesson } from '../../../lib/academy/types';
+
+/**
+ * GR102 · Unidade 1 · Lição 1.3 — Pronomes pessoais, αὐτός, demonstrativos e relativo ὅς.
+ * Texto original em PT-PT; formas e trechos NT verificados contra SBLGNT/MorphGNT.
+ */
+export const GR102_U1_L3: AcademyLesson = {
+  schema: 'academy.v1',
+  id: 'gr102-u1-l3',
+  code: 'GR102 · 1.3',
+  courseId: 'GR102',
+  semester: 1,
+  unitId: 'gr102-u1',
+  unitTitle: 'Unidade 1 · Frase Fundamental, Artigo e Primeiras Declinações',
+  unitIndex: 1,
+  lessonIndex: 3,
+  title: 'Quem Fala, Quem É Apontado e Quem É Retomado: Pronomes na Frase',
+  subtitle: 'Pessoais tónicos e enclíticos, os três usos de αὐτός, οὗτος / ἐκεῖνος em posição predicativa e a dupla lógica do relativo ὅς em Jo 1:29–42, Mt 1:21, Jo 1:9 e 3 Jo 1.',
+  status: 'published',
+  legacyReviewLessonId: 'm2-l4',
+  anchorLabel: 'Jo 1:29–42 · Mt 1:21 · 3 Jo 1',
+  summaryWatchPt: 'mou/moi/me e sou/soi/se são enclíticos (tónicos μοῦ/μοί/μέ com contraste ou após certas preposições: πρός με); αὐτός = 3.ª pessoa («ele/dele») fora do nom. ou sem realce, «ele mesmo» intensivo no nominativo (αὐτὸς γὰρ σώσει) e «o mesmo» com artigo imediato (ὁ αὐτός); demonstrativo sem artigo imediato predica mesmo com nome articulado (οὗτός ἐστιν ὁ ἐκλεκτός; τὴν ἡμέραν ἐκείνην = «naquele dia»); relativo concorda em género/número com o antecedente e toma caso da função dentro da oração relativa (ὃ ζητεῖτε = neutro objeto de «que buscais?»).',
+  readingTrackHint: { bookOrder: 43, chapter: 1, label: 'João 1 inteiro' },
+  competencies: [
+    'gr102.morph.pronouns',
+    'gr102.syntax.attr_pred',
+    'gr102.clause.core',
+    'gr102.syntax.prep_case',
+    'gr102.morph.article',
+    'gr102.lex.witness_service',
+  ],
+  blocks: {
+    objetivos: {
+      estimatedMin: 65,
+      prerequisites: [
+        'GR102 · 1.1–1.2 ativas: artigo completo, concordância em género/número/caso e contraste atributiva ↔ predicativa.',
+        'GR101 · 1.3 ativa: enclíticos e acentuação em cadeia (ἐγώ + μου; ἐφ’ ὅν; πρός με) lidos sem pausas artificiais.',
+      ],
+      outcomes: [
+        'Reconhecer e produzir as formas pessoais de 1.ª e 2.ª pessoa no singular e no plural (ἐγώ / ἡμεῖς; σύ / ὑμεῖς), distinguindo formas tónicas de enclíticos μου, μοι, με e σου, σοι, σε.',
+        'Distinguir com segurança os três usos de αὐτός, αὐτή, αὐτό: pronome pessoal de 3.ª pessoa («ele, dele, lhe»), intensivo («ele mesmo / o próprio») e adjetivo de identidade com artigo imediato («o mesmo», Hb 13:8).',
+        'Usar οὗτος / αὕτη / τοῦτο e ἐκεῖνος / ἐκείνη / ἐκεῖνο em posição predicativa junto de substantivo articulado (τὴν ἡμέραν ἐκείνην; οὗτός ἐστιν ὁ ἐκλεκτὸς τοῦ θεοῦ) sem os confundir com adjetivos atributivos.',
+        'Ler o relativo ὅς, ἥ, ὅ com a sua dupla lógica: género e número vêm do antecedente; o caso vem da função dentro da oração relativa — ou da atração ao caso do antecedente quando o texto a apresenta.',
+        'Reconhecer crase e elisão pronominal frequentes no texto de João (κἀγώ = καὶ ἐγώ; ἀλλ’; ἐπ’ αὐτόν; παρ’ αὐτῷ) e distinguir relativo de artigo e de interrogativo indireto na pontuação do NT.',
+        'Ler e traduzir Jo 1:29–42 seguindo cadeias de referência (João Batista → Jesus → dois discípulos → André → Simão) sem perder quem faz o quê a quem.',
+      ],
+      strands: ['input', 'form', 'output', 'fluency'],
+      companionRefs: [
+        { work: 'Mounce, Básico do Grego Bíblico', locator: 'capítulos de pronomes pessoais, demonstrativos e relativos', note: 'Compare o esquema dos três usos de αὐτός com os exemplos de Mt 1:21, Jo 4:44 e Hb 13:8.' },
+        { work: 'Merkle & Plummer, Beginning with New Testament Greek', locator: 'lições sobre personal, demonstrative e relative pronouns', note: 'Treine género/número pelo antecedente vs. caso interno da oração relativa.' },
+        { work: 'Kibuuka, Gramática do Grego do NT', locator: 'secção de pronomes: pessoais, possessivos enclíticos, demonstrativos e relativos', note: 'Apoio em português para posição predicativa dos demonstrativos.' },
+      ],
+      diagnosticPrompt: 'Antes de estudar, tente explicar em voz alta os três αὐτ- de Mt 1:21 e a diferença entre ἐκεῖνός μοι εἶπεν (Jo 1:33) e οὗτός ἐστιν (Jo 1:33–34). Se travar, comece pelo bloco 2.',
+    },
+
+    exposicao: {
+      sections: [
+        {
+          id: 's1-pessoais-encliticos',
+          title: '1 · Pronomes pessoais: quando o grego escreve «eu» e quando μου basta',
+          bodyPt:
+            'O verbo grego já marca pessoa e número na desinência (βαπτίζω = «eu batizo»; ζητεῖτε = «buscais»). Por isso ἐγώ, σύ, ἡμεῖς, ὑμεῖς no nominativo não são obrigatórios: quando aparecem, costumam pôr a pessoa em relevo, contraste ou continuidade de discurso. Em Jo 1:20, Ἐγὼ οὐκ εἰμὶ ὁ χριστός contrapõe «eu» à expectativa da delegação; em Jo 1:42, Σὺ εἶ Σίμων ὁ υἱὸς Ἰωάννου, σὺ κληθήσῃ Κηφᾶς repete σὺ / σύ no confronto pessoal entre Jesus e Simão. Fora do nominativo, a 1.ª e a 2.ª pessoa do singular têm pares tónico / enclítico: genitivo ἐμοῦ / μου e σοῦ / σου; dativo ἐμοί / μοι e σοί / σοι; acusativo ἐμέ / με e σέ / σε. As formas enclíticas curtas encostam-se à palavra anterior no fôlego e são normalíssimas para posse e objeto não contrastado: τὸ ὄνομα αὐτοῦ / τὴν ἡμέραν μου; ὀπίσω μου e ἔμπροσθέν μου (Jo 1:30); ἐκεῖνός μοι εἶπεν (Jo 1:33). As formas tónicas surgem com realce e regularmente depois de preposição: πρός με, δι’ ἐμοῦ (Jo 14:6), πρὸς σέ, ἐν ἐμοί. No plural não há par enclítico equivalente de 1.ª/2.ª pessoa no NT: ἡμῶν, ἡμῖν, ἡμᾶς e ὑμῶν, ὑμῖν, ὑμᾶς (este último é também genitivo acentuado ὑμῶν e dativo ὑμῖν — o caso decide-se pela construção).',
+          examples: [
+            { greek: 'Σὺ εἶ Σίμων ὁ υἱὸς Ἰωάννου, σὺ κληθήσῃ Κηφᾶς', sourceKind: 'nt', ref: 'Jo 1:42b', verseId: 'JHN.1.42', focus: 'Σύ inicial com agudo; σύ em fluxo com grave', note: '«Tu és Simão, filho de João; tu serás chamado Cefas».' },
+            { greek: 'ἐκεῖνός μοι εἶπεν', sourceKind: 'nt', ref: 'Jo 1:33a', verseId: 'JHN.1.33', focus: 'μοι enclítico sem acento próprio: «esse me disse»', note: 'Contraste com μέ tónico ou após preposição (πρός με).' },
+            { greek: 'ὅτι πρῶτός μου ἦν', sourceKind: 'nt', ref: 'Jo 1:30b', verseId: 'JHN.1.30', focus: 'μου enclítico em cadeia genitival de comparação com πρῶτος', note: '«porque existia antes de mim / era anterior a mim»: leia πρῶτός μου num só fôlego.' },
+          ],
+          table: {
+            title: 'Pronomes pessoais de 1.ª e 2.ª pessoa (singular tónico / enclítico e plural)',
+            columns: ['Caso', '1.ª sg.', '2.ª sg.', '1.ª pl.', '2.ª pl.'],
+            rows: [
+              ['Nominativo', 'ἐγώ (fluxo: ἐγὼ)', 'σύ (fluxo: σὺ)', 'ἡμεῖς', 'ὑμεῖς'],
+              ['Genitivo', 'ἐμοῦ / μου', 'σοῦ / σου', 'ἡμῶν', 'ὑμῶν'],
+              ['Dativo', 'ἐμοί / μοι', 'σοί / σοι', 'ἡμῖν', 'ὑμῖν'],
+              ['Acusativo', 'ἐμέ / με', 'σέ / σε', 'ἡμᾶς', 'ὑμᾶς'],
+            ],
+            note: 'Acento grave em ἐγὼ / σὺ é apenas regra de fluxo do agudo oxítono; nas formas tónicas com circunflexo (ἐμοῦ, σοῦ) o acento não vira grave.',
+          },
+        },
+        {
+          id: 's2-autos-tres-usos',
+          title: '2 · αὐτός, αὐτή, αὐτό: três usos com uma só declinação 2–1–2 sem ν no neutro',
+          bodyPt:
+            'αὐτός declina-se como adjetivo 2–1–2, com duas particularidades visíveis: o neutro nominativo/acusativo singular é αὐτό (sem -ν) e o genitivo/dativo singular masculino e neutro coincidem (αὐτοῦ, αὐτῷ). O sentido muda conforme posição e presença de artigo. (1) Pronome pessoal de 3.ª pessoa: nos casos oblíquos traduz «dele/dela, lhe, o/a, eles» e retoma um referente já disponível: τὸ ὄνομα αὐτοῦ («o seu nome»), λέγει αὐτοῖς («diz-lhes»), ἐμβλέψας αὐτῷ («fitando-o / olhando para ele», Jo 1:42), πρὸς αὐτόν («para junto dele», Jo 1:29). No nominativo sem artigo, é tipicamente (2) intensivo: «ele mesmo / o próprio» — em Mt 1:21, depois de τὸ ὄνομα αὐτοῦ («o nome dele») e τὸν λαὸν αὐτοῦ («o povo dele»), lemos αὐτὸς γὰρ σώσει: «porque ele mesmo salvará» (não outro); em Jo 4:44, αὐτὸς γὰρ Ἰησοῦς ἐμαρτύρησεν = «porque o próprio Jesus deu testemunho». Em 1 Jo 2:6, ἐκεῖνος («aquele», Jesus) contrasta com αὐτός no fim do versículo («ele / o discípulo» deve andar como aquele andou): aí αὐτός retoma o sujeito humano em contraste com ἐκεῖνος, o que mostra que a referência depende da cadeia discursiva, não de uma tradução automática. (3) Com artigo imediato e concordância adnominal, significa identidade «o mesmo / a mesma»: Hb 13:8 Ἰησοῦς Χριστὸς ἐχθὲς καὶ σήμερον ὁ αὐτός («ontem e hoje é o mesmo»). Repare ainda que o índice MorphGNT pode etiquetar o uso pronominal como RP-… e o uso adjetival de identidade/intensivo adjetivado como A-… (p. ex. αὐτός em Hb 13:8 = G846 A-NSM): a função lê-se sempre no período.',
+          examples: [
+            { greek: 'αὐτὸς γὰρ σώσει τὸν λαὸν αὐτοῦ ἀπὸ τῶν ἁμαρτιῶν αὐτῶν', sourceKind: 'nt', ref: 'Mt 1:21b', verseId: 'MAT.1.21', focus: 'αὐτός intensivo (nom.) + αὐτοῦ possessivo + αὐτῶν gen. pl.', note: 'Três ocorrências de G846 num só versículo com funções e referentes distintos.' },
+            { greek: 'Ἰησοῦς Χριστὸς ἐχθὲς καὶ σήμερον ὁ αὐτός', sourceKind: 'nt', ref: 'Hb 13:8', verseId: 'HEB.13.8', focus: 'Artigo imediato ὁ αὐτός = identidade', note: '«Jesus Cristo é o mesmo ontem e hoje, e pelos séculos».' },
+            { greek: 'καθὼς ἐκεῖνος περιεπάτησεν καὶ αὐτὸς περιπατεῖν', sourceKind: 'nt', ref: '1 Jo 2:6b', verseId: '1JN.2.6', focus: 'Contraste discursivo ἐκεῖνος ↔ αὐτός', note: '«como aquele [Cristo] andou, também ele [quem diz permanecer nele] deve andar».' },
+          ],
+          table: {
+            title: 'Paradigma de αὐτός e mapa rápido dos três usos',
+            columns: ['Caso', 'Masculino', 'Feminino', 'Neutro'],
+            rows: [
+              ['Nom. sg.', 'αὐτός', 'αὐτή', 'αὐτό'],
+              ['Gen. sg.', 'αὐτοῦ', 'αὐτῆς', 'αὐτοῦ'],
+              ['Dat. sg.', 'αὐτῷ', 'αὐτῇ', 'αὐτῷ'],
+              ['Ac. sg.', 'αὐτόν', 'αὐτήν', 'αὐτό'],
+              ['Nom. / Ac. pl.', 'αὐτοί / αὐτούς', 'αὐταί / αὐτάς', 'αὐτά / αὐτά'],
+              ['Gen. / Dat. pl.', 'αὐτῶν / αὐτοῖς', 'αὐτῶν / αὐταῖς', 'αὐτῶν / αὐτοῖς'],
+              ['Uso pessoal', 'oblíquo: «dele, lhe, o»', '«dela, lhe, a»', '«disso, lhe»'],
+              ['Uso intensivo', 'nom. sem artigo: αὐτὸς Ἰησοῦς', '«ela mesma»', '«o próprio [neutro]»'],
+              ['Uso de identidade', 'ὁ αὐτός = «o mesmo»', 'ἡ αὐτή = «a mesma»', 'τὸ αὐτό = «o mesmo / a mesma coisa»'],
+            ],
+          },
+        },
+        {
+          id: 's3-demonstrativos',
+          title: '3 · οὗτος e ἐκεῖνος: apontar sem entrar dentro do artigo',
+          bodyPt:
+            'οὗτος, αὕτη, τοῦτο («este») e ἐκεῖνος, ἐκείνη, ἐκεῖνο («aquele») partilham com os adjetivos as desinências 2–1–2, mas comportam-se de modo diferente quanto à posição. Mesmo quando modificam um substantivo com artigo, os demonstrativos ficam normalmente em posição predicativa — fora da cadeia artigo–nome, sem artigo imediato próprio: παρ’ αὐτῷ ἔμειναν τὴν ἡμέραν ἐκείνην (Jo 1:39) = «ficaram com ele naquele dia» (literalmente: «o dia — aquele»); ἐν τῇ νυκτὶ ταύτῃ (Mt 26:31) = «nesta noite». Não se escreve *ὁ οὗτος λόγος* para «esta palavra»: diz-se οὗτος ὁ λόγος ou ὁ λόγος οὗτος (Lc 4:36: Τίς ὁ λόγος οὗτος ὅτι…, «Que palavra é esta, que…»). Usados sozinhos, funcionam como pronomes independentes: em Jo 1:33–34, ἐκεῖνός μοι εἶπεν aponta para Aquele que enviara João (Deus / o Enviador no horizonte da cena) e οὗτός ἐστιν ὁ βαπτίζων… / οὗτός ἐστιν ὁ ἐκλεκτὸς τοῦ θεοῦ identifica Jesus diante dos olhos de João. Em Jo 1:41, εὑρίσκει οὗτος πρῶτον τὸν ἀδελφὸν τὸν ἴδιον retoma André (v. 40): «este [André] encontra primeiro o seu próprio irmão». No paradigma de οὗτος repare no início com ου- quando a desinência tem ο/ω (οὗτος, τούτου, τούτῳ, οὗτοι, τούτους) e com αυ-/τ- quando a desinência tem α/η (αὕτη, ταύτης, ταῦτα): não são dois pronomes diferentes.',
+          examples: [
+            { greek: 'οὗτός ἐστιν ὁ ἐκλεκτὸς τοῦ θεοῦ', sourceKind: 'nt', ref: 'Jo 1:34b', verseId: 'JHN.1.34', focus: 'οὗτος sujeito demonstrativo + predicado articulado', note: '«Este é o Escolhido de Deus» (leitura do SBLGNT em Jo 1:34).' },
+            { greek: 'παρ’ αὐτῷ ἔμειναν τὴν ἡμέραν ἐκείνην', sourceKind: 'nt', ref: 'Jo 1:39b', verseId: 'JHN.1.39', focus: 'Demonstrativo após artigo + nome: τὴν ἡμέραν ἐκείνην', note: 'Ac. sg. fem. de duração: «naquele dia».' },
+            { greek: 'Τίς ὁ λόγος οὗτος', sourceKind: 'nt', ref: 'Lc 4:36', verseId: 'LUK.4.36', focus: 'Interrogativo τίς + artigo + nome + οὗτος', note: '«Que palavra é esta?» — sem artigo antes de οὗτος.' },
+          ],
+          table: {
+            title: 'Formas-chave de οὗτος / αὕτη / τοῦτο e ἐκεῖνος',
+            columns: ['Caso', 'οὗτος masc.', 'οὗτος fem.', 'οὗτος neutro', 'ἐκεῖνος (masc. / fem. / neutro)'],
+            rows: [
+              ['Nom. sg.', 'οὗτος', 'αὕτη', 'τοῦτο', 'ἐκεῖνος / ἐκείνη / ἐκεῖνο'],
+              ['Gen. sg.', 'τούτου', 'ταύτης', 'τούτου', 'ἐκείνου / ἐκείνης / ἐκείνου'],
+              ['Dat. sg.', 'τούτῳ', 'ταύτῃ', 'τούτῳ', 'ἐκείνῳ / ἐκείνῃ / ἐκείνῳ'],
+              ['Ac. sg.', 'τοῦτον', 'ταύτην', 'τοῦτο', 'ἐκεῖνον / ἐκείνην / ἐκεῖνο'],
+              ['Nom. pl.', 'οὗτοι', 'αὗται', 'ταῦτα', 'ἐκεῖνοι / ἐκεῖναι / ἐκεῖνα'],
+              ['Gen. / Dat. pl.', 'τούτων / τούτοις', 'τούτων / ταύταις', 'τούτων / τούτοις', 'ἐκείνων / ἐκείνοις (-αις, -οις)'],
+              ['Ac. pl.', 'τούτους', 'ταύτας', 'ταῦτα', 'ἐκείνους / ἐκείνας / ἐκεῖνα'],
+            ],
+            note: 'ἐκεῖνος segue o padrão regular 2–1–2 com neutro sg. sem -ν (ἐκεῖνο), como αὐτό.',
+          },
+        },
+        {
+          id: 's4-relativo',
+          title: '4 · O relativo ὅς, ἥ, ὅ: género e número olham para trás; o caso olha para dentro',
+          bodyPt:
+            'Todas as formas do relativo trazem espírito áspero e acento — ponto que as distingue do artigo em várias formas: compare ὁ (artigo nom. sg. masc., brando sem acento) com ὅ / ὃ (relativo neutro, áspero e acentuado) e οἱ / ἡ com οἵ / ἥ. O relativo faz duas ligações ao mesmo tempo: (a) concorda em género e número com o antecedente; (b) recebe o caso exigido pela função que desempenha dentro da própria oração relativa. Em Jo 1:30, ὑπὲρ οὗ ἐγὼ εἶπον tem οὗ no genitivo porque ὑπέρ rege genitivo (antecedente: Jesus, masc. sg.); logo depois, ἀνὴρ ὃς ἔμπροσθέν μου γέγονεν tem ὅς no nominativo masculino singular porque é sujeito de γέγονεν. Em Jo 1:33, Ἐφ’ ὃν ἂν ἴδῃς τὸ πνεῦμα… tem ὅν no acusativo por causa de ἐπί + acusativo («sobre aquele em quem»), antecedente masculino singular; já em Jo 1:9, τὸ φῶς τὸ ἀληθινὸν ὃ φωτίζει πάντα ἄνθρωπον apresenta ὃ concordando com τὸ φῶς (neutro sg.) no caso exigido por φωτίζει: sujeito nominativo (MorphGNT: RR-NSN). Em Jo 1:38, Ῥαββί (ὃ λέγεται μεθερμηνευόμενον Διδάσκαλε) explica o título aramaico como neutro («o qual, traduzido, se diz Mestre»); em Jo 1:41, τὸν Μεσσίαν (ὅ ἐστιν μεθερμηνευόμενον χριστός) faz o mesmo com «Messias». Em 3 Jo 1, Γαΐῳ τῷ ἀγαπητῷ, ὃν ἐγὼ ἀγαπῶ ἐν ἀληθείᾳ tem antecedente no dativo (Γαΐῳ), mas ὅν está no acusativo porque é objeto direto de ἀγαπῶ: «a Gaio, o amado, a quem eu amo em verdade». Em Jo 1:45, Ὃν ἔγραψεν Μωϋσῆς ἐν τῷ νόμῳ… εὑρήκαμεν tem atração/estrutura de antecedente integrado («Aquele de quem / Aquele a quem Moisés escreveu na Lei… encontrámo-lo»): não force um antecedente inexistente, leia a construção real.',
+          examples: [
+            { greek: 'ἀνὴρ ὃς ἔμπροσθέν μου γέγονεν', sourceKind: 'nt', ref: 'Jo 1:30b', verseId: 'JHN.1.30', focus: 'Antecedente ἀνήρ (masc. sg.) → ὅς sujeito de γέγονεν', note: '«um varão que passou à minha frente / se tornou superior a mim».' },
+            { greek: 'τὸ φῶς τὸ ἀληθινὸν ὃ φωτίζει πάντα ἄνθρωπον', sourceKind: 'nt', ref: 'Jo 1:9', verseId: 'JHN.1.9', focus: 'Antecedente neutro sg. τὸ φῶς → ὃ sujeito de φωτίζει', note: 'O relativo é neutro singular nominativo (não acusativo de «ilumina tudo»).' },
+            { greek: 'Γαΐῳ τῷ ἀγαπητῷ, ὃν ἐγὼ ἀγαπῶ ἐν ἀληθείᾳ', sourceKind: 'nt', ref: '3 Jo 1:1', verseId: '3JN.1.1', focus: 'Antecedente no dativo, relativo no acusativo interno', note: 'Género/número de Γαΐῳ (masc. sg.), caso de objeto de ἀγαπῶ (ac.).' },
+          ],
+          table: {
+            title: 'Relativo ὅς, ἥ, ὅ — singular e plural',
+            columns: ['Caso', 'Masc. sg.', 'Fem. sg.', 'Neutro sg.', 'Masc. pl.', 'Fem. pl.', 'Neutro pl.'],
+            rows: [
+              ['Nominativo', 'ὅς (fluxo ὃς)', 'ἥ', 'ὅ (fluxo ὃ)', 'οἵ', 'αἵ', 'ἅ'],
+              ['Genitivo', 'οὗ', 'ἧς', 'οὗ', 'ὧν', 'ὧν', 'ὧν'],
+              ['Dativo', 'ᾧ', 'ᾗ', 'ᾧ', 'οἷς', 'αἷς', 'οἷς'],
+              ['Acusativo', 'ὅν (fluxo ὃν)', 'ἥν (fluxo ἣν)', 'ὅ (fluxo ὃ)', 'οὕς (fluxo οὓς)', 'ἅς', 'ἅ'],
+            ],
+            note: 'Sempre áspero + acento. Em NT encontra-se ὃν (grave em fluxo), raramente grafado ὅν fora de pausa; normalize sempre em NFC.',
+          },
+        },
+        {
+          id: 's5-crase-e-cadeia',
+          title: '5 · Crase e elisão em Jo 1:29–42: ler a cadeia sem atropelar fronteiras',
+          bodyPt:
+            'Jo 1:31 e 1:33 abrem com κἀγὼ («e eu / também eu»), crase de καί + ἐγώ numa só palavra (G2504 no MorphGNT). Não se trata de uma conjunção misteriosa nem de um pronome novo: desdobre καί + ἐγώ e mantenha o contraste com αὐτόν («eu também não o conhecia»). Logo a seguir aparece ἀλλ’ por elisão de ἀλλά diante de vogal (v. 31 ἀλλ’ ἵνα; v. 33 ἀλλ’ ὁ — diante de áspero mantém-se λλ sem aspiração acrescentada na consoante porque ὁ é artigo/pronome e a vogal elidida precede o espírito da palavra seguinte). Em 1:32–33 lemos ἐπ’ αὐτόν (elisão de ἐπί sem aspiração: αὐτόν tem espírito brando) e em 1:39 παρ’ αὐτῷ (παρά elidida). Esses pequenos sinais mostram onde a vogal final caiu, mas não mudam o caso regido: ἐπ’ αὐτόν continua ἐπί + acusativo; παρ’ αὐτῷ continua παρά + dativo. Ao ler toda a sequência 1:29–42, marque as âncoras: v. 29 πρὸς αὐτόν → João vê Jesus vir ter consigo; v. 33 με (objeto de πέμψας) vs. μοι (indireto de εἶπεν); v. 35 μαθητῶν αὐτοῦ → discípulos de João; v. 37 λαλοῦντος → genitivo sg. concordando com αὐτοῦ (João a falar) e τῷ Ἰησοῦ → dativo com ἠκολούθησαν («seguiram Jesus»); v. 38 αὐτοὺς (objeto de θεασάμενος) → αὐτοῖς (indireto de λέγει) → αὐτῷ (indireto de εἶπαν); v. 42 αὐτόν (Simão levado por André) → αὐτῷ (Jesus olha para ele).',
+          examples: [
+            { greek: 'κἀγὼ οὐκ ᾔδειν αὐτόν', sourceKind: 'nt', ref: 'Jo 1:31a', verseId: 'JHN.1.31', focus: 'Crase κἀγώ = καὶ ἐγώ + objeto αὐτόν', note: '«Também eu / e eu não o conhecia» (imperfeito ᾔδειν de οἶδα com sentido pretérito).' },
+            { greek: 'ἔμεινεν ἐπ’ αὐτόν', sourceKind: 'nt', ref: 'Jo 1:32b', verseId: 'JHN.1.32', focus: 'ἐπί elidida + αὐτόν com brando → sem θ', note: '«permaneceu sobre ele»: acusativo singular masculino.' },
+            { greek: 'ἠκολούθησαν τῷ Ἰησοῦ', sourceKind: 'nt', ref: 'Jo 1:37b', verseId: 'JHN.1.37', focus: 'ἀκολουθέω + dativo τῷ Ἰησοῦ', note: 'Não acusativo: «seguiram a Jesus / seguiram Jesus».' },
+          ],
+        },
+      ],
+      traps: [
+        {
+          id: 't1-autos-unico-sentido',
+          competencyId: 'gr102.morph.pronouns',
+          wrong: 'Traduzir todo αὐτός por «ele mesmo» ou todo αὐτοῦ por «do mesmo», sem ver posição e artigo.',
+          right: 'Oblíquo sem artigo próprio = normalmente pessoal («dele, lhe, o»); nominativo sem artigo = intensivo («ele mesmo», Mt 1:21; Jo 4:44) ou retoma/contrasta sujeito no discurso (1 Jo 2:6); com artigo imediato ὁ αὐτός = «o mesmo» (Hb 13:8).',
+          why: 'A mesma forma morfológica cobre pronominalização anafórica, intensificação e identidade; posição, caso e cadeia discursiva decidem.',
+          coachScript: 'Leia Mt 1:21 sublinhando as quatro ocorrências de αὐτ- (αὐτοῦ, αὐτός, αὐτοῦ, αὐτῶν) e depois Hb 13:8 (ὁ αὐτός). Peça uma etiqueta diferente para cada: «dele», «ele mesmo», «dele», «deles», «o mesmo».',
+        },
+        {
+          id: 't2-demonstrativo-dentro-artigo',
+          competencyId: 'gr102.syntax.attr_pred',
+          wrong: 'Produzir *ὁ οὗτος λόγος* ou ler τὴν ἡμέραν ἐκείνην como se faltasse artigo a ἐκείνην por defeito.',
+          right: 'Com nome articulado, o demonstrativo fica em posição predicativa: οὗτος ὁ λόγος / ὁ λόγος οὗτος; τὴν ἡμέραν ἐκείνην = «naquele dia».',
+          why: 'Demonstrativos apontam deixicamente fora da cadeia atributiva; não repetem o artigo como ὁ ποιμὴν ὁ καλός.',
+          coachScript: 'Contraste dois pares: [τὸν ἀδελφὸν τὸν ἴδιον] (2 artigos, adjetivo) vs. [τὴν ἡμέραν ἐκείνην] (1 artigo, demonstrativo). Peça tradução natural em PT-PT.',
+        },
+        {
+          id: 't3-relativo-caso-antecedente',
+          competencyId: 'gr102.morph.pronouns',
+          wrong: 'Dar ao relativo o caso do antecedente: traduzir Γαΐῳ … ὃν ἐγὼ ἀγαπῶ como «a quem amo» sem perceber o acusativo, ou confundir caso em ἀνὴρ ὃς … γέγονεν vs. Ἐφ’ ὃν ἂν ἴδῃς.',
+          right: 'Género e número vêm do antecedente; o caso vem da função na oração relativa (salvo atração explícita): Γαΐῳ (dat.) → ὅν (ac., objeto de ἀγαπῶ); ἀνήρ → ὅς (nom., sujeito); Ἐφ’ ὅν → ac. por causa de ἐπί.',
+          why: 'O relativo é simultaneamente conector anafórico e elemento sintático da oração subordinada.',
+          coachScript: 'Use duas setas: seta para trás = só género e número; seta para a frente = verbo/preposição da oração relativa escolhe o caso. Teste em 3 Jo 1 e Jo 1:30.',
+        },
+        {
+          id: 't4-enclitico-vs-tonico',
+          competencyId: 'gr102.morph.pronouns',
+          wrong: 'Acentuar *μού / μοί* por defeito, ou usar enclítico *με / μου* depois de preposição que pede forma tónica (*πρός μου* em vez de πρός με).',
+          right: 'μου, μοι, με e σου, σοι, σε são enclíticos sem acento em uso corrente (salvo regras de cadeia enclítica); após preposições como πρός, διά, εἰς usa-se a forma tónica (πρός με, δι’ ἐμοῦ; note με tónico contextualmente vs. ἐμέ contrastivo).',
+          why: 'Na 1.ª pessoa acusativo, με serve também após preposição no NT enquanto ἐμέ marca contraste/enfase; no dativo/genitivo distinguem-se ἐμοῦ/ἐμοί de μου/μοι.',
+          coachScript: 'Leia em sequência: πρῶτός μου · ἐκεῖνός μοι · ὁ πέμψας με · δι’ ἐμοῦ. Mostre onde não há acento próprio e onde a preposição atrai forma não enclítica.',
+        },
+        {
+          id: 't5-artigo-vs-relativo',
+          competencyId: 'gr102.morph.article',
+          wrong: 'Confundir ὅ / ὃ relativo com ὁ artigo, ou ler ὃ ζητεῖτε (paráfrase) e Ῥαββί (ὃ λέγεται…) como artigo neutro.',
+          right: 'Relativo tem sempre espírito áspero + acento (ὅ/ὃ, οὗ, ᾧ, οἵ); artigo nom. sg. masc. ὁ e neutro τό não têm áspero + acento dessa forma.',
+          why: 'Breathing e acento são traços lexicais distintivos na tradição politónica.',
+          coachScript: 'Amplie no ecrã Jo 1:38 (ὃ λέγεται) e Jo 1:41 (ὅ ἐστιν): aponte o áspero e o acento, depois compare com τό em τὸν Μεσσίαν.',
+        },
+        {
+          id: 't6-kago-e-elisao',
+          competencyId: 'gr102.clause.core',
+          wrong: 'Tratar κἀγώ como advérbio isolado ou ignorar o sujeito «eu» na crase; ler ἐπ’ αὐτόν como dativo por causa do apóstrofo.',
+          right: 'κἀγώ = καί + ἐγώ («e eu / também eu», sujeito nom.); ἐπ’ αὐτόν = ἐπί + acusativo αὐτόν; παρ’ αὐτῷ = παρά + dativo.',
+          why: 'Fonética de junção (crase/elisão) altera a superfície escrita sem apagar a regência nem a pessoa verbal.',
+          coachScript: 'Desdobre em voz alta κἀγὼ οὐκ ᾔδειν αὐτόν → καὶ ἐγὼ οὐκ ᾔδειν αὐτόν e pergunte: «Quem não conhecia? Quem é o objeto?»',
+        },
+      ],
+    },
+
+    voz_alta: {
+      instructionsPt:
+        'Una enclíticos à palavra que os rege (πρῶτός μου, ἐκεῖνός μοι) sem pausa; na crase κἀγώ pronuncie um só bloco inicial; realce demonstrativos identificadores (οὗτός ἐστιν) sem separar artigo do nome seguinte.',
+      items: [
+        { id: 'ra1', greek: 'ἐγώ · ἐμοῦ · μου · ἐμοί · μοι · ἐμέ · με · ἡμεῖς · ἡμᾶς', sourceKind: 'paradigm', focus: '1.ª pessoa tónica vs. enclítica', competencyId: 'gr102.morph.pronouns', echoTip: 'ἐ-γώ · ἐ-μοῦ / μου · ἐ-μοί / μοι · ἐ-μέ / με · ἡ-μεῖς · ἡ-μᾶς.' },
+        { id: 'ra2', greek: 'σύ · σοῦ · σου · σοί · σοι · σέ · σε · ὑμεῖς · ὑμῖν · ὑμᾶς', sourceKind: 'paradigm', focus: '2.ª pessoa singular e plural', competencyId: 'gr102.morph.pronouns', echoTip: 'υ como [y] na Erasmiana: σύ · ὑ-μεῖς · ὑ-μῖν · ὑ-μᾶς; ditongo ου = [u] em σοῦ/σου.' },
+        { id: 'ra3', greek: 'αὐτός · αὐτοῦ · αὐτῷ · αὐτόν · αὐτό · ὁ αὐτός', sourceKind: 'paradigm', focus: 'Ditongo αυ e neutro sem ν; contraste αὐτός vs. ὁ αὐτός', competencyId: 'gr102.morph.pronouns', echoTip: 'αὐ-τός · αὐ-τοῦ · αὐ-τῷ · αὐ-τόν · αὐ-τό | ὁ αὐ-τός.' },
+        { id: 'ra4', greek: 'οὗτος · αὕτη · τοῦτο · τούτου · τούτῳ · ταῦτα · ἐκεῖνος · ἐκείνην', sourceKind: 'paradigm', focus: 'Alternância ου-/αυ-/τ- em οὗτος', competencyId: 'gr102.syntax.attr_pred', echoTip: 'οὗ-τος · αὕ-τη · τοῦ-το · τού-του · ταῦ-τα | ἐ-κεῖ-νος · ἐ-κεί-νην.' },
+        { id: 'ra5', greek: 'ὅς · ἥ · ὅ · οὗ · ἧς · ᾧ · ὃν · οἵ · ὧν · οἷς', sourceKind: 'paradigm', focus: 'Áspero + acento em todas as formas do relativo', competencyId: 'gr102.morph.pronouns', echoTip: 'Marque o áspero inicial e o subscrito em ᾧ / οἷς sem sílaba extra.' },
+        { id: 'ra6', greek: 'οὗτός ἐστιν ὑπὲρ οὗ ἐγὼ εἶπον', sourceKind: 'nt', ref: 'Jo 1:30a', verseId: 'JHN.1.30', focus: 'Demonstrativo + cópula + preposição com relativo genitivo', competencyId: 'gr102.clause.core', echoTip: 'οὗ-τός ἐ-στιν | ὑ-πὲρ οὗ | ἐ-γὼ εἶ-πον.' },
+        { id: 'ra7', greek: 'Γαΐῳ τῷ ἀγαπητῷ, ὃν ἐγὼ ἀγαπῶ ἐν ἀληθείᾳ', sourceKind: 'nt', ref: '3 Jo 1:1b', verseId: '3JN.1.1', focus: 'Antecedente dativo + relativo acusativo', competencyId: 'gr102.morph.pronouns', echoTip: 'Γα-ΐ-ῳ τῷ ἀ-γα-πη-τῷ, | ὃν ἐ-γὼ ἀ-γα-πῶ | ἐν ἀ-λη-θεί-ᾳ.' },
+      ],
+    },
+
+    lexico: {
+      band: 'Ano 1 · Núcleo pronominal e verbal ≥35× (12 entradas reais entre 35× e 5546×)',
+      items: [
+        { strongs: 'G1473', lemma: 'ἐγώ', freqNT: 2572, glossPt: 'eu; (pl. ἡμεῖς) nós; oblíquos sg. (ἐ)μοῦ/(ἐ)μοί/(ἐ)μέ', posPt: 'Pronome pessoal 1.ª pessoa', phoneticNote: 'ἐ-γώ (fluxo ἐ-γὼ); enclíticos μου, μοι, με; pl. ἡμ- com η longa (ἡμεῖς, ἡμῶν, ἡμῖν, ἡμᾶς).', exampleRef: 'Jo 1:30–33 · Mt 6:12–13', exampleGreek: 'ἐγὼ · μου · με · ἡμᾶς', competencyId: 'gr102.morph.pronouns' },
+        { strongs: 'G4771', lemma: 'σύ', freqNT: 2894, glossPt: 'tu; (pl. ὑμεῖς) vós; oblíquos sg. σοῦ/σου, σοί/σοι, σέ/σε', posPt: 'Pronome pessoal 2.ª pessoa', phoneticNote: 'σύ (fluxo σὺ); pl. ὑμεῖς, ὑμῶν, ὑμῖν, ὑμᾶς; gen. sg. enclítico σου em Πάτερ … ὄνομά σου.', exampleRef: 'Jo 1:42 · Jo 1:26 · Mt 6:9', exampleGreek: 'σύ · σὺ · ὑμῶν · σου', competencyId: 'gr102.morph.pronouns' },
+        { strongs: 'G846', lemma: 'αὐτός', freqNT: 5546, glossPt: 'ele, dele, lhe; (intensivo) ele mesmo, próprio; (ὁ αὐτός) o mesmo', posPt: 'Pronome 3.ª pessoa / intensivo / identidade', phoneticNote: 'αὐ-τός; neutro sg. αὐτό sem ν; pl. neutro αὐτά; artigo imediato sinaliza «o mesmo».', exampleRef: 'Mt 1:21 · Hb 13:8 · Jo 1:38', exampleGreek: 'αὐτὸς · αὐτοῦ · ὁ αὐτός · αὐτοῖς', competencyId: 'gr102.morph.pronouns' },
+        { strongs: 'G3778', lemma: 'οὗτος', freqNT: 1385, glossPt: 'este, esta, isto; (retomando discurso) isso, tal', posPt: 'Pronome/adjetivo demonstrativo próximo', phoneticNote: 'οὗ-τος · αὕ-τη · τοῦ-το; tema com τ + h/hist. aspirado em οὗτος vs. αὕτη / ταῦτα.', exampleRef: 'Jo 1:30,34,41 · 1 Jo 2:5', exampleGreek: 'οὗτός · οὗτος · αὕτη · τούτῳ', competencyId: 'gr102.syntax.attr_pred' },
+        { strongs: 'G1565', lemma: 'ἐκεῖνος', freqNT: 242, glossPt: 'aquele, aquela, aquilo', posPt: 'Pronome/adjetivo demonstrativo distante', phoneticNote: 'ἐ-κεῖ-νος (paroxítono) vs. ac. fem. sg. ἐ-κεί-νην (proparoxítono); neutro sg. ἐκεῖνο.', exampleRef: 'Jo 1:33,39 · 1 Jo 2:6', exampleGreek: 'ἐκεῖνός · ἐκείνην · ἐκεῖνος', competencyId: 'gr102.syntax.attr_pred' },
+        { strongs: 'G3739', lemma: 'ὅς', freqNT: 1408, glossPt: 'que, quem, o qual, a qual; (neutro) o que', posPt: 'Pronome relativo (áspero + acento)', phoneticNote: 'ὅς/ὃς · ἥ · ὅ/ὃ · οὗ · ᾧ · ὅν/ὃν; nunca brando.', exampleRef: 'Jo 1:30,33 · 3 Jo 1 · Jo 1:9', exampleGreek: 'ὃς · οὗ · ὃν · ὃ', competencyId: 'gr102.morph.pronouns' },
+        { strongs: 'G5101', lemma: 'τίς', freqNT: 1084, glossPt: 'quem? que? qual? por quê?; (indefinido τὶς) alguém, algo, certo', posPt: 'Pronome interrogativo / indefinido', phoneticNote: 'Interrogativo com agudo persistente τίς/τί; indefinido enclítico τις/τι (Jo 1:46 δύναταί τι ἀγαθόν).', exampleRef: 'Jo 1:19,38 · Jo 1:46', exampleGreek: 'τίς · Τί · τι', competencyId: 'gr102.clause.core' },
+        { strongs: 'G2504', lemma: 'κἀγώ', freqNT: 83, glossPt: 'e eu, também eu; (oblíquo κἀμοί) e a mim, também a mim', posPt: 'Crase de καί + ἐγώ / ἐμοί / ἐμέ', phoneticNote: 'κἀ-γώ (2 sílabas, não 3); desdobre mentalmente καὶ ἐγώ.', exampleRef: 'Jo 1:31,33 · 1 Co 15:8', exampleGreek: 'κἀγὼ · κἀμοί', competencyId: 'gr102.morph.pronouns' },
+        { strongs: 'G142', lemma: 'αἴρω', freqNT: 101, glossPt: 'levantar, tomar, carregar; tirar, remover', posPt: 'Verbo', phoneticNote: 'αἴ-ρω; part. pres. nom. sg. masc. αἴρων em ὁ αἴρων τὴν ἁμαρτίαν.', exampleRef: 'Jo 1:29', exampleGreek: 'αἴρων', competencyId: 'gr102.lex.witness_service' },
+        { strongs: 'G2212', lemma: 'ζητέω', freqNT: 117, glossPt: 'buscar, procurar, procurar obter; perguntar por', posPt: 'Verbo (contratado em -έω)', phoneticNote: 'ζη-τέ-ω; 2.ª pl. pres. ζητεῖτε com contrato ε+ε → ει.', exampleRef: 'Jo 1:38', exampleGreek: 'ζητεῖτε', competencyId: 'gr102.lex.witness_service' },
+        { strongs: 'G2147', lemma: 'εὑρίσκω', freqNT: 176, glossPt: 'encontrar, achar, descobrir', posPt: 'Verbo', phoneticNote: 'εὑ-ρί-σκω com áspero no υ; aoristo εὗρον → perfeito 1.ª pl. Εὑρήκαμεν («encontrámos»).', exampleRef: 'Jo 1:41,45', exampleGreek: 'εὑρίσκει · Εὑρήκαμεν', competencyId: 'gr102.lex.witness_service' },
+        { strongs: 'G3784', lemma: 'ὀφείλω', freqNT: 35, glossPt: 'dever, ser obrigado; estar em dívida', posPt: 'Verbo', phoneticNote: 'ὀ-φεί-λω; infinitivo presente ὀφείλει … περιπατεῖν em 1 Jo 2:6.', exampleRef: '1 Jo 2:6 · Mt 6:12', exampleGreek: 'ὀφείλει', competencyId: 'gr102.lex.witness_service' },
+      ],
+    },
+
+    analise: {
+      items: [
+        {
+          id: 'p1-autos-intensivo', surface: 'αὐτὸς', sourceKind: 'nt', ref: 'Mt 1:21b', strongs: 'G846', morphCode: 'RP-NSM', kind: 'morphological',
+          promptPt: 'Em Mt 1:21b (αὐτὸς γὰρ σώσει τὸν λαὸν αὐτοῦ ἀπὸ τῶν ἁμαρτιῶν αὐτῶν), decomponha o primeiro αὐτὸς.', competencyId: 'gr102.morph.pronouns', trapId: 't1-autos-unico-sentido',
+          segments: [
+            { text: 'αὐ', role: 'Ditongo inicial brando', explanation: 'α+υ numa só sílaba ([au] na Erasmiana), sem [h].' },
+            { text: 'τὸς', role: 'Desinência nom. sg. masc. com grave', explanation: '-ος nominativo singular masculino sem artigo imediato; grave antes de γάρ.' },
+          ],
+          question: 'Que uso de αὐτός temos no início de αὐτὸς γὰρ σώσει?',
+          options: ['Identidade com artigo: «o mesmo»', 'Intensivo no nominativo: «ele mesmo / o próprio [Jesus] salvará»', 'Genitivo possessivo', 'Dativo indireto'],
+          correctIndex: 1,
+          answerSummaryPt: 'αὐτ-ός no nom. sg. masc. sem artigo = intensivo: «porque ele mesmo salvará».',
+        },
+        {
+          id: 'p2-autou-possessivo', surface: 'αὐτοῦ', sourceKind: 'nt', ref: 'Mt 1:21b', strongs: 'G846', morphCode: 'RP-GSM', kind: 'morphological',
+          promptPt: 'No mesmo versículo (τὸν λαὸν αὐτοῦ), analise αὐτοῦ e compare com τὸ ὄνομα αὐτοῦ no início de Mt 1:21.', competencyId: 'gr102.morph.pronouns', trapId: 't1-autos-unico-sentido',
+          segments: [
+            { text: 'αὐ', role: 'Ditongo inicial', explanation: 'Tema pronominal αὐτ-.' },
+            { text: 'τοῦ', role: 'Desinência gen. sg. masc./neutro', explanation: 'Circunflexo em -οῦ: genitivo singular masculino concordando com λαόν / ὄνομα quanto ao referente masculino (Jesus).' },
+          ],
+          question: 'Em τὸν λαὸν αὐτοῦ, αὐτοῦ significa…',
+          options: ['«ele mesmo»', '«o mesmo povo»', '«o povo dele / o seu povo» (genitivo possessivo pessoal)', '«a ele»'],
+          correctIndex: 2,
+          answerSummaryPt: 'τὸν λαὸν αὐτοῦ = ac. + gen. sg. masc. possessivo pós-nominal típico: «o seu povo».',
+        },
+        {
+          id: 'p3-autos-identidade', surface: 'αὐτός', sourceKind: 'nt', ref: 'Hb 13:8', strongs: 'G846', morphCode: 'A-NSM', kind: 'morphological',
+          promptPt: 'Em Hb 13:8 (Ἰησοῦς Χριστὸς ἐχθὲς καὶ σήμερον ὁ αὐτός), analise αὐτός com artigo imediato.', competencyId: 'gr102.morph.pronouns', trapId: 't1-autos-unico-sentido',
+          segments: [
+            { text: 'αὐ', role: 'Ditongo inicial', explanation: 'Tema αὐτ-.' },
+            { text: 'τός', role: 'Desinência nom. sg. masc. em pausa', explanation: 'Precedido de artigo imediato ὁ: adjetivo de identidade no predicado («o mesmo»).' },
+          ],
+          question: 'O que sinaliza ὁ αὐτός em Hb 13:8?',
+          options: ['Uso de identidade: «o mesmo» (Jesus Cristo ontem e hoje)', 'Objeto acusativo', 'Conjunção causal', 'Plural feminino'],
+          correctIndex: 0,
+          answerSummaryPt: 'ὁ αὐτός = artigo imediato + nom. sg. masc.: «o mesmo» (MorphGNT A-NSM).',
+        },
+        {
+          id: 'p4-moi-enclitico', surface: 'μοι', sourceKind: 'nt', ref: 'Jo 1:33a', strongs: 'G1473', morphCode: 'RP-DS', kind: 'morphological',
+          promptPt: 'Em ἐκεῖνός μοι εἶπεν (Jo 1:33), decomponha μοι e explique por que não tem acento escrito.', competencyId: 'gr102.morph.pronouns', trapId: 't4-enclitico-vs-tonico',
+          segments: [
+            { text: 'μ', role: 'Consoante inicial labial', explanation: 'Início da forma curta de 1.ª pessoa do singular.' },
+            { text: 'οι', role: 'Núcleo dativo enclítico', explanation: 'Ditongo οι; forma enclítica de ἐμοί sem acento próprio, encostada a ἐκεῖνός: «esse disse-me / me disse».' },
+          ],
+          question: 'Qual é a diferença entre μοι e ἐμοί / μοί?',
+          options: ['μοι é plural', 'μοι é dativo enclítico corrente («me / a mim»); a forma tónica marca contraste/ênfase', 'μοι é acusativo', 'μοι é artigo'],
+          correctIndex: 1,
+          answerSummaryPt: 'μοι = dat. sg. enclítico de ἐγώ: objeto indireto de εἶπεν.',
+        },
+        {
+          id: 'p5-sy-tonico', surface: 'σὺ', sourceKind: 'nt', ref: 'Jo 1:42b', strongs: 'G4771', morphCode: 'RP-NS', kind: 'morphological',
+          promptPt: 'Em σὺ κληθήσῃ Κηφᾶς (Jo 1:42), decomponha σύ e explique o grave e o pronome expresso com verbo já pessoal.', competencyId: 'gr102.morph.pronouns',
+          segments: [
+            { text: 'σ', role: 'Consoante silábica inicial', explanation: 'σ + υ formam monossílabo.' },
+            { text: 'ὺ', role: 'υ com grave em fluxo', explanation: 'Nominativo singular de 2.ª pessoa; agudo de σύ vira grave antes de κληθήσῃ. Pronome expresso realça «tu» no paralelo com Σὺ εἶ Σίμων.' },
+          ],
+          question: 'Por que Jo 1:42 escreve Σὺ εἶ … σὺ κληθήσῃ se εἶ e κληθήσῃ já indicam 2.ª pessoa?',
+          options: ['Porque o verbo não marca pessoa', 'Para realçar e contrapor «tu» na identificação e promessa vocacional', 'Porque σύ é objeto', 'É erro de concordância'],
+          correctIndex: 1,
+          answerSummaryPt: 'σύ/σὺ = nom. sg. tónico em relevo discursivo: «Tu és…; tu serás chamado…».',
+        },
+        {
+          id: 'p6-houtos-sujeito', surface: 'οὗτός', sourceKind: 'nt', ref: 'Jo 1:34b', strongs: 'G3778', morphCode: 'RD-NSM', kind: 'morphological',
+          promptPt: 'Em μεμαρτύρηκα ὅτι οὗτός ἐστιν ὁ ἐκλεκτὸς τοῦ θεοῦ (Jo 1:34), decomponha οὗτός.', competencyId: 'gr102.syntax.attr_pred', trapId: 't2-demonstrativo-dentro-artigo',
+          segments: [
+            { text: 'οὗ', role: 'Ditongo inicial tónico', explanation: 'Forma masculina nominativa com ου- diante de desinência em ο.' },
+            { text: 'τός', role: 'τ + -ς nom. sg. masc.', explanation: 'τ característico do demonstrativo + desinência masc.; agudo mantido antes de ἐστιν por regra de acentuação enclítica de ἐστίν / pausa leve da leitura corrente.' },
+          ],
+          question: 'Qual é a função de οὗτος em Jo 1:34?',
+          options: ['Adjetivo dentro de *ὁ οὗτος θεός*', 'Sujeito demonstrativo nominativo: «Este é o Escolhido de Deus»', 'Genitivo de θεοῦ', 'Dativo plural'],
+          correctIndex: 1,
+          answerSummaryPt: 'οὗτος = nom. sg. masc. sujeito de ἐστίν; ὁ ἐκλεκτὸς τοῦ θεοῦ = predicado articulado.',
+        },
+        {
+          id: 'p7-ekeinen-pos-pred', surface: 'ἐκείνην', sourceKind: 'nt', ref: 'Jo 1:39b', strongs: 'G1565', morphCode: 'RD-ASF', kind: 'morphological',
+          promptPt: 'Em παρ’ αὐτῷ ἔμειναν τὴν ἡμέραν ἐκείνην (Jo 1:39), decomponha ἐκείνην e explique a posição sem segundo artigo.', competencyId: 'gr102.syntax.attr_pred', trapId: 't2-demonstrativo-dentro-artigo',
+          segments: [
+            { text: 'ἐ', role: '1.ª sílaba brando', explanation: 'Prefixo deítico inicial ἐ- de ἐκεῖνος.' },
+            { text: 'κεί', role: '2.ª sílaba tónica', explanation: 'Núcleo -κειν-; acento recua para ει por lei da limitação diante de α breve + ν final.' },
+            { text: 'νην', role: 'ν do tema + -ην ac. sg. fem.', explanation: 'Concorda com τὴν ἡμέραν em ac. sg. fem.; demonstrativo em posição predicativa pós-nominal: «naquele dia».' },
+          ],
+          question: 'Por que τὴν ἡμέραν ἐκείνην não tem *τὴν ἐκείνην*?',
+          options: ['Porque demonstrativo junto de nome articulado usa posição predicativa: «o dia — aquele / naquele dia»', 'Porque ἐκείνην é genitivo', 'Porque ἡμέρα não tem artigo', 'Porque é vocativo'],
+          correctIndex: 0,
+          answerSummaryPt: 'τὴν ἡμέραν ἐκείνην = ac. sg. fem. com demonstrativo fora da cadeia artigo–nome.',
+        },
+        {
+          id: 'p8-hos-relativo', surface: 'ὃς', sourceKind: 'nt', ref: 'Jo 1:30b', strongs: 'G3739', morphCode: 'RR-NSM', kind: 'morphological',
+          promptPt: 'Em ἀνὴρ ὃς ἔμπροσθέν μου γέγονεν (Jo 1:30), decomponha ὅς e mostre as duas setas do relativo.', competencyId: 'gr102.morph.pronouns', trapId: 't3-relativo-caso-antecedente',
+          segments: [
+            { text: 'ὃ', role: 'ο com áspero + grave', explanation: 'Vogal temática inicial com aspiração e acento próprios do relativo.' },
+            { text: 'ς', role: 'Desinência nom. sg. masc.', explanation: 'Género/número de ἀνήρ (masc. sg.); caso nominativo por ser sujeito de γέγονεν.' },
+          ],
+          question: 'De onde vêm género/número e caso de ὅς em Jo 1:30?',
+          options: ['Tudo do verbo εἶπον', 'Masc. sg. de ἀνήρ; nominativo por ser sujeito de γέγονεν dentro da relativa', 'Caso copiado de μου', 'Neutro por causa de ἔμπροσθεν'],
+          correctIndex: 1,
+          answerSummaryPt: '← ἀνήρ dá masc. sg.; → sujeito de γέγονεν dá nominativo.',
+        },
+        {
+          id: 'p9-hon-apos-epi', surface: 'ὃν', sourceKind: 'nt', ref: 'Jo 1:33b', strongs: 'G3739', morphCode: 'RR-ASM', kind: 'morphological',
+          promptPt: 'Em Ἐφ’ ὃν ἂν ἴδῃς τὸ πνεῦμα καταβαῖνον (Jo 1:33), decomponha ὅν e relacione com ἐπί elidida.', competencyId: 'gr102.syntax.prep_case', trapId: 't3-relativo-caso-antecedente',
+          segments: [
+            { text: 'ὃ', role: 'ο com áspero + grave', explanation: 'Início do relativo; aspiração de ὅν não aspira o π de ἐπί porque a vogal elidida já caiu antes do encontro consonantal: grafia ἐφ’ por causa do áspero seguinte.' },
+            { text: 'ν', role: 'Desinência ac. sg. masc.', explanation: 'Acusativo regido por ἐπί (ἐφ’) + acusativo: «sobre aquele em quem / sobre quem».' },
+          ],
+          question: 'Por que ὅν está no acusativo em Ἐφ’ ὃν ἂν ἴδῃς?',
+          options: ['Porque antecede τὸ πνεῦμα no neutro', 'Porque ἐπί (ἐφ’) rege aqui acusativo («sobre quem»), enquanto masc./sg. vem do referente pessoal', 'Porque todo relativo é acusativo', 'Porque ἴδῃς é dativo'],
+          correctIndex: 1,
+          answerSummaryPt: 'ἐφ’ ὅν = ἐπί + ac. sg. masc. relativo: «sobre aquele em quem vires…».',
+        },
+        {
+          id: 'p10-ho-neutro-rel', surface: 'ὃ', sourceKind: 'nt', ref: 'Jo 1:9', strongs: 'G3739', morphCode: 'RR-NSN', kind: 'morphological',
+          promptPt: 'Em τὸ φῶς τὸ ἀληθινὸν ὃ φωτίζει πάντα ἄνθρωπον (Jo 1:9), decomponha ὃ e distinga-o do artigo.', competencyId: 'gr102.morph.article', trapId: 't5-artigo-vs-relativo',
+          segments: [
+            { text: 'ὃ', role: 'Relativo neutro sg. monossilábico', explanation: 'Áspero + acento distinguem-no do artigo; concorda com τὸ φῶς (neutro sg.) e é sujeito nominativo de φωτίζει.' },
+          ],
+          question: 'Em Jo 1:9, ὃ φωτίζει πάντα ἄνθρωπον funciona como…',
+          options: ['Artigo + substantivo', 'Relativo neutro singular sujeito: «a luz verdadeira, que ilumina todo o ser humano»', 'Conjunção temporal', 'Pronome pessoal masculino'],
+          correctIndex: 1,
+          answerSummaryPt: 'ὃ = RR-NSN (neutro sg. nom.), sujeito de φωτίζει; πάντα ἄνθρωπον = objeto acusativo.',
+        },
+        {
+          id: 'p11-kago-crase', surface: 'κἀγὼ', sourceKind: 'nt', ref: 'Jo 1:31a', strongs: 'G2504', morphCode: 'RP-NS', kind: 'morphological',
+          promptPt: 'Desdobre a crase κἀγὼ em κἀγὼ οὐκ ᾔδειν αὐτόν (Jo 1:31) e identifique sujeito e objeto.', competencyId: 'gr102.clause.core', trapId: 't6-kago-e-elisao',
+          segments: [
+            { text: 'κ', role: 'Consoante de καί elidida', explanation: 'Permanece o κ de καί.' },
+            { text: 'ἀ', role: 'Vogal resultante da fusão', explanation: 'Encontro de αι/α de καί com ἐ de ἐγώ na crase tradicional κἀγώ.' },
+            { text: 'γὼ', role: 'Resto de ἐγώ com grave', explanation: 'Núcleo pronominal de 1.ª pessoa nom. sg.; grave antes de οὐκ.' },
+          ],
+          question: 'κἀγὼ οὐκ ᾔδειν αὐτόν equivale a…',
+          options: ['καὶ ἐγὼ οὐκ ᾔδειν αὐτόν: «e eu / também eu não o conhecia» (sujeito ἐγώ, objeto αὐτόν)', '«porque ele não me conhecia»', '«e vós não o conhecíeis»', '«mas Deus o enviou»'],
+          correctIndex: 0,
+          answerSummaryPt: 'κἀγώ = καί + ἐγώ (G2504 RP-NS); αὐτόν = objeto ac. sg. masc.',
+        },
+        {
+          id: 'p12-autous-objeto', surface: 'αὐτοὺς', sourceKind: 'nt', ref: 'Jo 1:38a', strongs: 'G846', morphCode: 'RP-APM', kind: 'morphological',
+          promptPt: 'Espiral de 1.1–1.2: em θεασάμενος αὐτοὺς ἀκολουθοῦντας λέγει αὐτοῖς (Jo 1:38), decomponha αὐτούς e contraste com αὐτοῖς.', competencyId: 'gr102.clause.core',
+          segments: [
+            { text: 'αὐ', role: 'Ditongo inicial', explanation: 'Tema αὐτ- de 3.ª pessoa.' },
+            { text: 'τοὺς', role: 'Desinência ac. pl. masc. com grave', explanation: '-ους acusativo plural masculino: objeto de θεασάμενος («vendo-os») e antecedente do ac.+particípio ἀκολουθοῦντας; αὐτοῖς logo a seguir é dat. pl. («diz-lhes»).' },
+          ],
+          question: 'Como funcionam αὐτούς e αὐτοῖς em Jo 1:38?',
+          options: ['Ambos nominativos', 'αὐτούς = ac. pl. masc. (objeto de θεασάμενος, com part. ἀκολουθοῦντας); αὐτοῖς = dat. pl. (indireto de λέγει)', 'αὐτούς = gen. sg.; αὐτοῖς = vocativo', 'Referem-se a coisas neutras'],
+          correctIndex: 1,
+          answerSummaryPt: 'αὐτούς (ac. pl. masc., «os / eles») ↔ αὐτοῖς (dat. pl., «lhes»): mesmos dois discípulos.',
+        },
+      ],
+    },
+
+    workbook: {
+      grToPt: [
+        {
+          id: 'w-gp1', verseId: 'JHN.1.33', ref: 'Jo 1:33', greek: 'κἀγὼ οὐκ ᾔδειν αὐτόν, ἀλλ’ ὁ πέμψας με βαπτίζειν ἐν ὕδατι ἐκεῖνός μοι εἶπεν· Ἐφ’ ὃν ἂν ἴδῃς τὸ πνεῦμα καταβαῖνον καὶ μένον ἐπ’ αὐτόν, οὗτός ἐστιν ὁ βαπτίζων ἐν πνεύματι ἁγίῳ·',
+          taskPt: 'Traduza às cegas resolvendo κἀγώ, os pronomes με / μοι / αὐτόν, o contraste ἐκεῖνος ↔ οὗτος e as duas orações com relativo/preposição.',
+          competencyId: 'gr102.morph.pronouns',
+          hints: [
+            'ὁ πέμψας με βαπτίζειν = artigo + part. aoristo («aquele que me enviou a batizar»); ἐκεῖνός = «esse / aquele» retoma o Enviador.',
+            'Ἐφ’ ὃν ἂν ἴδῃς = «sobre quem quer que / sobre aquele em quem vires»; καταβαῖνον e μένον são ac.+particípio neutro concordando com τὸ πνεῦμα; οὗτός identifica Jesus.',
+          ],
+          rubric: [
+            { id: 'r1', labelPt: 'Abertura com crase resolvida: «Também eu / E eu não o conhecia» (κἀγώ + αὐτόν)', required: true },
+            { id: 'r2', labelPt: 'Sujeito participial e pronomes distinguidos: «mas aquele que me enviou a batizar em água, esse me disse»', required: true },
+            { id: 'r3', labelPt: 'Oração com ἐφ’ ὅν + ἄν + subjuntivo e dois particípios: «Sobre quem vires o Espírito descer e permanecer sobre ele»', required: true },
+            { id: 'r4', labelPt: 'Identificação final: «este é o que batiza com / em Espírito Santo»', required: true },
+          ],
+          referencePt: 'Também eu não o conhecia, mas aquele que me enviou a batizar em água, esse me disse: «Aquele sobre quem vires o Espírito descer e permanecer sobre ele, este é o que batiza com o Espírito Santo.»',
+          alternativesPt: [
+            { text: 'Eu próprio não o conhecia; porém quem me enviou a batizar com água disse-me: «Aquele em quem vires descer o Espírito e nele permanecer é quem batiza no Espírito Santo.»', whenValid: 'Condensa οὗτός ἐστιν em «é quem», legítimo em PT, mantendo os dois particípios e o contraste.' },
+            { text: 'E eu não o conhecia, mas Aquele que me enviou para batizar em água falou-me assim: «Sobre quem quer que vejas o Espírito descer e ficar sobre ele, esse é o que batiza em Espírito Santo.»', whenValid: 'ἄν + subjuntivo torna-se bem «quem quer que»; maiúscula em «Aquele» é opção reverencial de PT.' },
+          ],
+          commentaryPt: 'κἀγώ funde καί + ἐγώ e ᾔδειν (imperfeito de οἶδα) tem sentido pretérito de estado: «não o conhecia / não sabia quem era». Em ὁ πέμψας με βαπτίζειν, o artigo substantiva o particípio aoristo ativo nom. sg. masc.; με é objeto de πέμψας e βαπτίζειν é infinitivo de finalidade/complemento («a batizar / para batizar»). ἐκεῖνός retoma esse Enviador como sujeito de εἶπεν e μοι é dativo enclítico indireto. Na citação, Ἐφ’ ὅν reúne ἐπί elidida e aspirada diante do áspero de ὅν + acusativo relativo; ἂν + aoristo subjuntivo ἴδῃς dá valor indefinido-condicional («em quem quer que vires»). τὸ πνεῦμα é seguido por dois acusativos neutros singulares participiais (καταβαῖνον, μένον) em ac.+particípio de perceção com ὁράω. ἐπ’ αὐτόν tem brando em αὐτόν, logo π não aspira. Finalmente οὗτός (próximo, Jesus identificado) + ἐστιν + ὁ βαπτίζων (particípio presente substantivado) conclui o sinal prometido; ἐν πνεύματι ἁγίῳ repete a concordância dat. sg. neutro estudada em 1.2.',
+        },
+        {
+          id: 'w-gp2', verseId: 'MAT.1.21', ref: 'Mt 1:21', greek: 'τέξεται δὲ υἱὸν καὶ καλέσεις τὸ ὄνομα αὐτοῦ Ἰησοῦν, αὐτὸς γὰρ σώσει τὸν λαὸν αὐτοῦ ἀπὸ τῶν ἁμαρτιῶν αὐτῶν.',
+          taskPt: 'Traduza identificando cada um dos quatro elementos αὐτ- e a estrutura do duplo acusativo em καλέσεις.',
+          competencyId: 'gr102.morph.pronouns',
+          hints: [
+            'τέξεται = futuro de τίκτω («dará à luz»); καλέσεις τὸ ὄνομα αὐτοῦ Ἰησοῦν = «chamarás o nome dele Jesus / dar-lhe-ás o nome de Jesus».',
+            'γάρ introduz a razão do nome: sujeito intensivo αὐτός + futuro σώσει + objeto τὸν λαὸν αὐτοῦ + separação ἀπὸ τῶν ἁμαρτιῶν αὐτῶν.',
+          ],
+          rubric: [
+            { id: 'r1', labelPt: 'Nascimento e imposição do nome: «Dará à luz um filho e lhe darás / chamarás o nome de Jesus»', required: true },
+            { id: 'r2', labelPt: 'αὐτός intensivo + γάρ: «porque ele mesmo / o próprio [Jesus] salvará»', required: true },
+            { id: 'r3', labelPt: 'αὐτοῦ possessivo com λαόν: «o seu povo»', required: true },
+            { id: 'r4', labelPt: 'αὐτῶν retomando o povo + ἀπό + genitivo: «dos pecados deles / dos seus pecados»', required: true },
+          ],
+          referencePt: 'Ela dará à luz um filho, e tu lhe darás o nome de Jesus, porque ele mesmo salvará o seu povo dos pecados deles.',
+          alternativesPt: [
+            { text: 'Terá um filho e hás de chamá-lo Jesus, pois é ele quem salvará o seu povo dos seus pecados.', whenValid: '«Chamá-lo Jesus» condensa o duplo acusativo grego; «é ele quem» reflete o realce de αὐτός.' },
+            { text: 'Dará à luz um varão, e por-lhe-ás por nome Jesus, porque o próprio salvará o povo que lhe pertence das suas transgressões.', whenValid: 'Mais solene; «povo que lhe pertence» parafraseia αὐτοῦ sem mudar o referente.' },
+          ],
+          commentaryPt: 'O versículo é um laboratório perfeito de G846: (1) τὸ ὄνομα αὐτοῦ — genitivo sg. masc./neutro ligado ao filho; (2) αὐτός no nominativo inicial da oração com γάρ — uso intensivo que liga o sentido do nome hebraico Yehōšuaʿ («o SENHOR salva») à missão do próprio menino, sem transformar etimologia em prova automática isolada do texto; (3) τὸν λαὸν αὐτοῦ — genitivo possessivo pós-nominal; (4) ἀπὸ τῶν ἁμαρτιῶν αὐτῶν — genitivo plural masculino referindo-se aos membros do λαός («dos seus pecados»), com ἀπό + genitivo de separação/libertação. Em καλέσεις τὸ ὄνομα αὐτοῦ Ἰησοῦν temos construção semita conhecida (duplo acusativo: «chamarás o nome dele Jesus»), idiomática em PT como «dar-lhe-ás o nome de Jesus / chamá-lo-ás Jesus». Note-se que αὐτῶν (masc. pl.) não concorda gramaticalmente com ἁμαρτιῶν (fem. pl.), mas com as pessoas do povo — excelente teste contra a «rima visual».',
+        },
+        {
+          id: 'w-gp3', verseId: 'JHN.1.38', ref: 'Jo 1:38', greek: 'στραφεὶς δὲ ὁ Ἰησοῦς καὶ θεασάμενος αὐτοὺς ἀκολουθοῦντας λέγει αὐτοῖς· Τί ζητεῖτε; οἱ δὲ εἶπαν αὐτῷ· Ῥαββί (ὃ λέγεται μεθερμηνευόμενον Διδάσκαλε), ποῦ μένεις;',
+          taskPt: 'Traduza acompanhando a cadeia αὐτούς → αὐτοῖς → οἱ δέ → αὐτῷ e a glosa com relativo neutro.',
+          competencyId: 'gr102.clause.core',
+          hints: [
+            'Dois particípios aoristo nom. sg. masc. descrevem Jesus (στραφείς «voltando-se», θεασάμενος «vendo/contemplando»); αὐτοὺς ἀκολουθοῦντας = «a eles que o seguiam / seguindo-o».',
+            'Τί ζητεῖτε = «Que buscais / procurais?»; οἱ δέ = «e eles / eles, por sua vez»; ὃ λέγεται μεθερμηνευόμενον Διδάσκαλε = «que, traduzido/interpretado, se diz Mestre».',
+          ],
+          rubric: [
+            { id: 'r1', labelPt: 'Ações de Jesus e objeto plural: «Voltando-se Jesus e vendo-os segui-lo / vendo que o seguiam…»', required: true },
+            { id: 'r2', labelPt: 'Dativo plural + pergunta direta: «…disse-lhes / perguntou-lhes: Que procurais?»', required: true },
+            { id: 'r3', labelPt: 'Mudança de interlocutor οἱ δέ + dativo singular: «Eles disseram-lhe / responderam-lhe»', required: true },
+            { id: 'r4', labelPt: 'Transliteração + explicação + pergunta: «Rabi (que quer dizer, traduzido, Mestre), onde moras / estás hospedado?»', required: true },
+          ],
+          referencePt: 'Voltando-se Jesus e vendo que o seguiam, disse-lhes: «Que procurais?» Eles responderam-lhe: «Rabi — que, traduzido, quer dizer Mestre —, onde estás hospedado?»',
+          alternativesPt: [
+            { text: 'Jesus virou-se, contemplou-os a segui-lo e perguntou-lhes: «Que buscais?» Ao que eles lhe disseram: «Rabi (isto é, interpretado, Mestre), onde permaneces?»', whenValid: '«Ao que» articula bem δέ em resposta; «permaneces» mantém o valor verbal de μένω.' },
+            { text: 'Ao voltar-se, Jesus viu-nos a segui-lo e disse-lhes: «O que é que procurais?» E eles: «Rabi (que se traduz por Mestre), onde moras?»', whenValid: 'Registo oral português natural para diálogo; mantém todos os elos pronominais.' },
+          ],
+          commentaryPt: 'στραφείς (part. aoristo passivo com valor reflexivo/intransitivo «voltando-se») e θεασάμενος (part. aoristo médio dep. «vendo/observando») concordam em nom. sg. masc. com ὁ Ἰησοῦς antes do verbo principal λέγει. αὐτοὺς ἀκολουθοῦντας é ac.+particípio: αὐτούς (ac. pl. masc.) recebe o particípio presente ac. pl. masc. ἀκολουθοῦντας; em PT «vendo-os a segui-lo / vendo que o seguiam». O verbo principal λέγει toma dativo indireto αὐτοῖς; na réplica, οἱ δέ (artigo usado pronominalmente com δέ = «e eles / estes por sua vez») tem εἶπαν + dativo singular αὐτῷ (Jesus). A pergunta de Jesus Τί ζητεῖτε é aberta e fundadora no Evangelho; a resposta com Ῥαββί inclui glosa do evangelista: ὃ (relativo neutro sg. nom.) + λέγεται + particípio presente passivo nom. sg. neutro μεθερμηνευόμενον + vocativo Διδάσκαλε («que se diz, sendo traduzido, Mestre»). ποῦ μένεις pergunta pelo lugar de permanência/hospedagem.',
+        },
+      ],
+      ptToGr: [
+        {
+          id: 'w-pg1', promptPt: 'Traduza para grego politónico, segundo Jo 1:42: «Tu és Simão, o filho de João».',
+          competencyId: 'gr102.morph.pronouns',
+          hints: ['Pronome tónico inicial Σύ + 2.ª sg. de εἰμί + nome próprio + artigo nom. sg. masc. + υἱός + genitivo de Ἰωάννης.', 'Escreva Σὺ εἶ Σίμων ὁ υἱὸς Ἰωάννου (aceita-se agudo inicial Σύ e agudo em pausa υἱός).'],
+          acceptedForms: ['Σὺ εἶ Σίμων ὁ υἱὸς Ἰωάννου', 'Σύ εἶ Σίμων ὁ υἱὸς Ἰωάννου', 'σὺ εἶ Σίμων ὁ υἱὸς Ἰωάννου', 'Σὺ εἶ Σίμων ὁ υἱός Ἰωάννου'],
+          referenceGreek: 'Σὺ εἶ Σίμων ὁ υἱὸς Ἰωάννου',
+          commentaryPt: 'Não omita ὁ antes de υἱός se segue o modelo: o artigo integra a identificação patronímica; ἐστί não cabe em «tu és», que pede εἶ.',
+        },
+        {
+          id: 'w-pg2', promptPt: 'Traduza para grego politónico, segundo 3 Jo 1: «a quem eu amo em verdade» (relativo masculino singular objeto de ἀγαπῶ).',
+          competencyId: 'gr102.morph.pronouns',
+          hints: ['Antecedente Gaio (masc. sg.), mas dentro da relativa o pronome é objeto direto de ἀγαπῶ: acusativo ὅν (em fluxo ὃν).', 'Depois: ἐγώ + 1.ª sg. contratada ἀγαπῶ + ἐν + dativo fem. sg. com subscrito ἀληθείᾳ.'],
+          acceptedForms: ['ὃν ἐγὼ ἀγαπῶ ἐν ἀληθείᾳ', 'ὅν ἐγὼ ἀγαπῶ ἐν ἀληθείᾳ', 'Ὃν ἐγὼ ἀγαπῶ ἐν ἀληθείᾳ', 'ὃν ἐγώ ἀγαπῶ ἐν ἀληθείᾳ'],
+          referenceGreek: 'ὃν ἐγὼ ἀγαπῶ ἐν ἀληθείᾳ',
+          commentaryPt: 'Não use dativo ᾧ por imitação de Γαΐῳ: é o acusativo ὅν que faz de objeto de ἀγαπῶ («a quem amo»).',
+        },
+      ],
+      explainForm: [
+        {
+          id: 'w-ef1',
+          promptPt: 'Explique a um colega os três usos de αὐτός usando Mt 1:21, Jo 4:44, Hb 13:8 e Jo 1:38, incluindo a diferença entre αὐτό e αὐτόν.',
+          competencyId: 'gr102.morph.pronouns',
+          trapId: 't1-autos-unico-sentido',
+          hintPt: 'Organize por (1) pessoal nos oblíquos, (2) intensivo no nominativo / com nome, (3) identidade com artigo imediato; feche com o neutro sem -ν.',
+          requiredNotions: [
+            { id: 'n1', labelPt: 'Explica uso pessoal anafórico nos oblíquos (αὐτοῦ, αὐτῶν, αὐτοῖς, αὐτῷ, αὐτούς)', required: true },
+            { id: 'n2', labelPt: 'Explica uso intensivo «ele mesmo / o próprio» no nominativo ou junto de nome (Mt 1:21; Jo 4:44)', required: true },
+            { id: 'n3', labelPt: 'Explica uso de identidade com artigo imediato ὁ αὐτός / ἡ αὐτή / τὸ αὐτό (Hb 13:8)', required: true },
+            { id: 'n4', labelPt: 'Nota neutro sg. αὐτό sem -ν vs. masc. ac. sg. αὐτόν e necessidade de ler referência no discurso', required: true },
+          ],
+          modelAnswerPt: '«αὐτός, αὐτή, αὐτό declina-se no padrão 2–1–2, mas o neutro nominativo/acusativo singular é αὐτό, sem ν, enquanto αὐτόν é acusativo masculino singular («o / a ele») ou neutro com -ν noutros adjetivos. Há três usos a separar pela posição e pelo artigo. Primeiro, nos casos oblíquos sem artigo próprio funciona como pronome pessoal de 3.ª pessoa: τὸ ὄνομα αὐτοῦ e τὸν λαὸν αὐτοῦ = «o seu nome / o seu povo»; ἀπὸ τῶν ἁμαρτιῶν αὐτῶν = «dos seus pecados / dos pecados deles»; em Jo 1:38, θεασάμενος αὐτούς = «vendo-os» e λέγει αὐτοῖς = «diz-lhes». Segundo, no nominativo sem artigo — ou colado a um nome próprio — tem valor intensivo «ele mesmo / o próprio»: Mt 1:21 αὐτὸς γὰρ σώσει = «porque ele mesmo salvará», e Jo 4:44 αὐτὸς γὰρ Ἰησοῦς ἐμαρτύρησεν = «porque o próprio Jesus deu testemunho» (em 1 Jo 2:6 há ainda contraste discursivo entre ἐκεῖνος e αὐτός). Terceiro, com artigo imediato significa identidade: Hb 13:8 ὁ αὐτός = «o mesmo». Nunca traduzas às cegas: olha para artigo, caso e cadeia de referentes.»',
+        },
+        {
+          id: 'w-ef2',
+          promptPt: 'Compare τὴν ἡμέραν ἐκείνην / οὗτός ἐστιν ὁ ἐκλεκτός com Γαΐῳ τῷ ἀγαπητῷ, ὃν ἐγὼ ἀγαπῶ e ἀνὴρ ὃς … γέγονεν: como funcionam demonstrativos e relativos?',
+          competencyId: 'gr102.morph.pronouns',
+          trapId: 't3-relativo-caso-antecedente',
+          hintPt: 'Separe a regra de posição predicativa do demonstrativo da dupla seta do relativo, sem esquecer áspero + acento.',
+          requiredNotions: [
+            { id: 'n1', labelPt: 'Explica posição predicativa de οὗτος / ἐκεῖνος junto de nome articulado (τὴν ἡμέραν ἐκείνην; οὗτος ὁ λόγος)', required: true },
+            { id: 'n2', labelPt: 'Distingue demonstrativo independente (οὗτός ἐστιν…; ἐκεῖνός μοι εἶπεν) de adjetivo atributivo com segundo artigo', required: true },
+            { id: 'n3', labelPt: 'Explica género/número do relativo pelo antecedente e caso pela função interna (Γαΐῳ dat. → ὅν ac. de ἀγαπῶ; ἀνήρ → ὅς nom. de γέγονεν)', required: true },
+            { id: 'n4', labelPt: 'Identifica áspero + acento do relativo e exemplo com preposição ou neutro (ἐφ’ ὅν; τὸ φῶς … ὃ φωτίζει)', required: true },
+          ],
+          modelAnswerPt: '«Com substantivo articulado, os demonstrativos οὗτος e ἐκεῖνος não entram entre artigo e nome nem pedem segundo artigo: ficam em posição predicativa. Por isso Jo 1:39 diz τὴν ἡμέραν ἐκείνην, «naquele dia», e Lc 4:36 Τίς ὁ λόγος οὗτος, «que palavra é esta?» — nunca *ὁ οὗτος λόγος*. Sozinhos, apontam e identificam: ἐκεῖνός μοι εἶπεν («aquele me disse», o Enviador) e οὗτός ἐστιν ὁ ἐκλεκτὸς τοῦ θεοῦ («este é o Escolhido de Deus», Jesus). Já o relativo ὅς, ἥ, ὅ trabalha com duas setas: para trás recebe apenas género e número do antecedente; para a frente recebe o caso exigido dentro da oração relativa. Em 3 Jo 1 o antecedente Γαΐῳ está no dativo, mas ὅν é acusativo masculino singular porque é objeto de ἀγαπῶ: «a Gaio…, a quem amo». Em Jo 1:30 ἀνήρ dá masculino singular a ὅς e o nominativo vem de ser sujeito de γέγονεν; em Jo 1:33 ἐφ’ ὅν está no acusativo por causa de ἐπί; em Jo 1:9 τὸ φῶς … ὃ φωτίζει tem relativo neutro singular sujeito. Todas as formas do relativo trazem áspero e acento, o que as separa do artigo.»',
+        },
+      ],
+    },
+
+    leitura: {
+      track: '1jn',
+      title: 'Leitura guiada pronominal: Jo 1:29–42, Mt 1:21, Jo 1:9 e 3 Jo 1',
+      verseIds: [
+        'JHN.1.29', 'JHN.1.30', 'JHN.1.31', 'JHN.1.32', 'JHN.1.33', 'JHN.1.34',
+        'JHN.1.35', 'JHN.1.36', 'JHN.1.37', 'JHN.1.38', 'JHN.1.39', 'JHN.1.40',
+        'JHN.1.41', 'JHN.1.42', 'MAT.1.21', 'JHN.1.9', '3JN.1.1',
+      ],
+      rareWordThresholdFreq: 30,
+      preStudyStrongs: ['G286', 'G1887', 'G1689', 'G1388', 'G5270', 'G4058', 'G4461', 'G3177', 'G2786', 'G2475', 'G612', 'G1588', 'G5088'],
+      chunks: [
+        { id: 'c1', verseId: 'JHN.1.29', greek: 'βλέπει τὸν Ἰησοῦν ἐρχόμενον πρὸς αὐτόν', taskPt: 'Ac.+particípio concordando com τὸν Ἰησοῦν; πρός + ac. αὐτόν retoma João.', competencyId: 'gr102.clause.core' },
+        { id: 'c2', verseId: 'JHN.1.30', greek: 'οὗτός ἐστιν ὑπὲρ οὗ ἐγὼ εἶπον', taskPt: 'Sujeito demonstrativo + cópula + ὑπέρ com relativo genitivo.', competencyId: 'gr102.morph.pronouns' },
+        { id: 'c3', verseId: 'JHN.1.32', greek: 'καὶ ἔμεινεν ἐπ’ αὐτόν', taskPt: 'Elisão sem aspiração antes de αὐτόν brando: ἐπί + acusativo.', competencyId: 'gr102.syntax.prep_case' },
+        { id: 'c4', verseId: 'JHN.1.34', greek: 'οὗτός ἐστιν ὁ ἐκλεκτὸς τοῦ θεοῦ', taskPt: 'Demonstrativo próximo + predicado articulado + genitivo.', competencyId: 'gr102.syntax.attr_pred' },
+        { id: 'c5', verseId: 'JHN.1.37', greek: 'αὐτοῦ λαλοῦντος καὶ ἠκολούθησαν τῷ Ἰησοῦ', taskPt: 'Genitivo de αὐτοῦ + part. λαλοῦντος; ἀκολουθέω rege dativo τῷ Ἰησοῦ.', competencyId: 'gr102.clause.core' },
+        { id: 'c6', verseId: 'JHN.1.39', greek: 'παρ’ αὐτῷ ἔμειναν τὴν ἡμέραν ἐκείνην', taskPt: 'παρά + dativo; acusativo de duração com demonstrativo predicativo.', competencyId: 'gr102.syntax.attr_pred' },
+        { id: 'c7', verseId: 'MAT.1.21', greek: 'αὐτὸς γὰρ σώσει τὸν λαὸν αὐτοῦ ἀπὸ τῶν ἁμαρτιῶν αὐτῶν', taskPt: 'Distinga αὐτός intensivo, αὐτοῦ possessivo e αὐτῶν referente plural.', competencyId: 'gr102.morph.pronouns' },
+        { id: 'c8', verseId: '3JN.1.1', greek: 'ὃν ἐγὼ ἀγαπῶ ἐν ἀληθείᾳ', taskPt: 'Relativo acusativo ligado a antecedente dativo.', competencyId: 'gr102.morph.pronouns' },
+      ],
+      observations: [
+        { id: 'o1', verseId: 'MAT.1.21', promptPt: 'Selecione as três superfícies distintas de αὐτός presentes neste versículo: intensivo no nominativo, possessivo no genitivo singular e genitivo plural.', expectedTokens: ['αὐτὸς', 'αὐτοῦ', 'αὐτῶν'], feedbackPt: 'αὐτὸς (nom. intensivo «ele mesmo»), αὐτοῦ (2×: gen. sg. «dele») e αὐτῶν (gen. pl. «deles / seus», retomando o povo).', competencyId: 'gr102.morph.pronouns' },
+        { id: 'o2', verseId: 'JHN.1.33', promptPt: 'Selecione o demonstrativo distante que retoma o Enviador e o demonstrativo próximo que identifica Jesus.', expectedTokens: ['ἐκεῖνός', 'οὗτός'], feedbackPt: 'ἐκεῖνός μοι εἶπεν = «aquele [que me enviou] disse-me»; οὗτός ἐστιν ὁ βαπτίζων = «este é o que batiza».', competencyId: 'gr102.syntax.attr_pred' },
+        { id: 'o3', verseId: 'JHN.1.38', promptPt: 'Selecione as três formas de αὐτός que ligam os discípulos e Jesus: acusativo plural, dativo plural e dativo singular.', expectedTokens: ['αὐτοὺς', 'αὐτοῖς', 'αὐτῷ'], feedbackPt: 'αὐτοὺς (ac. pl.: objeto de θεασάμενος), αὐτοῖς (dat. pl.: indireto de λέγει) e αὐτῷ (dat. sg.: indireto de εἶπαν, referindo-se a Jesus).', competencyId: 'gr102.clause.core' },
+        { id: 'o4', verseId: 'JHN.1.42', promptPt: 'Selecione as duas ocorrências do pronome tónico de 2.ª pessoa no singular no discurso de Jesus a Simão.', expectedTokens: ['Σὺ', 'σὺ'], feedbackPt: 'Σὺ abre a frase com maiúscula e grave em fluxo; σὺ retoma «tu» antes de κληθήσῃ: duplo realce pessoal.', competencyId: 'gr102.morph.pronouns' },
+      ],
+    },
+
+    avaliacao: {
+      passPct: 80,
+      competencyMasteryPct: 80,
+      items: [
+        {
+          id: 'a1', competencyId: 'gr102.morph.pronouns', promptPt: 'Em Mt 1:21 (αὐτὸς γὰρ σώσει τὸν λαὸν αὐτοῦ ἀπὸ τῶν ἁμαρτιῶν αὐτῶν), a sequência αὐτός · αὐτοῦ · αὐτῶν significa…',
+          options: ['«o mesmo» · «a ele» · «neles»', '«ele mesmo» (intensivo) · «seu / dele» · «deles / seus»', '«ele» (objeto) · «o mesmo» · «aqueles»', 'três vezes «ele mesmo»'],
+          correctIndex: 1, feedbackPt: 'Nominativo sem artigo = intensivo; genitivos oblíquos = possessivos/pessoais.',
+          remediation: { block: 'analise', trapId: 't1-autos-unico-sentido', actionPt: 'Reveja p1, p2 e w-gp2.' },
+        },
+        {
+          id: 'a2', competencyId: 'gr102.morph.pronouns', promptPt: 'Em Hb 13:8 (ἐχθὲς καὶ σήμερον ὁ αὐτός), o artigo imediato marca…',
+          options: ['Identidade: «o mesmo»', 'Acusativo plural', 'Obrigatoriamente «ele mesmo» sem artigo', 'Vocativo'],
+          correctIndex: 0, feedbackPt: 'artigo imediato + αὐτός = «o mesmo / a mesma».',
+          remediation: { block: 'analise', trapId: 't1-autos-unico-sentido', actionPt: 'Reveja p3 e w-ef1.' },
+        },
+        {
+          id: 'a3', competencyId: 'gr102.morph.pronouns', promptPt: 'Qual par distingue corretamente enclítico e tónico/contraste na 1.ª pessoa?',
+          options: ['μου / μοι / με = enclíticos correntes; ἐμοῦ / ἐμοί / ἐμέ = tónicos (e após preposições: δι’ ἐμοῦ)', 'μου = dativo tónico; ἐμοῦ = acusativo enclítico', 'με nunca aparece após πρός', 'σοῦ e σου são plurais'],
+          correctIndex: 0, feedbackPt: 'Enclíticos encostam-se sem acento próprio; formas tónicas servem contraste e regime preposicional.',
+          remediation: { block: 'exposicao', sectionId: 's1-pessoais-encliticos', trapId: 't4-enclitico-vs-tonico', actionPt: 'Reveja s1, t4 e p4.' },
+        },
+        {
+          id: 'a4', competencyId: 'gr102.syntax.attr_pred', promptPt: 'Como se diz corretamente «naquele dia» e «esta palavra» com substantivo articulado?',
+          options: ['τὴν ἡμέραν ἐκείνην · οὗτος ὁ λόγος (ou ὁ λόγος οὗτος)', 'τὴν ἡμέραν τὴν ἐκείνην (obrigatório) · ὁ οὗτος λόγος', 'ἡμέραν ἐκείνην sem artigo · λόγος οὗτος sem artigo', 'τούτῳ τῇ ἡμέρᾳ · αὕτη τὸν λόγον'],
+          correctIndex: 0, feedbackPt: 'Demonstrativos tomam posição predicativa fora da cadeia artigo–nome.',
+          remediation: { block: 'exposicao', sectionId: 's3-demonstrativos', trapId: 't2-demonstrativo-dentro-artigo', actionPt: 'Reveja s3, t2 e p7.' },
+        },
+        {
+          id: 'a5', competencyId: 'gr102.syntax.attr_pred', promptPt: 'Em Jo 1:33–34, ἐκεῖνός μοι εἶπεν e οὗτός ἐστιν ὁ ἐκλεκτὸς τοῦ θεοῦ distinguem…',
+          options: ['Dois adjetivos neutros', 'Aquele [o Enviador] que falou a João ↔ Este [Jesus] que João identifica', 'Dois sujeitos de εἶπεν', 'Dativo vs. genitivo'],
+          correctIndex: 1, feedbackPt: 'A distância deítica organiza a cena: Enviador antecedente vs. Jesus presente no testemunho.',
+          remediation: { block: 'workbook', actionPt: 'Reveja w-gp1, o2 e p6.' },
+        },
+        {
+          id: 'a6', competencyId: 'gr102.clause.core', promptPt: 'Em Jo 1:38 (θεασάμενος αὐτοὺς ἀκολουθοῦντας λέγει αὐτοῖς … εἶπαν αὐτῷ), assinale a leitura correta:',
+          options: ['αὐτούς = ac. pl. («vendo-os» a seguir); αὐτοῖς = dat. pl. («disse-lhes»); αὐτῷ = dat. sg. («responderam-lhe», a Jesus)', 'Todos acusativos singulares', 'αὐτοῖς = sujeito de λέγει', 'αὐτῷ refere-se aos dois discípulos no plural'],
+          correctIndex: 0, feedbackPt: 'O plural concorda com os dois discípulos; o singular αὐτῷ retoma Jesus.',
+          remediation: { block: 'workbook', actionPt: 'Reveja p12, w-gp3 e o3.' },
+        },
+        {
+          id: 'a7', competencyId: 'gr102.clause.core', promptPt: 'κἀγὼ οὐκ ᾔδειν αὐτόν (Jo 1:31) contém…',
+          options: ['Advérbio + dativo', 'Crase καί + ἐγώ (sujeito) + negação + verbo + objeto acusativo αὐτόν', 'Artigo + nome próprio', 'Relativo feminino'],
+          correctIndex: 1, feedbackPt: 'κἀγώ = «e eu / também eu»; αὐτόν = «o / a ele».',
+          remediation: { block: 'analise', trapId: 't6-kago-e-elisao', actionPt: 'Reveja s5, t6 e p11.' },
+        },
+        {
+          id: 'a8', competencyId: 'gr102.morph.pronouns', promptPt: 'Em Γαΐῳ τῷ ἀγαπητῷ, ὃν ἐγὼ ἀγαπῶ (3 Jo 1), por que o relativo é ὅν e não ᾧ?',
+          options: ['Porque género e número vêm de Gaio (masc. sg.), mas o acusativo vem de ser objeto direto de ἀγαπῶ', 'Porque Gaio é neutro', 'Porque ἀγαπῶ rege dativo', 'Porque ὅν é artigo'],
+          correctIndex: 0, feedbackPt: '← antecedente dá masc. sg.; → função interna de objeto dá acusativo.',
+          remediation: { block: 'analise', trapId: 't3-relativo-caso-antecedente', actionPt: 'Reveja s4, t3, w-pg2 e w-ef2.' },
+        },
+        {
+          id: 'a9', competencyId: 'gr102.morph.pronouns', promptPt: 'Associe os relativos de Jo 1:30 e Jo 1:9: ἀνὴρ ὃς … γέγονεν · τὸ φῶς … ὃ φωτίζει.',
+          options: ['ὅς = nom. sg. masc. sujeito de γέγονεν; ὅ = nom. sg. neutro sujeito de φωτίζει', 'ὅς = ac. pl.; ὅ = dat. masc.', 'Ambos genitivos', 'ὅ em Jo 1:9 é artigo'],
+          correctIndex: 0, feedbackPt: 'Cada relativo concorda com o seu antecedente em género/número e funciona como sujeito da respetiva relativa.',
+          remediation: { block: 'analise', actionPt: 'Reveja p8 e p10.' },
+        },
+        {
+          id: 'a10', competencyId: 'gr102.morph.pronouns', promptPt: 'Qual forma do neutro nominativo/acusativo singular está certa para αὐτός e ἐκεῖνος?',
+          options: ['αὐτόν · ἐκεῖνον (obrigatoriamente neutros)', 'αὐτό · ἐκεῖνο (sem -ν no neutro)', 'αὐτά · ἐκεῖνα (singular)', 'αὐτοῦ · ἐκείνου'],
+          correctIndex: 1, feedbackPt: 'αὐτό e ἐκεῖνο perdem o ν no neutro sg.; -α é plural neutro.',
+          remediation: { block: 'exposicao', sectionId: 's2-autos-tres-usos', actionPt: 'Reveja tabelas de s2–s3 e ra3–ra4.' },
+        },
+        {
+          id: 'a11', competencyId: 'gr102.syntax.prep_case', promptPt: 'Em Jo 1:33 (Ἐφ’ ὃν) e Jo 1:32 (ἐπ’ αὐτόν), qual explicação dá conta da grafia e do caso?',
+          options: ['Ambos dativos', 'ἐπί + acusativo nos dois; diante do áspero de ὅν escreve-se ἐφ’, diante do brando de αὐτόν escreve-se ἐπ’', 'ἐφ’ rege genitivo e ἐπ’ dativo', 'O apóstrofo muda o caso para genitivo'],
+          correctIndex: 1, feedbackPt: 'Elisão + aspiração diante de áspero explica φ vs. π; o acusativo mantém-se.',
+          remediation: { block: 'analise', actionPt: 'Reveja p9, c3 e GR101 · 1.3.' },
+        },
+        {
+          id: 'a12', competencyId: 'gr102.syntax.prep_case', promptPt: 'Em Jo 1:29 (πρὸς αὐτόν) e Jo 1:39 (παρ’ αὐτῷ), os casos após preposição são…',
+          options: ['πρός + acusativo («para junto dele») · παρά + dativo («junto dele / com ele»)', 'dois genitivos', 'dois nominativos', 'πρός + dativo · παρά + acusativo'],
+          correctIndex: 0, feedbackPt: 'πρός + ac. exprime direção/interlocução; παρά + dat. exprime permanência junto de pessoa.',
+          remediation: { block: 'leitura', actionPt: 'Reveja c1, c6 e o mapa preposicional de 1.1 (retomado em 1.4).' },
+        },
+        {
+          id: 'a13', competencyId: 'gr102.morph.article', promptPt: 'O que distingue o relativo ὅ / ὃ / ὅς / οὗ / ᾧ das formas do artigo?',
+          options: ['Nada: são a mesma palavra', 'Espírito áspero + acento em todas as formas do relativo; artigo inicial tem brando (ὁ, οἱ) ou τ- (τό, τοῦ, τῷ)', 'O relativo nunca tem subscrito', 'O artigo tem sempre circunflexo'],
+          correctIndex: 1, feedbackPt: 'Respiração e acento são decisivos na leitura politónica (compare ᾧ relativo com τῷ artigo).',
+          remediation: { block: 'analise', trapId: 't5-artigo-vs-relativo', actionPt: 'Reveja t5, p10 e ra5.' },
+        },
+        {
+          id: 'a14', competencyId: 'gr102.lex.witness_service', promptPt: 'Associe os verbos de Jo 1:29–45: αἴρω · ζητέω · εὑρίσκω.',
+          options: ['encontrar · tirar · buscar', 'tirar/remover · buscar · encontrar', 'seguir · enviar · salvar', 'salvar · encontrar · buscar'],
+          correctIndex: 1, feedbackPt: 'ὁ αἴρων («que tira») · Τί ζητεῖτε («Que buscais?») · Εὑρήκαμεν («Encontrámos»).',
+          remediation: { block: 'lexico', actionPt: 'Reveja G142, G2212 e G2147.' },
+        },
+        {
+          id: 'a15', competencyId: 'gr102.lex.witness_service', promptPt: 'Em Jo 1:29–42 e 1 Jo 2:6, qual conjunto liga corretamente forma e sentido?',
+          options: ['ὀφείλει = «deve / é obrigado» · Τί ζητεῖτε = «Que procurais?» · Εὑρήκαμεν = «Encontrámos» · ὁ αἴρων = «o que tira / remove»', 'ὀφείλει = «enviou» · ζητεῖτε = «morreis»', 'αἴρων = «batizando» · εὑρίσκει = «perde»', 'Εὑρήκαμεν = «veremos» · ζητέω = «permanecer»'],
+          correctIndex: 0, feedbackPt: 'Estas formas ancoram o vocabulário de testemunho e discipulado da faixa ≥35×.',
+          remediation: { block: 'lexico', actionPt: 'Reveja o bloco 4 e w-gp3.' },
+        },
+      ],
+      remediationChecks: [
+        { id: 'rc-pron', competencyId: 'gr102.morph.pronouns', promptPt: 'Check: associe — αὐτοῖς (Jo 1:38) · αὐτὸς γὰρ σώσει (Mt 1:21) · ὁ αὐτός (Hb 13:8) · ὃν ἐγὼ ἀγαπῶ (3 Jo 1).', options: ['«o mesmo» · «lhes» · «ele mesmo» · «quem (nom.)»', '«lhes» · «ele mesmo» · «o mesmo» · «a quem» (ac. objeto de ἀγαπῶ)', '«deles» · «o mesmo» · «ele mesmo» · «a ele (dat.)»', 'todos «ele mesmo»'], correctIndex: 1, feedbackPt: 'Dativo plural · intensivo · identidade com artigo · relativo acusativo.', remediation: { block: 'analise', trapId: 't1-autos-unico-sentido', actionPt: 'Rever p1–p3 e w-pg2.' } },
+        { id: 'rc-pos', competencyId: 'gr102.syntax.attr_pred', promptPt: 'Check: qual tradução respeita a posição de ἐκείνην e οὗτος?', options: ['τὴν ἡμέραν ἐκείνην = «naquele dia»; οὗτός ἐστιν ὁ ἐκλεκτός = «este é o Escolhido»', 'τὴν ἡμέραν ἐκείνην = «do dia bom»; οὗτος = «o mesmo»', 'Só é correto *ὁ οὗτος ἐκλεκτός*', 'ἐκείνην é genitivo plural'], correctIndex: 0, feedbackPt: 'Demonstrativo em posição predicativa com nome articulado; independente como sujeito identificador.', remediation: { block: 'exposicao', trapId: 't2-demonstrativo-dentro-artigo', actionPt: 'Rever s3 e t2.' } },
+        { id: 'rc-clause', competencyId: 'gr102.clause.core', promptPt: 'Check: em κἀγὼ οὐκ ᾔδειν αὐτόν e θεασάμενος αὐτοὺς ἀκολουθοῦντας, sujeitos e objetos são…', options: ['«eu» (em κἀγώ) sujeito · αὐτόν objeto; αὐτούς ac. pl. objeto de θεασάμενος com part. concordante', 'κἀγώ = objeto; αὐτούς = sujeito', 'ambos sem sujeito', 'αὐτόν = dativo'], correctIndex: 0, feedbackPt: 'Crase preserva sujeito ἐγώ; ac.+particípio mantém concordância ac. pl. masc.', remediation: { block: 'analise', trapId: 't6-kago-e-elisao', actionPt: 'Rever p11–p12.' } },
+        { id: 'rc-prep', competencyId: 'gr102.syntax.prep_case', promptPt: 'Check: complete os casos — πρὸς αὐτόν · παρ’ αὐτῷ · ἐφ’ ὅν · ἀπὸ τῶν ἁμαρτιῶν.', options: ['ac. · dat. · ac. · gen.', 'gen. · ac. · dat. · ac.', 'dat. · dat. · gen. · nom.', 'todos genitivos'], correctIndex: 0, feedbackPt: 'πρός + ac.; παρά + dat.; ἐπί + ac.; ἀπό + gen.', remediation: { block: 'leitura', actionPt: 'Rever c1, c3, c6 e p9.' } },
+        { id: 'rc-article', competencyId: 'gr102.morph.article', promptPt: 'Check: qual sequência contém apenas formas do relativo e não do artigo?', options: ['ὁ · τό · τῷ', 'ὅ · ὃς · οὗ · ᾧ (áspero + acento)', 'τόν · τῆς · τοῖς', 'οἱ (brando) · ἡ · τά'], correctIndex: 1, feedbackPt: 'Relativo tem sempre áspero + acento; compare ᾧ (rel.) com τῷ (artigo).', remediation: { block: 'analise', trapId: 't5-artigo-vs-relativo', actionPt: 'Rever t5 e p10.' } },
+        { id: 'rc-lex', competencyId: 'gr102.lex.witness_service', promptPt: 'Check: complete — ὁ ___ τὴν ἁμαρτίαν · Τί ___; · ___ τὸν Μεσσίαν.', options: ['ζητῶν · εὑρίσκετε · Ἠράμην', 'αἴρων · ζητεῖτε · Εὑρήκαμεν', 'ἀκούων · βαπτίζετε · Ζητοῦμεν', 'λέγων · μένετε · Εἶπαν'], correctIndex: 1, feedbackPt: 'αἴρων («que tira») · ζητεῖτε («buscais») · Εὑρήκαμεν («encontrámos»).', remediation: { block: 'lexico', actionPt: 'Rever G142, G2212 e G2147.' } },
+      ],
+    },
+  },
+};

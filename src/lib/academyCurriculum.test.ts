@@ -3,7 +3,16 @@ import { test } from 'node:test';
 import corpusJson from '../data/generated/ntCompactCorpus.json';
 import strongsJson from '../data/generated/strongsIndex.json';
 import bookCatalog from '../data/generated/bookCatalog.json';
-import { ACADEMY_LESSONS, GR101_U1_L1, GR101_U1_L3 } from '../data/academy';
+import {
+  ACADEMY_LESSONS,
+  GR101_U1_L1,
+  GR101_U1_L3,
+  GR102_U1_L1,
+  GR102_U1_L2,
+  GR102_U1_L3,
+  GR102_U1_L4,
+  GR102_U2_L1,
+} from '../data/academy';
 import { findLessonLocation } from '../data/curriculum';
 import { CURATED_BY_STRONGS } from '../data/curatedLexicon';
 import { hasReaderGlossPt } from '../data/readerGlossPt';
@@ -18,6 +27,7 @@ import {
 import { analyzeGreekWord } from './greekG2P';
 import {
   countUniqueAcademyLemmas,
+  getAcademyLessonsForChapter,
   getAcademyNextBlock,
   getAdjacentAcademyLesson,
   groupAcademyLessonsByUnit,
@@ -338,10 +348,17 @@ test('Reader PT & aliases: 1 João inteiro e passagens-modelo da Bancada não ex
 
   const verses = [];
   for (let c = 1; c <= 5; c++) verses.push(...(await getNativeChapter(62, c)));
-  for (const id of ['JHN.1.1', 'JHN.1.4', 'JHN.1.10', 'JHN.1.13', 'JHN.1.18', 'JHN.8.12', '3JN.1.1', 'MAT.8.9', 'LUK.3.16', 'MRK.1.41', 'TIT.2.13', 'HEB.2.9', 'EPH.1.3', 'EPH.1.14', 'PHP.2.6', 'ROM.5.1', 'ROM.8.3', 'HEB.1.1', 'HEB.1.3']) {
+  const modelAndAcademyIds = new Set([
+    'JHN.1.1', 'JHN.1.4', 'JHN.1.10', 'JHN.1.13', 'JHN.1.18', 'JHN.8.12', '3JN.1.1',
+    'MAT.8.9', 'LUK.3.16', 'MRK.1.41', 'TIT.2.13', 'HEB.2.9', 'EPH.1.3', 'EPH.1.14',
+    'PHP.2.6', 'ROM.5.1', 'ROM.8.3', 'HEB.1.1', 'HEB.1.3',
+    ...ACADEMY_LESSONS.flatMap((l) => l.blocks.leitura.verseIds),
+    ...ACADEMY_LESSONS.flatMap((l) => l.blocks.workbook.grToPt.map((ex) => ex.verseId)),
+  ]);
+  for (const id of modelAndAcademyIds) {
     const v = await getNativeVerseById(id);
     assert.ok(v, `versículo ${id}`);
-    verses.push(v);
+    if (!verses.some((x) => x.id === v.id)) verses.push(v);
   }
   const uncovered: string[] = [];
   for (const v of verses) {
@@ -360,46 +377,102 @@ test('Reader PT & aliases: 1 João inteiro e passagens-modelo da Bancada não ex
   assert.equal(v118?.tokens.find((t) => t.strongs === 'G1834')?.glossPt, 'expor, explicar, dar a conhecer');
 });
 
-test('Trilho U1 + GR102.1.1: progressão determinística, revisão espiral e gate por competência nas 4 lições', () => {
+test('Trilho GR101 U1 + GR102 U1–U2.1: progressão determinística, revisão espiral, ligações por capítulo e gate nas 8 lições', () => {
   assert.deepEqual(
     ACADEMY_LESSONS.map((l) => l.id),
-    ['gr101-u1-l1', 'gr101-u1-l2', 'gr101-u1-l3', 'gr102-u1-l1'],
+    [
+      'gr101-u1-l1', 'gr101-u1-l2', 'gr101-u1-l3',
+      'gr102-u1-l1', 'gr102-u1-l2', 'gr102-u1-l3', 'gr102-u1-l4',
+      'gr102-u2-l1',
+    ],
   );
   assert.ok(ACADEMY_LESSONS.every((l) => l.status === 'published' && l.schema === 'academy.v1' && l.semester === 1));
-  assert.equal(new Set(ACADEMY_LESSONS.map((l) => l.id)).size, 4);
+  assert.equal(new Set(ACADEMY_LESSONS.map((l) => l.id)).size, 8);
+  assert.equal(ACADEMY_LESSONS.filter((l) => l.summaryWatchPt && l.anchorLabel && l.readingTrackHint).length, 8);
 
-  // GR101 Unidade 1 fechada (3 lições) + GR102 Unidade 1 aberta; SM-2 idempotente por Strong
+  // GR101 U1 fechada (3) + GR102 U1 fechada (4) + GR102 U2 aberta (1); resumo de unidade derivado de dados
   const groups = groupAcademyLessonsByUnit(ACADEMY_LESSONS);
-  assert.deepEqual(groups.map((g) => [g.courseId, g.lessons.length]), [['GR101', 3], ['GR102', 1]]);
+  assert.deepEqual(
+    groups.map((g) => [g.courseId, g.unitIndex, g.lessons.length]),
+    [['GR101', 1, 3], ['GR102', 1, 4], ['GR102', 2, 1]],
+  );
+  for (const g of groups) assert.ok(g.lessons[0]?.unitSummaryPt && g.lessons[0].unitSummaryPt.length > 40, `resumo de ${g.key}`);
+  assert.match(GR102_U2_L1.unitSummaryPt ?? '', /3\.ª decl|Terceira decl/i);
+
+  // SM-2 idempotente por Strong entre as 8 lições
   const uniqueStrongs = countUniqueAcademyLemmas(ACADEMY_LESSONS);
   const allItems = ACADEMY_LESSONS.flatMap((l) => l.blocks.lexico.items);
   assert.equal(uniqueStrongs, new Set(allItems.map((i) => i.strongs)).size);
-  assert.ok(uniqueStrongs >= 40 && uniqueStrongs < allItems.length, `SM-2 deduplica lemas partilhados (${uniqueStrongs} de ${allItems.length})`);
+  assert.ok(uniqueStrongs >= 80 && uniqueStrongs < allItems.length, `SM-2 deduplica lemas partilhados (${uniqueStrongs} de ${allItems.length})`);
 
-  // Revisão espiral explícita em GR101 · 1.3: itens de avaliação cobrem competências de 1.1 e 1.2 + clíticos novos
-  const l3Assessed = new Set(GR101_U1_L3.blocks.avaliacao.items.map((i) => i.competencyId));
+  // Revisão espiral explícita: GR101 · 1.3 e cada nova lição de GR102 avaliam competências anteriores
+  const assessed = (l: typeof GR102_U1_L1) => new Set(l.blocks.avaliacao.items.map((i) => i.competencyId));
+  const l3Assessed = assessed(GR101_U1_L3);
   for (const id of ['gr101.phon.gamma_nasal', 'gr101.phon.breathings_accents', 'gr101.phon.vowels', 'gr101.phon.syllabification', 'gr101.phon.clitics']) {
-    assert.ok(l3Assessed.has(id), `revisão espiral em 1.3 avalia ${id}`);
+    assert.ok(l3Assessed.has(id), `revisão espiral em GR101 · 1.3 avalia ${id}`);
   }
+  const spiralExpectations: Array<[typeof GR102_U1_L1, string[]]> = [
+    [GR102_U1_L2, ['gr102.morph.adjectives', 'gr102.syntax.attr_pred', 'gr102.morph.article', 'gr102.morph.decl1', 'gr102.morph.decl2', 'gr102.clause.core']],
+    [GR102_U1_L3, ['gr102.morph.pronouns', 'gr102.syntax.attr_pred', 'gr102.clause.core', 'gr102.syntax.prep_case', 'gr102.morph.article']],
+    [GR102_U1_L4, ['gr102.syntax.prep_system', 'gr102.syntax.prep_case', 'gr102.clause.core', 'gr102.morph.article', 'gr102.morph.pronouns', 'gr102.syntax.attr_pred']],
+    [GR102_U2_L1, ['gr102.morph.decl3', 'gr102.morph.article', 'gr102.morph.adjectives', 'gr102.morph.pronouns', 'gr102.clause.core']],
+  ];
+  for (const [lesson, ids] of spiralExpectations) {
+    const set = assessed(lesson);
+    for (const id of ids) assert.ok(set.has(id as never), `${lesson.code} avalia ${id}`);
+  }
+  // Pontes com as 41 lições legadas preservadas sem duplicar m2-l1 já usada em 1.1
+  assert.equal(GR102_U1_L1.legacyReviewLessonId, 'm2-l1');
+  assert.equal(GR102_U1_L4.legacyReviewLessonId, 'm2-l2');
+  assert.equal(GR102_U2_L1.legacyReviewLessonId, 'm2-l3');
+  assert.equal(GR102_U1_L2.legacyReviewLessonId, 'm2-l4');
+  assert.equal(GR102_U1_L3.legacyReviewLessonId, 'm2-l4');
 
-  // Gate global + por competência (direto ou rc-*) em todas as 4 lições
+  // Índice capítulo → lições da Academia (sem hardcodes na Leitura Contínua)
+  const jo1 = getAcademyLessonsForChapter(ACADEMY_LESSONS, 43, 1);
+  assert.deepEqual(jo1.map((x) => [x.lesson.id, x.spanLabel]), [
+    ['gr101-u1-l1', 'Jo 1:1–4'],
+    ['gr101-u1-l2', 'Jo 1:5–11'],
+    ['gr102-u1-l1', 'Jo 1:12–14, 16–18'],
+    ['gr102-u1-l2', 'Jo 1:19–28'],
+    ['gr102-u1-l3', 'Jo 1:9, 29–42'],
+    ['gr102-u1-l4', 'Jo 1:43–51'],
+  ]);
+  assert.ok(getAcademyLessonsForChapter(ACADEMY_LESSONS, 62, 1).some((x) => x.lesson.id === 'gr101-u1-l1'));
+  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 62, 2).map((x) => [x.lesson.id, x.spanLabel]), [
+    ['gr102-u1-l4', '1Jo 2:1–6'],
+    ['gr102-u2-l1', '1Jo 2:15–17'],
+  ]);
+  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 40, 6).map((x) => [x.lesson.id, x.spanLabel]), [
+    ['gr102-u2-l1', 'Mt 6:9–13'],
+  ]);
+  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 45, 1), []);
+
+  // Gate global + por competência (direto ou rc-*) em todas as 8 lições + distribuição da chave
   for (const lesson of ACADEMY_LESSONS) {
     const items = lesson.blocks.avaliacao.items;
+    const keyPositions = new Set(items.map((i) => i.correctIndex));
+    assert.ok(keyPositions.size >= 2, `${lesson.id}: chave não está toda numa só posição`);
     const allRight: Record<string, number> = Object.fromEntries(items.map((i) => [i.id, i.correctIndex]));
     const perfect = scoreAssessment(lesson, allRight);
     assert.equal(perfect.pct, 100, `${lesson.id}: chave perfeita dá 100%`);
     assert.equal(canCompleteAcademyLesson(perfect, new Set()), true, `${lesson.id}: 100% conclui sem remediação`);
 
-    // Falhar apenas UM item (de uma competência com ≥2 itens) mantém global alto, mas bloqueia até rc-* passar
-    const counts = new Map<string, number>();
-    for (const it of items) counts.set(it.competencyId, (counts.get(it.competencyId) ?? 0) + 1);
-    const target = items.find((it) => (counts.get(it.competencyId) ?? 0) >= 2)!;
-    const oneMiss = { ...allRight, [target.id]: (target.correctIndex + 1) % target.options.length };
-    const r = scoreAssessment(lesson, oneMiss);
-    assert.ok(r.pct >= lesson.blocks.avaliacao.passPct, `${lesson.id}: 1 erro mantém global ≥${lesson.blocks.avaliacao.passPct}% (${r.pct}%)`);
-    assert.equal(canCompleteAcademyLesson(r, new Set()), false, `${lesson.id}: competência ${target.competencyId} <80% bloqueia`);
-    assert.ok(r.needsRemediation.some((x) => x.competencyId === target.competencyId && x.check), `${lesson.id}: check dirigido para ${target.competencyId}`);
-    assert.equal(canCompleteAcademyLesson(r, new Set([target.competencyId])), true, `${lesson.id}: desbloqueia após check`);
+    // Derrubar uma competência abaixo de 80% (1 erro se tem 2–3 itens; 2 erros se tem 6) mantém global ≥80%,
+    // mas bloqueia a conclusão até o respetivo rc-* passar
+    const byComp = new Map<string, typeof items>();
+    for (const it of items) byComp.set(it.competencyId, [...(byComp.get(it.competencyId) ?? []), it]);
+    const compItems = [...byComp.values()].filter((list) => list.length >= 2).sort((a, b) => a.length - b.length)[0]!;
+    const targetComp = compItems[0]!.competencyId;
+    let missCount = 1;
+    while (Math.round(((compItems.length - missCount) / compItems.length) * 100) >= lesson.blocks.avaliacao.competencyMasteryPct) missCount++;
+    const compMiss = { ...allRight };
+    for (const it of compItems.slice(0, missCount)) compMiss[it.id] = (it.correctIndex + 1) % it.options.length;
+    const r = scoreAssessment(lesson, compMiss);
+    assert.ok(r.pct >= lesson.blocks.avaliacao.passPct, `${lesson.id}: ${missCount} erro(s) mantém global ≥${lesson.blocks.avaliacao.passPct}% (${r.pct}%)`);
+    assert.equal(canCompleteAcademyLesson(r, new Set()), false, `${lesson.id}: competência ${targetComp} <80% bloqueia`);
+    assert.ok(r.needsRemediation.some((x) => x.competencyId === targetComp && x.check), `${lesson.id}: check dirigido para ${targetComp}`);
+    assert.equal(canCompleteAcademyLesson(r, new Set([targetComp])), true, `${lesson.id}: desbloqueia após check`);
 
     // Derrubar metade dos itens → global <80% nunca conclui, mesmo com todos os checks
     const halfMiss = { ...allRight };
@@ -409,12 +482,22 @@ test('Trilho U1 + GR102.1.1: progressão determinística, revisão espiral e gat
     assert.equal(canCompleteAcademyLesson(low, new Set(low.needsRemediation.map((x) => x.competencyId))), false);
   }
 
-  // Seletor Hoje/Academia: vazio → 1.1; parcial → bloco seguinte; concluída → 1.2 → 1.3 → GR102 · 1.1; todas → última p/ revisão
+  // Seletor Hoje/Academia: vazio → GR101 · 1.1; parcial → bloco seguinte; nunca salta lacunas; fecha U1 → abre U2; todas → última p/ revisão
   const rec = (id: string, blocks: string[], completed = false) => ({ lessonId: id, completedBlocks: blocks as never[], completed, bestOverallPct: completed ? 93 : 0 });
+  const doneUpTo = (lastId: string) => {
+    const out: Record<string, ReturnType<typeof rec>> = {};
+    for (const l of ACADEMY_LESSONS) {
+      out[l.id] = rec(l.id, [], true);
+      if (l.id === lastId) break;
+    }
+    return out;
+  };
+
   const c0 = selectAcademyCurrentLesson(ACADEMY_LESSONS, {});
   assert.equal(c0.lesson?.id, 'gr101-u1-l1');
   assert.equal(c0.nextBlock, 'objetivos');
   assert.equal(c0.isFresh, true);
+  assert.equal(c0.totalCount, 8);
 
   const c1 = selectAcademyCurrentLesson(ACADEMY_LESSONS, { 'gr101-u1-l1': rec('gr101-u1-l1', ['objetivos', 'exposicao']) });
   assert.equal(c1.lesson?.id, 'gr101-u1-l1');
@@ -422,31 +505,33 @@ test('Trilho U1 + GR102.1.1: progressão determinística, revisão espiral e gat
   assert.equal(getAcademyNextBlock(rec('gr101-u1-l1', ['objetivos'], true)), 'objetivos');
 
   const c2 = selectAcademyCurrentLesson(ACADEMY_LESSONS, {
-    'gr101-u1-l1': rec('gr101-u1-l1', [], true),
-    'gr101-u1-l3': rec('gr101-u1-l3', [], true), // concluir fora de ordem não salta 1.2
+    ...doneUpTo('gr102-u1-l4'),
+    'gr101-u1-l2': undefined as never, // lacuna em GR101 · 1.2 impede saltar mesmo com GR102 concluída
   });
   assert.equal(c2.lesson?.id, 'gr101-u1-l2');
-  assert.equal(c2.completedCount, 2);
+  assert.equal(c2.completedCount, 6);
 
-  const c3 = selectAcademyCurrentLesson(ACADEMY_LESSONS, {
-    'gr101-u1-l1': rec('gr101-u1-l1', [], true),
-    'gr101-u1-l2': rec('gr101-u1-l2', [], true),
-    'gr101-u1-l3': rec('gr101-u1-l3', [], true),
-  });
+  const c3 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr101-u1-l3'));
   assert.equal(c3.lesson?.id, 'gr102-u1-l1');
   assert.equal(c3.allCompleted, false);
 
-  const c4 = selectAcademyCurrentLesson(ACADEMY_LESSONS, {
-    'gr101-u1-l1': rec('gr101-u1-l1', [], true),
-    'gr101-u1-l2': rec('gr101-u1-l2', [], true),
-    'gr101-u1-l3': rec('gr101-u1-l3', [], true),
-    'gr102-u1-l1': rec('gr102-u1-l1', [], true),
-  });
-  assert.equal(c4.allCompleted, true);
-  assert.equal(c4.lesson?.id, 'gr102-u1-l1');
-  assert.equal(c4.nextBlock, 'objetivos');
+  const c4 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u1-l1'));
+  assert.equal(c4.lesson?.id, 'gr102-u1-l2');
+  assert.equal(c4.completedCount, 4);
+
+  const c7 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u1-l4'));
+  assert.equal(c7.lesson?.id, 'gr102-u2-l1');
+  assert.equal(c7.completedCount, 7);
+  assert.equal(c7.allCompleted, false);
+
+  const c8 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u2-l1'));
+  assert.equal(c8.allCompleted, true);
+  assert.equal(c8.lesson?.id, 'gr102-u2-l1');
+  assert.equal(c8.nextBlock, 'objetivos');
 
   assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr101-u1-l3', 1)?.id, 'gr102-u1-l1');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u1-l1', 1), undefined);
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u1-l1', -1)?.id, 'gr101-u1-l3');
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u1-l1', 1)?.id, 'gr102-u1-l2');
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u1-l4', 1)?.id, 'gr102-u2-l1');
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l1', 1), undefined);
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l1', -1)?.id, 'gr102-u1-l4');
 });

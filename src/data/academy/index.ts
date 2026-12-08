@@ -11,6 +11,9 @@ import { GR102_U2_L2 } from './gr102/u2l2';
 import { GR102_U2_L3 } from './gr102/u2l3';
 import { GR102_U2_L4 } from './gr102/u2l4';
 import { GR102_U3_L1 } from './gr102/u3l1';
+import { GR102_U3_L2 } from './gr102/u3l2';
+import { GR102_U3_L3 } from './gr102/u3l3';
+import { GR102_U3_L4 } from './gr102/u3l4';
 
 /** Lições da Academia publicadas/em validação. Cresce unidade a unidade após aprovação da lição-modelo. */
 export const ACADEMY_LESSONS: readonly AcademyLesson[] = [
@@ -26,6 +29,9 @@ export const ACADEMY_LESSONS: readonly AcademyLesson[] = [
   GR102_U2_L3,
   GR102_U2_L4,
   GR102_U3_L1,
+  GR102_U3_L2,
+  GR102_U3_L3,
+  GR102_U3_L4,
 ];
 
 export function getAcademyLessonById(id: string | undefined): AcademyLesson | undefined {
@@ -52,4 +58,7 @@ export {
   GR102_U2_L3,
   GR102_U2_L4,
   GR102_U3_L1,
+  GR102_U3_L2,
+  GR102_U3_L3,
+  GR102_U3_L4,
 };

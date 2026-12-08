@@ -276,6 +276,35 @@ export const READER_GLOSS_PT: Readonly<Record<string, string>> = {
   G156: 'causa, motivo; acusação, culpa',
   G5091: 'honrar, respeitar; avaliar, estimar',
   G4139: 'próximo, semelhante',
+  // GR102 · 3.2: Jo 14:15–21, Mc 3:31–35, Jo 17:10 e Gl 1:7
+  G3737: 'órfão, sem pai ou mãe; desamparado',
+  G1718: 'manifestar, revelar-se, dar a conhecer',
+  G4739: 'estar de pé; permanecer firme',
+  G4017: 'olhar em redor, observar ao redor',
+  G2945: 'em redor, à volta (advérbio de lugar)',
+  G79: 'irmã (de sangue ou na fé); parenta',
+  G4674: 'teu, tua, teus, tuas (adjetivo possessivo de 2.ª sg.)',
+  G5015: 'perturbar, agitar, causar tumulto ou inquietação',
+  G3344: 'desviar, perverter, transformar em sentido contrário',
+  // GR102 · 3.3: Mc 12:28–34, Mt 16:13–17, Jo 7:12 e Mt 25:15
+  G4802: 'discutir, debater, examinar em conjunto',
+  G2479: 'força, vigor, poder físico ou moral',
+  G4907: 'entendimento, compreensão, discernimento',
+  G4055: 'mais, maior, superior (comparativo de περισσός)',
+  G3646: 'holocausto, oferta inteiramente queimada',
+  G3562: 'com sensatez, sabiamente, de modo refletido',
+  G3112: 'longe, a distância',
+  G2542: 'Cesareia',
+  G910: 'Batista, o que batiza',
+  G2408: 'Jeremias',
+  G920: 'Barjonas (filho de Jonas)',
+  G1112: 'murmuração, cochicho, rumor queixoso',
+  G5007: 'talento (unidade de peso e moeda de grande valor)',
+  G589: 'partir em viagem, ir para fora da região, ausentar-se',
+  // GR102 · 3.4: Mc 10:42–45
+  G2634: 'dominar sobre, senhorear, sujeitar ao próprio poder',
+  G2715: 'exercer autoridade sobre, impor poder sobre',
+  G3083: 'resgate, preço de libertação',
 };
 
 export function hasReaderGlossPt(strongs: string | undefined | null): boolean {

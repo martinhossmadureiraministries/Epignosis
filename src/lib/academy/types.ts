@@ -129,6 +129,8 @@ export interface AcademyParsingItem {
   surface: string;
   sourceKind: FormSourceKind;
   ref?: string;
+  /** ID do versículo SBLGNT quando surface é trecho multi-palavra contínuo (verificado em NFC). */
+  verseId?: string;
   strongs?: string;
   morphCode?: string;
   kind: 'phonological' | 'morphological';

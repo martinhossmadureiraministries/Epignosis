@@ -1,3 +1,4 @@
+import { formatVerseRanges, getBookByCode, getBookByOrder } from '../../data/ntBooks';
 import type { AcademyLessonRecord } from './records';
 import type { AcademyBlockId, AcademyCourseId, AcademyLesson } from './types';
 
@@ -117,3 +118,56 @@ export function countUniqueAcademyLemmas(lessons: readonly AcademyLesson[]): num
   for (const l of lessons) for (const item of l.blocks.lexico.items) set.add(item.strongs);
   return set.size;
 }
+
+export interface AcademyChapterLessonLink {
+  lesson: AcademyLesson;
+  bookOrder: number;
+  chapter: number;
+  verseNumbers: number[];
+  /** Ex.: «Jo 1:19–28»; vazio quando a ligação vem apenas de readingTrackHint. */
+  spanLabel: string;
+}
+
+const CHAPTER_LINK_CACHE = new WeakMap<readonly AcademyLesson[], Map<string, AcademyChapterLessonLink[]>>();
+
+/** Indexa leitura.verseIds (+ readingTrackHint) por livro/capítulo sem importar o corpus no bundle da UI. */
+export function getAcademyLessonsForChapter(
+  lessons: readonly AcademyLesson[],
+  bookOrder: number,
+  chapter: number,
+): AcademyChapterLessonLink[] {
+  let byChapter = CHAPTER_LINK_CACHE.get(lessons);
+  if (!byChapter) {
+    byChapter = new Map<string, AcademyChapterLessonLink[]>();
+    for (const lesson of lessons) {
+      const perChapter = new Map<string, { bookOrder: number; chapter: number; verses: Set<number>; abbr: string }>();
+      for (const vid of lesson.blocks.leitura.verseIds) {
+        const m = /^([A-Z0-9]+)\.(\d+)\.(\d+)$/.exec(vid);
+        if (!m) continue;
+        const book = getBookByCode(m[1]!);
+        if (!book) continue;
+        const ch = Number(m[2]);
+        const key = `${book.order}:${ch}`;
+        const entry = perChapter.get(key) ?? { bookOrder: book.order, chapter: ch, verses: new Set<number>(), abbr: book.abbr };
+        entry.verses.add(Number(m[3]));
+        perChapter.set(key, entry);
+      }
+      if (lesson.readingTrackHint) {
+        const h = lesson.readingTrackHint;
+        const abbr = getBookByOrder(h.bookOrder)?.abbr ?? 'NT';
+        const key = `${h.bookOrder}:${h.chapter}`;
+        if (!perChapter.has(key)) perChapter.set(key, { bookOrder: h.bookOrder, chapter: h.chapter, verses: new Set<number>(), abbr });
+      }
+      for (const [key, entry] of perChapter) {
+        const verseNumbers = [...entry.verses].sort((a, b) => a - b);
+        const spanLabel = verseNumbers.length ? `${entry.abbr} ${entry.chapter}:${formatVerseRanges(verseNumbers)}` : '';
+        const list = byChapter.get(key) ?? [];
+        list.push({ lesson, bookOrder: entry.bookOrder, chapter: entry.chapter, verseNumbers, spanLabel });
+        byChapter.set(key, list);
+      }
+    }
+    CHAPTER_LINK_CACHE.set(lessons, byChapter);
+  }
+  return byChapter.get(`${bookOrder}:${chapter}`) ?? [];
+}
+

@@ -22,6 +22,7 @@ export const GR101_U1_L1: AcademyLesson = {
   anchorLabel: 'Jo 1:1–4 · 1 Jo 1:5',
   summaryWatchPt: 'ἦν tem espírito brando; iota subscrito não cria sílaba; γ nasal antes de γ/κ/ξ/χ',
   readingTrackHint: { bookOrder: 62, chapter: 1, label: '1 João 1 inteiro' },
+  unitSummaryPt: 'Unidade fechada em 3 lições: som → silabação/elisão/crase/acento → clíticos e cola, com revisão espiral em 1.3 sobre Jo 1:1–11 e 1 Jo 1:5–10.',
   competencies: [
     'gr101.phon.alphabet',
     'gr101.phon.vowels',

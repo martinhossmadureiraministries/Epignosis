@@ -23,6 +23,7 @@ export const GR102_U1_L1: AcademyLesson = {
   anchorLabel: 'Jo 1:12–18 · 3 Jo 1',
   summaryWatchPt: 'caso decide função mesmo em ordem objeto–sujeito–verbo (θεὸν οὐδεὶς ἑώρακεν); após ε/ι/ρ a 1.ª declinação mantém α (ἡμέρα, ἀλήθεια), mas δόξα alterna α/η (δόξης, δόξῃ); neutro n.=ac.=voc. e pl. -α; -οι pl. ≠ -ῳ dat. sg.',
   readingTrackHint: { bookOrder: 43, chapter: 1, label: 'João 1 inteiro' },
+  unitSummaryPt: 'Unidade em 4 lições: frase/artigo/1.ª–2.ª decl. (1.1) → adjetivos e 3 posições (1.2) → pronomes e relativos iniciais (1.3) → preposições de 1–3 casos e consolidação espiral (1.4).',
   competencies: [
     'gr102.clause.core',
     'gr102.morph.article',

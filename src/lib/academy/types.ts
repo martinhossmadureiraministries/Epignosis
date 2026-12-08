@@ -284,6 +284,8 @@ export interface AcademyLesson {
   anchorLabel?: string;
   /** Nome curto do trecho de leitura guiada para abrir diretamente em /leitura (ex.: «1 João 1»). */
   readingTrackHint?: { bookOrder: number; chapter: number; label: string };
+  /** Síntese da unidade exibida no hub (preenchida na 1.ª lição de cada unidade). */
+  unitSummaryPt?: string;
 }
 
 /** As 41 lições anteriores permanecem intactas como Revisão Rápida (ed. anterior). */

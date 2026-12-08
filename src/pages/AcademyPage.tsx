@@ -152,7 +152,7 @@ export default function AcademyPage() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="font-display text-2xl font-bold text-fg">Trilho publicado · Semestre 1</h2>
-            <p className="text-xs text-muted mt-0.5">GR101 Unidade 1 completa (1.1–1.3 com revisão espiral) e abertura de GR102 Unidade 1.</p>
+            <p className="text-xs text-muted mt-0.5">{unitGroups.map((g) => `${g.courseId} U${g.unitIndex} (${g.lessons.length} ${g.lessons.length === 1 ? 'lição' : 'lições'})`).join(' · ')} — apenas lições redigidas e verificadas no corpus entram no trilho.</p>
           </div>
           <Pill tone="neutral">{countUniqueAcademyLemmas(ACADEMY_LESSONS)} lemas Strong distintos · SM-2 idempotente</Pill>
         </div>
@@ -205,9 +205,7 @@ export default function AcademyPage() {
                   })}
                 </div>
                 <p className="text-[11px] text-muted">
-                  {g.courseId === 'GR101'
-                    ? 'Fecha a Unidade 1 de GR101: 1.3 intercala clíticos novos com γ nasal, σ/ς, ditongos, elisão/crase e acento.'
-                    : 'Abertura da Unidade 1 de GR102; 1.2–1.4 (concordância plena, adjetivos e pronomes) seguem no próximo tramo após validação.'}
+                  {g.lessons[0]?.unitSummaryPt ?? g.lessons.map((l) => `${l.code}: ${l.anchorLabel ?? l.title}`).join(' · ')}
                 </p>
               </Card>
             );
@@ -220,13 +218,16 @@ export default function AcademyPage() {
         <div className="space-y-4">
           {activeCourseIds.map((courseId) => {
             const comps = COMPETENCIES.filter((c) => c.courseId === courseId);
-            const firstUnit = unitGroups.find((g) => g.courseId === courseId);
+            const courseUnits = unitGroups.filter((g) => g.courseId === courseId);
+            const firstUnitIdx = courseUnits[0]?.unitIndex ?? 1;
+            const lastUnitIdx = courseUnits[courseUnits.length - 1]?.unitIndex ?? firstUnitIdx;
+            const unitScopeLabel = lastUnitIdx > firstUnitIdx ? `Unidades ${firstUnitIdx}–${lastUnitIdx}` : `Unidade ${firstUnitIdx}`;
             return (
               <Card key={courseId} className="p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="font-display text-xl font-bold text-fg flex items-center gap-2">
-                      <BookOpenCheck className="h-5 w-5 text-burgundy dark:text-gold" /> Competências de {courseId} · Unidade {firstUnit?.unitIndex ?? 1}
+                      <BookOpenCheck className="h-5 w-5 text-burgundy dark:text-gold" /> Competências de {courseId} · {unitScopeLabel}
                     </h2>
                     <p className="text-xs text-muted mt-0.5">Domínio exigido ≥80%; média exponencial 40/60 entre rondas e revisão espaçada (+1d / +7d / +14d).</p>
                   </div>
@@ -292,7 +293,7 @@ export default function AcademyPage() {
       </div>
 
       <Callout title="Escalonamento unidade por unidade" icon={GraduationCap}>
-        Com <strong>GR101 · 1.1 aprovada</strong>, o trilho avança com <strong>GR101 Unidade 1 completa</strong> (1.2 silabação/elisão/crase/acento; 1.3 clíticos, οὐ/οὐκ/οὐχ, ν móvel e revisão espiral) e <strong>GR102 · 1.1</strong> (frase fundamental, artigo, 1.ª/2.ª declinações e preposições por caso). Companheiros: Mounce · Merkle &amp; Plummer · Kibuuka. Nenhuma lição futura é desbloqueada antes de estar redigida e verificada contra o corpus.
+        Com <strong>GR101 Unidade 1</strong> e <strong>GR102 Unidade 1 concluídas</strong> (frase nuclear, artigo, 1.ª/2.ª decl., adjetivos e posições, pronomes/relativo, preposições de 1–3 casos), o trilho abriu <strong>GR102 Unidade 2</strong> com <strong>2.1</strong> (3.ª declinação I: tema no genitivo, oclusivas, -ματ- e πατήρ/μήτηρ/ἀνήρ). Próximo passo: restantes famílias da 3.ª declinação, πᾶς/comparativos e grupos nominais complexos. Companheiros: Mounce · Merkle &amp; Plummer · Kibuuka. Nenhuma lição futura entra antes de redigida e verificada no corpus.
       </Callout>
 
       {/* Mapa dos 6 semestres */}

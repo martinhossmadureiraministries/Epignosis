@@ -15,6 +15,7 @@ import {
   GR102_U2_L2,
   GR102_U2_L3,
   GR102_U2_L4,
+  GR102_U3_L1,
 } from '../data/academy';
 import { findLessonLocation } from '../data/curriculum';
 import { CURATED_BY_STRONGS } from '../data/curatedLexicon';
@@ -378,31 +379,39 @@ test('Reader PT & aliases: 1 João inteiro e passagens-modelo da Bancada não ex
   const v118 = await getNativeVerseById('JHN.1.18');
   assert.match(v118?.tokens.find((t) => t.strongs === 'G2859')?.glossPt ?? '', /seio/);
   assert.equal(v118?.tokens.find((t) => t.strongs === 'G1834')?.glossPt, 'expor, explicar, dar a conhecer');
+  const vMc23 = await getNativeVerseById('MRK.2.3');
+  assert.equal(vMc23?.tokens.find((t) => t.strongs === 'G3885')?.glossPt, 'paralítico');
+  const vMc29 = await getNativeVerseById('MRK.2.9');
+  assert.match(vMc29?.tokens.find((t) => t.strongs === 'G2123')?.glossPt ?? '', /mais fácil/);
+  const vMt1820 = await getNativeVerseById('MAT.18.20');
+  assert.match(vMt1820?.tokens.find((t) => t.strongs === 'G3757')?.glossPt ?? '', /onde/);
 });
 
-test('Trilho GR101 U1 + GR102 U1–U2: progressão determinística, revisão espiral, ligações por capítulo e gate nas 11 lições', () => {
+test('Trilho GR101 U1 + GR102 U1–U2 + GR102 U3-modelo: progressão determinística, revisão espiral, ligações por capítulo e gate nas 12 lições', () => {
   assert.deepEqual(
     ACADEMY_LESSONS.map((l) => l.id),
     [
       'gr101-u1-l1', 'gr101-u1-l2', 'gr101-u1-l3',
       'gr102-u1-l1', 'gr102-u1-l2', 'gr102-u1-l3', 'gr102-u1-l4',
       'gr102-u2-l1', 'gr102-u2-l2', 'gr102-u2-l3', 'gr102-u2-l4',
+      'gr102-u3-l1',
     ],
   );
   assert.ok(ACADEMY_LESSONS.every((l) => l.status === 'published' && l.schema === 'academy.v1' && l.semester === 1));
-  assert.equal(new Set(ACADEMY_LESSONS.map((l) => l.id)).size, 11);
-  assert.equal(ACADEMY_LESSONS.filter((l) => l.summaryWatchPt && l.anchorLabel && l.readingTrackHint).length, 11);
+  assert.equal(new Set(ACADEMY_LESSONS.map((l) => l.id)).size, 12);
+  assert.equal(ACADEMY_LESSONS.filter((l) => l.summaryWatchPt && l.anchorLabel && l.readingTrackHint).length, 12);
 
-  // GR101 U1 fechada (3) + GR102 U1 fechada (4) + GR102 U2 fechada (4); resumo de unidade derivado de dados
+  // GR101 U1 fechada (3) + GR102 U1 (4) + GR102 U2 (4) + GR102 U3 lição-modelo (1); resumo de unidade derivado de dados
   const groups = groupAcademyLessonsByUnit(ACADEMY_LESSONS);
   assert.deepEqual(
     groups.map((g) => [g.courseId, g.unitIndex, g.lessons.length]),
-    [['GR101', 1, 3], ['GR102', 1, 4], ['GR102', 2, 4]],
+    [['GR101', 1, 3], ['GR102', 1, 4], ['GR102', 2, 4], ['GR102', 3, 1]],
   );
   for (const g of groups) assert.ok(g.lessons[0]?.unitSummaryPt && g.lessons[0].unitSummaryPt.length > 40, `resumo de ${g.key}`);
   assert.match(GR102_U2_L1.unitSummaryPt ?? '', /3\.ª decl|Terceira decl/i);
+  assert.match(GR102_U3_L1.unitSummaryPt ?? '', /numerais|reflexos/i);
 
-  // SM-2 idempotente por Strong entre as 11 lições
+  // SM-2 idempotente por Strong entre as 12 lições
   const uniqueStrongs = countUniqueAcademyLemmas(ACADEMY_LESSONS);
   const allItems = ACADEMY_LESSONS.flatMap((l) => l.blocks.lexico.items);
   assert.equal(uniqueStrongs, new Set(allItems.map((i) => i.strongs)).size);
@@ -422,6 +431,7 @@ test('Trilho GR101 U1 + GR102 U1–U2: progressão determinística, revisão esp
     [GR102_U2_L2, ['gr102.morph.decl3_extended', 'gr102.morph.decl3', 'gr102.morph.pronouns', 'gr102.syntax.attr_pred', 'gr102.clause.core', 'gr102.lex.fellowship_kingdom']],
     [GR102_U2_L3, ['gr102.morph.comparison', 'gr102.morph.adjectives', 'gr102.syntax.attr_pred', 'gr102.morph.pronouns', 'gr102.clause.core', 'gr102.lex.fellowship_kingdom']],
     [GR102_U2_L4, ['gr102.syntax.nominal_groups', 'gr102.syntax.attr_pred', 'gr102.morph.pronouns', 'gr102.morph.decl3_extended', 'gr102.clause.core', 'gr102.lex.fellowship_kingdom']],
+    [GR102_U3_L1, ['gr102.morph.numerals', 'gr102.morph.reflexive_reciprocal', 'gr102.morph.decl3_extended', 'gr102.syntax.nominal_groups', 'gr102.clause.core', 'gr102.lex.fellowship_kingdom']],
   ];
   for (const [lesson, ids] of spiralExpectations) {
     const set = assessed(lesson);
@@ -436,6 +446,7 @@ test('Trilho GR101 U1 + GR102 U1–U2: progressão determinística, revisão esp
   assert.equal(GR102_U2_L2.legacyReviewLessonId, 'm2-l3');
   assert.equal(GR102_U2_L3.legacyReviewLessonId, 'm2-l4');
   assert.equal(GR102_U2_L4.legacyReviewLessonId, 'm2-l2');
+  assert.equal(GR102_U3_L1.legacyReviewLessonId, 'm2-l4');
 
   // Índice capítulo → lições da Academia (sem hardcodes na Leitura Contínua)
   const jo1 = getAcademyLessonsForChapter(ACADEMY_LESSONS, 43, 1);
@@ -475,9 +486,17 @@ test('Trilho GR101 U1 + GR102 U1–U2: progressão determinística, revisão esp
   assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 40, 6).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u2-l1', 'Mt 6:9–13'],
   ]);
+  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 41, 2).map((x) => [x.lesson.id, x.spanLabel]), [
+    ['gr102-u3-l1', 'Mc 2:3–11'],
+  ]);
+  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 62, 5).map((x) => [x.lesson.id, x.spanLabel]), [
+    ['gr102-u3-l1', '1Jo 5:6–9'],
+  ]);
+  // grToPt (1 Jo 4:7; Mt 18:20) alimenta cobertura Reader PT, não o índice de leitura contínua
+  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 40, 18), []);
   assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 45, 1), []);
 
-  // Gate global + por competência (direto ou rc-*) em todas as 11 lições + distribuição da chave
+  // Gate global + por competência (direto ou rc-*) em todas as 12 lições + distribuição da chave
   for (const lesson of ACADEMY_LESSONS) {
     const items = lesson.blocks.avaliacao.items;
     const keyPositions = new Set(items.map((i) => i.correctIndex));
@@ -526,7 +545,7 @@ test('Trilho GR101 U1 + GR102 U1–U2: progressão determinística, revisão esp
   assert.equal(c0.lesson?.id, 'gr101-u1-l1');
   assert.equal(c0.nextBlock, 'objetivos');
   assert.equal(c0.isFresh, true);
-  assert.equal(c0.totalCount, 11);
+  assert.equal(c0.totalCount, 12);
 
   const c1 = selectAcademyCurrentLesson(ACADEMY_LESSONS, { 'gr101-u1-l1': rec('gr101-u1-l1', ['objetivos', 'exposicao']) });
   assert.equal(c1.lesson?.id, 'gr101-u1-l1');
@@ -569,10 +588,16 @@ test('Trilho GR101 U1 + GR102 U1–U2: progressão determinística, revisão esp
   assert.equal(c10.allCompleted, false);
 
   const c11 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u2-l4'));
-  assert.equal(c11.allCompleted, true);
+  assert.equal(c11.allCompleted, false);
   assert.equal(c11.completedCount, 11);
-  assert.equal(c11.lesson?.id, 'gr102-u2-l4');
+  assert.equal(c11.lesson?.id, 'gr102-u3-l1');
   assert.equal(c11.nextBlock, 'objetivos');
+
+  const c12 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u3-l1'));
+  assert.equal(c12.allCompleted, true);
+  assert.equal(c12.completedCount, 12);
+  assert.equal(c12.lesson?.id, 'gr102-u3-l1');
+  assert.equal(c12.nextBlock, 'objetivos');
 
   assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr101-u1-l3', 1)?.id, 'gr102-u1-l1');
   assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u1-l1', 1)?.id, 'gr102-u1-l2');
@@ -581,6 +606,8 @@ test('Trilho GR101 U1 + GR102 U1–U2: progressão determinística, revisão esp
   assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l1', -1)?.id, 'gr102-u1-l4');
   assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l2', 1)?.id, 'gr102-u2-l3');
   assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l3', 1)?.id, 'gr102-u2-l4');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l4', 1), undefined);
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l4', 1)?.id, 'gr102-u3-l1');
   assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l4', -1)?.id, 'gr102-u2-l3');
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u3-l1', 1), undefined);
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u3-l1', -1)?.id, 'gr102-u2-l4');
 });

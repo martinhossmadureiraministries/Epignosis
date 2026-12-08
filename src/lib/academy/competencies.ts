@@ -234,6 +234,42 @@ export const COMPETENCIES: readonly CompetencyDefinition[] = [
     masteryPct: 80,
     readerThreshold: 30,
   },
+  {
+    id: 'gr102.morph.decl3_extended',
+    courseId: 'GR102',
+    semester: 1,
+    title: '3.ª declinação II: vocálicos, neutros -ος/-ους, γυνή/χείρ e adjetivos -ης/-ες',
+    description: 'Distingue temas em -ις/-εως (πόλις, πίστις, κρίσις), -εύς/-έως (βασιλεύς, ἀρχιερεύς, γραμματεύς) e -ύς/-ύος (ἰχθύς), neutros -ος/-ους (ὄρος, ἔθνος), γυνή/γυναικός, χείρ/χερσίν, αἰών, ἄρχων/ἄρχοντος e adjetivos de duas terminações como ἀληθής -ές.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+  {
+    id: 'gr102.morph.comparison',
+    courseId: 'GR102',
+    semester: 1,
+    title: 'πᾶς, πολύς, μέγας e graus comparativo e superlativo',
+    description: 'Declina πᾶς/πᾶσα/πᾶν (tema παντ-), πολύς/πολλή/πολύ e μέγας/μεγάλη/μέγα na sua mistura de 3.ª e 2–1–2, reconhece μείζων/μεῖζον, πλεῖον/πλεῖστος e -τερος/-τατος (sufixos C/S no MorphGNT) e lê comparação com ἤ + mesmo caso ou genitivo de comparação.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+  {
+    id: 'gr102.syntax.nominal_groups',
+    courseId: 'GR102',
+    semester: 1,
+    title: 'Grupos nominais complexos, cadeias de genitivos e aposição',
+    description: 'Segmenta por cola cadeias como τοῦ λόγου τῆς ζωῆς e βάπτισμα μετανοίας εἰς ἄφεσιν ἁμαρτιῶν, artigo substantivador com preposição, atributiva mediana expandida (τὴν ζωὴν τὴν αἰώνιον), aposição e relativo composto ἥτις sem dogmatismo morfológico.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+  {
+    id: 'gr102.lex.fellowship_kingdom',
+    courseId: 'GR102',
+    semester: 1,
+    title: 'Léxico de luz/trevas, discernimento, comunhão e evangelho (≥35×)',
+    description: 'Reconhece vocabulário frequente de 1 Jo 1–4, Jo 4/15 e Mc 1/4 (luz e salvação, prova dos espíritos, alma e obra, alegria, evangelho e anúncio) ligando sentido contextual e forma morfológica.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
 ] as const;
 
 export const COMPETENCY_MAP: ReadonlyMap<string, CompetencyDefinition> = new Map(

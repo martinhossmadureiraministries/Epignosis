@@ -1,0 +1,647 @@
+import type { AcademyLesson } from '../../../lib/academy/types';
+
+/**
+ * GR102 · Unidade 2 · Lição 2.3 — πᾶς, πολύς, μέγας e graus de comparação.
+ * Texto original em PT-PT; formas e trechos NT verificados contra SBLGNT/MorphGNT.
+ */
+export const GR102_U2_L3: AcademyLesson = {
+  schema: 'academy.v1',
+  id: 'gr102-u2-l3',
+  code: 'GR102 · 2.3',
+  courseId: 'GR102',
+  semester: 1,
+  unitId: 'gr102-u2',
+  unitTitle: 'Unidade 2 · Terceira Declinação e Grupos Nominais Complexos',
+  unitIndex: 2,
+  lessonIndex: 3,
+  title: 'πᾶς, πολύς, μέγας e a Comparação: Maior é o que Está em Vós',
+  subtitle: 'Como πᾶς esconde παντ-, por que πολύς e μέγας só usam 3.ª em duas formas do singular e como μείζων / μεῖζον / μείζονα / μείζω se constroem com ἤ ou genitivo em 1 Jo 4:1–6, Jo 15:13 e Mc 4:30–32.',
+  status: 'published',
+  legacyReviewLessonId: 'm2-l4',
+  anchorLabel: '1 Jo 4:1–6 · Jo 15:13 · Mc 4:30–32',
+  summaryWatchPt: 'πᾶς, πᾶσα, πᾶν tem tema παντ-: παντός · παντί · πάντες · πάντων · πᾶσι(ν) e fem. πάσης · πάσῃ; predicativo sem artigo (πᾶν πνεῦμα) ou fora do eixo (πᾶσα ἡ χώρα · οἱ Ἱεροσολυμῖται πάντες) exprime totalidade; πολύς e μέγας usam 3.ª apenas em n./ac. sg. masc. e neutro (πολύς, πολύν, πολύ · μέγας, μέγαν, μέγα) e 2–1–2 nos restantes casos (πολλοῦ, πολλῷ · μεγάλου, μεγάλῳ); μείζων/μεῖζον (tema μειζον-) faz ac. m./f. μείζονα (μείζονα … ἀγάπην, Jo 15:13) e pl. neutro μείζω / μείζονα; comparativo rege ἤ + mesmo caso (μείζων … ἤ, 1 Jo 4:4) ou genitivo de comparação (μείζονα ταύτης · μεῖζον πάντων τῶν λαχάνων); no MorphGNT μείζων fica sob G3173 e πλεῖον sob G4183 com sufixo C.',
+  readingTrackHint: { bookOrder: 62, chapter: 4, label: '1 João 4 inteiro' },
+  competencies: [
+    'gr102.morph.comparison',
+    'gr102.morph.adjectives',
+    'gr102.syntax.attr_pred',
+    'gr102.morph.pronouns',
+    'gr102.clause.core',
+    'gr102.lex.fellowship_kingdom',
+  ],
+  blocks: {
+    objetivos: {
+      estimatedMin: 75,
+      prerequisites: [
+        'GR102 · 2.1–2.2: tema no genitivo da 3.ª declinação, queda de dental diante de σ e neutros de 3.ª.',
+        'GR102 · 1.2–1.3: três posições do adjetivo e demonstrativos / pronomes pessoais em contraste.',
+      ],
+      outcomes: [
+        'Declinar πᾶς, πᾶσα, πᾶν a partir do tema παντ- e distinguir os usos sem artigo (πᾶν πνεῦμα), predicativos com artigo (πᾶσα ἡ Ἰουδαία χώρα; οἱ Ἱεροσολυμῖται πάντες) e atributivos (παντὸς τοῦ πλήθους).',
+        'Reconhecer a mistura de 3.ª e 2–1–2 em πολύς, πολλή, πολύ e μέγας, μεγάλη, μέγα, produzindo corretamente acusativos como καρπὸν πολύν e genitivos/dativos como πολλοῦ / πολλῷ e μεγάλου / μεγάλῳ.',
+        'Analisar comparativos em -τερος -α -ον (ἰσχυρότερος, μικρότερος, σοφώτερον) e em -ίων / -ιον com tema -ον- (μείζων, μεῖζον, μείζονος, μείζονα, pl. μείζω / μείζονας; πλεῖον / πλείους).',
+        'Construir e traduzir comparação com ἤ seguido do mesmo caso (1 Jo 4:4; Lc 9:13; 1 Co 7:9) e com genitivo de comparação sem ἤ (Jo 15:13; Mc 4:31–32; Jo 1:50; Mt 6:25; Mc 1:7).',
+        'Distinguir superlativo relativo («o maior / a maior parte») de valor intensivo ou extremo (ἐλάχιστος, πλεῖστος, πρῶτος / ἔσχατος) e interpretar o sufixo C / S das tags MorphGNT sob G3173 e G4183.',
+        'Ler em voz alta e traduzir 1 Jo 4:1–6, Jo 15:13 e a parábola do grão de mostarda (Mc 4:30–32) articulando pronomes em relevo, grupos preposicionais substantivados e cadeias comparativas.',
+      ],
+      strands: ['input', 'form', 'output', 'fluency'],
+      companionRefs: [
+        { work: 'Mounce, Básico do Grego Bíblico', locator: 'πᾶς, πολύς, μέγας e adjetivos de 3.ª / comparativos', note: 'Compare o resumo de paradigmas mistos; confira cada forma nos exemplos do NT aqui listados.' },
+        { work: 'Merkle & Plummer, Beginning with New Testament Greek', locator: 'adjectives: πᾶς, πολύς, μέγας; comparative & superlative degrees', note: 'Bom apoio visual para as duas construções de comparação.' },
+        { work: 'Kibuuka, Gramática do Grego do NT', locator: 'graus do adjetivo, genitivo de comparação e valor elativo do superlativo', note: 'Terminologia portuguesa para grau comparativo, superlativo relativo e elativo.' },
+      ],
+      diagnosticPrompt: 'Ponte com Revisão Rápida 2.4: antes de começar, identifique género·número·caso de παντί, πᾶσα, πολύν, μεγάλου, μείζονα e μεῖζον e diga qual é o termo de comparação em 1 Jo 4:4 e Jo 15:13.',
+    },
+
+    exposicao: {
+      sections: [
+        {
+          id: 's1-pas',
+          title: '1 · πᾶς, πᾶσα, πᾶν: tema παντ- e a posição que muda a leitura',
+          bodyPt:
+            'πᾶς («todo, cada, qualquer») é o adjetivo mais frequente do NT (1.244×) e combina 3.ª declinação no masculino/neutro com 1.ª de α pura no feminino (após σ). O genitivo singular masculino/neutro παντός revela o tema παντ-: nom. masc. πᾶς (παντ-ς → πᾶς, com queda de ντ e alongamento), neutro n./ac. πᾶν, gen. παντός, dat. παντί (1 Jo 4:1 μὴ παντὶ πνεύματι); plural nom. πάντες, gen. πάντων (Mc 4:31–32), dat. πᾶσι(ν) (Mt 5:15; Mt 2:16 πᾶσι), ac. masc. πάντας (Mt 2:4) e neutro πάντα (Mt 4:9; Jo 10:41). O feminino é regular pós σ: πᾶσα, πάσης, πάσῃ, πᾶσαν; pl. πᾶσαι, πασῶν, πάσαις, πάσας. A sintaxe com artigo é decisiva: (a) sem artigo no nome, πᾶν πνεῦμα em 1 Jo 4:2–3 significa «todo o espírito / qualquer espírito que…» (não «o espírito inteiro»), e μὴ παντὶ πνεύματι πιστεύετε (4:1) proíbe crer indiscriminadamente «a todo o espírito»; (b) fora do eixo artigo–nome (posição predicativa de totalidade), πᾶσα ἡ Ἰουδαία χώρα (Mc 1:5) = «toda a região da Judeia», οἱ Ἱεροσολυμῖται πάντες = «todos os habitantes de Jerusalém» e αἱ τρίχες … πᾶσαι (Lc 12:7) = «todos os cabelos»; com nome próprio sem artigo, πᾶσα Ἱεροσόλυμα (Mt 2:3) = «toda Jerusalém»; (c) dentro do eixo articular, ἐνώπιον παντὸς τοῦ πλήθους (At 6:5) e πάντων τῶν σπερμάτων / πάντων τῶν λαχάνων (Mc 4:31–32) ligam o totalizador ao grupo definido; em διὰ παντὸς νυκτὸς καὶ ἡμέρας (Mc 5:5) διὰ παντός tornou-se expressão idiomática «continuamente / em todo o tempo», e 2 Co 9:8 encadeia ἐν παντὶ πάντοτε πᾶσαν αὐτάρκειαν («em tudo, sempre, toda a suficiência»).',
+          examples: [
+            { greek: 'μὴ παντὶ πνεύματι πιστεύετε, ἀλλὰ δοκιμάζετε τὰ πνεύματα', sourceKind: 'nt', ref: '1 Jo 4:1a', verseId: '1JN.4.1', focus: 'Dativo sg. neutro παντί sem artigo + πνεύματι + proibição presente', note: '«Não deis crédito a todo o espírito, mas ponde à prova os espíritos».' },
+            { greek: 'πᾶν πνεῦμα ὃ ὁμολογεῖ Ἰησοῦν Χριστὸν ἐν σαρκὶ ἐληλυθότα ἐκ τοῦ θεοῦ ἐστιν', sourceKind: 'nt', ref: '1 Jo 4:2b', verseId: '1JN.4.2', focus: 'πᾶν neutro sg. concordando com πνεῦμα + relativo neutro ὃ', note: '«Todo o espírito que confessa Jesus Cristo vindo em carne procede de Deus».' },
+            { greek: 'ἀκούσας δὲ ὁ βασιλεὺς Ἡρῴδης ἐταράχθη καὶ πᾶσα Ἱεροσόλυμα μετ’ αὐτοῦ', sourceKind: 'nt', ref: 'Mt 2:3', verseId: 'MAT.2.3', focus: 'πᾶσα fem. sg. com nome próprio de cidade sem artigo + μετά + gen.', note: '«…e toda Jerusalém com ele».' },
+          ],
+          table: {
+            title: 'Paradigma de πᾶς, πᾶσα, πᾶν (tema παντ- / πασ-)',
+            columns: ['Caso', 'Masc. sg.', 'Fem. sg.', 'Neutro sg.', 'Plural (m. · f. · n.)'],
+            rows: [
+              ['Nom.', 'πᾶς (Mt 5:22)', 'πᾶσα (Mt 2:3; Mc 1:5)', 'πᾶν (1 Jo 4:2)', 'πάντες (Mc 1:5) · πᾶσαι (Lc 12:7) · πάντα (Jo 10:41)'],
+              ['Gen.', 'παντός (Mc 5:5)', 'πάσης', 'παντός (At 6:5)', 'πάντων (Mc 4:31) · πασῶν · πάντων'],
+              ['Dat.', 'παντί', 'πάσῃ (Mt 6:29)', 'παντί (1 Jo 4:1; 2 Co 9:8)', 'πᾶσι(ν) (Mt 5:15) · πάσαις · πᾶσι(ν)'],
+              ['Ac.', 'πάντα', 'πᾶσαν (Mt 3:15; 2 Co 9:8)', 'πᾶν (1 Jo 2:16)', 'πάντας (Mt 2:4) · πάσας (Mt 4:8) · πάντα (Mt 4:9)'],
+            ],
+            note: 'Queda de ντ diante de ς em παντ-ς → πᾶς e παντ-σι(ν) → πᾶσι(ν), tal como em ἄρχων / ἄρχουσιν (2.2); o feminino mantém α após σ.',
+          },
+        },
+        {
+          id: 's2-polys-megas',
+          title: '2 · πολύς e μέγας: apenas duas células do singular vêm da 3.ª declinação',
+          bodyPt:
+            'πολύς, πολλή, πολύ (415×) e μέγας, μεγάλη, μέγα (240×) são paradigmas híbridos: no singular masculino e neutro, apenas nominativo e acusativo usam formas próprias ligadas à 3.ª; todos os restantes casos do singular e todo o plural seguem os temas πολλ- e μεγαλ- do padrão 2–1–2 (com α pura pós ρ no feminino de μέγας). Assim, de πολύς temos nom. sg. masc. πολύς (Jo 6:10 ἦν δὲ χόρτος πολὺς ἐν τῷ τόπῳ), ac. sg. masc. πολύν (Jo 15:5 οὗτος φέρει καρπὸν πολύν; Jo 15:8 καρπὸν πολὺν φέρητε), n./ac. sg. neutro πολύ (Mc 3:7–8; Mc 3:7 πολὺ πλῆθος), mas gen. sg. πολλοῦ / πολλῆς (Mt 24:30 μετὰ δυνάμεως καὶ δόξης πολλῆς), dat. sg. πολλῷ / πολλῇ (Mt 6:30 οὐ πολλῷ μᾶλλον ὑμᾶς — dativo de medida «por muito»), ac. sg. fem. πολλήν (Mt 13:5 οὐκ εἶχεν γῆν πολλήν); no plural πολλοί (1 Jo 4:1 πολλοὶ ψευδοπροφῆται), πολλῶν, πολλοῖς, πολλούς; πολλαί, πολλῶν, πολλαῖς, πολλάς; πολλά. De μέγας temos nom. sg. masc. μέγας (Mt 5:19 οὗτος μέγας κληθήσεται), ac. sg. masc. μέγαν (Mt 27:60), neutro μέγα (Mt 4:16 φῶς … μέγα), mas gen. sg. masc./neutro μεγάλου (Mt 5:35 τοῦ μεγάλου βασιλέως), dat. μεγάλῳ (Lc 4:38 πυρετῷ μεγάλῳ), fem. μεγάλη / μεγάλης (Mt 24:31 μετὰ σάλπιγγος μεγάλης) / μεγάλῃ (Jo 7:37 τῇ ἐσχάτῃ ἡμέρᾳ τῇ μεγάλῃ) / μεγάλην (Mt 2:10 ἐχάρησαν χαρὰν μεγάλην σφόδρα); no plural μεγάλοι, μεγάλων (Jo 21:11 ἰχθύων μεγάλων), μεγάλοις, μεγάλους (Mc 4:32 ποιεῖ κλάδους μεγάλους) e neutro μεγάλα.',
+          examples: [
+            { greek: 'ὁ μένων ἐν ἐμοὶ κἀγὼ ἐν αὐτῷ οὗτος φέρει καρπὸν πολύν', sourceKind: 'nt', ref: 'Jo 15:5b', verseId: 'JHN.15.5', focus: 'Ac. sg. masc. πολύν concordando com καρπόν; crase κἀγώ', note: '«…esse dá muito fruto».' },
+            { greek: 'ἰδόντες δὲ τὸν ἀστέρα ἐχάρησαν χαρὰν μεγάλην σφόδρα', sourceKind: 'nt', ref: 'Mt 2:10', verseId: 'MAT.2.10', focus: 'Ac. sg. fem. μεγάλην com α pura pós ρ concordando com χαράν', note: '«tendo visto a estrela, alegraram-se com grandíssima alegria».' },
+            { greek: 'Ἐν δὲ τῇ ἐσχάτῃ ἡμέρᾳ τῇ μεγάλῃ τῆς ἑορτῆς', sourceKind: 'nt', ref: 'Jo 7:37a', verseId: 'JHN.7.37', focus: 'Cadeia dativa fem.: artigo + ἐσχάτῃ + ἡμέρᾳ + artigo + μεγάλῃ + gen.', note: '«No último dia, o grande dia da festa…».' },
+          ],
+          table: {
+            title: 'As células híbridas de πολύς e μέγας no singular',
+            columns: ['Caso', 'πολύς (masc.)', 'πολύς (neutro)', 'μέγας (masc.)', 'μέγας (neutro)', 'Restantes casos'],
+            rows: [
+              ['Nom. sg.', 'πολύς (Jo 6:10)', 'πολύ (Mc 3:7)', 'μέγας (Mt 5:19)', 'μέγα (Mt 4:16)', 'Fem.: πολλή · μεγάλη'],
+              ['Ac. sg.', 'πολύν (Jo 15:5)', 'πολύ', 'μέγαν (Mt 27:60)', 'μέγα', 'Fem.: πολλήν (Mt 13:5) · μεγάλην (Mt 2:10)'],
+              ['Gen. sg.', 'πολλοῦ', 'πολλοῦ (Mt 26:9)', 'μεγάλου (Mt 5:35)', 'μεγάλου', 'Já 2–1–2: πολλῆς · μεγάλης (Mt 24:31)'],
+              ['Dat. sg.', 'πολλῷ (Mt 6:30)', 'πολλῷ (Jo 4:41)', 'μεγάλῳ (Lc 4:38)', 'μεγάλῳ', 'Já 2–1–2: πολλῇ · μεγάλῃ (Jo 7:37)'],
+            ],
+            note: 'Regra prática: se vir *πολλός* ou *μεγαλός* no nominativo singular, volte à tabela; se vir μεγάλων / πολλῶν no plural, está tudo em 2–1–2.',
+          },
+        },
+        {
+          id: 's3-comparativos',
+          title: '3 · Grau comparativo: -τερος regular e μείζων / μεῖζον / πλεῖον de 3.ª',
+          bodyPt:
+            'O comparativo forma-se de dois modos principais. (a) Sufixo -τερός -ά -όν sobre adjetivos 2–1–2: ἰσχυρός → ἰσχυρότερος (Mc 1:7 ὁ ἰσχυρότερός μου), μικρός → μικρότερος / μικρότερον (Mt 11:11; Mc 4:31), σοφός → σοφώτερον (1 Co 1:25 τὸ μωρὸν τοῦ θεοῦ σοφώτερον τῶν ἀνθρώπων ἐστίν, ao lado de ἰσχυρότερον), ἀνεκτός → ἀνεκτότερον (Mt 10:15). (b) Comparativos de 3.ª com tema em -ον- ou formas supletivas: μέγας tem comparativo μείζων (masc./fem.) e μεῖζον (neutro), gen. μείζονος (Hb 6:13), ac. sg. m./f. μείζονα — daí Jo 15:13 μείζονα ταύτης ἀγάπην, acusativo feminino singular concordando com ἀγάπην sem rima (-ονα + -ην) —, n./ac. neutro sg. μεῖζον (Mc 4:32; Mt 12:6 τοῦ ἱεροῦ μεῖζόν ἐστιν ὧδε), pl. n./ac. neutro μείζω (Jo 1:50 μείζω τούτων ὄψῃ) ou μείζονα (Jo 5:20) e ac. pl. μείζονας (Lc 12:18). πολύς tem comparativo neutro πλεῖον / πλέον (Mt 5:20; Mt 6:25; Lc 3:13) e pl. πλείους (Jo 4:41), πλείονες (At 27:12), πλείονας (Mt 21:36); também aparecem ἐλάσσων com ac. sg. masc. ἐλάσσω em Jo 2:10 (τὸν ἐλάσσω [οἶνον]) e κρείττων / κρεῖττον / κρεῖσσον (1 Co 7:9 κρεῖττον γάρ ἐστιν γαμῆσαι ἢ πυροῦσθαι; Hb 1:4 κρείττων). Nota de leitura digital: no MorphGNT/SBLGNT usado pela aplicação, μείζων / μεῖζον / μείζονα / μείζω permanecem sob G3173 (μέγας) com tag de comparativo terminada em C (A-NSMC, A-ASFC, A-NSNC, A-APNC), e πλεῖον / πλείους / πλεῖστος permanecem sob G4183 (πολύς) com C ou S (superlativo: A-NPFS, A-NSMS).',
+          examples: [
+            { greek: 'μείζονα ταύτης ἀγάπην οὐδεὶς ἔχει', sourceKind: 'nt', ref: 'Jo 15:13a', verseId: 'JHN.15.13', focus: 'Ac. sg. fem. comparativo μείζονα + ταύτης gen. de comparação + ἀγάπην ac.', note: '«Ninguém tem amor maior do que este».' },
+            { greek: 'γίνεται μεῖζον πάντων τῶν λαχάνων καὶ ποιεῖ κλάδους μεγάλους', sourceKind: 'nt', ref: 'Mc 4:32b', verseId: 'MRK.4.32', focus: 'Predicado neutro comparativo μεῖζον + gen. pl.; logo depois positivo μεγάλους ac. pl.', note: 'No mesmo versículo: comparativo de μέγας e positivo plural de μέγας.' },
+            { greek: 'μείζω τούτων ὄψῃ', sourceKind: 'nt', ref: 'Jo 1:50b', verseId: 'JHN.1.50', focus: 'Plural neutro n./ac. comparativo μείζω («coisas maiores») + gen. pl. τούτων', note: 'Espiral de 1.4: promessa a Natanael.' },
+          ],
+          table: {
+            title: 'Comparativos e superlativos verificados no corpus',
+            columns: ['Positivo', 'Comparativo', 'Superlativo / extremo', 'Exemplo NT'],
+            rows: [
+              ['μέγας (G3173)', 'μείζων · μεῖζον · μείζονος · μείζονα · pl. μείζω / μείζονας', 'μέγιστος · neutro pl. μέγιστα (2 Pe 1:4; raro no NT)', '1 Jo 4:4 · Jo 15:13 · Mc 4:32 · Jo 1:50'],
+              ['πολύς (G4183)', 'πλεῖον / πλέον · πλείους · πλείονες · πλείονας', 'πλεῖστος -η -ον (sufixo S: Mt 21:8; Mt 11:20)', 'Mt 5:20 · Mt 6:25 · Jo 4:41 · Mt 11:20'],
+              ['μικρός (G3398)', 'μικρότερος -α -ον (sufixo C)', '(ἐλάχιστος noutro lema)', 'Mc 4:31 μικρότερον · Mt 11:11'],
+              ['ἰσχυρός (G2478)', 'ἰσχυρότερος -α -ον (sufixo C)', '—', 'Mc 1:7 · 1 Co 1:25'],
+              ['(supletivo / -ιον)', 'κρείττων / κρεῖττον (G2909) · ἐλάσσων / ἐλάσσω (G1640)', 'ἐλάχιστος -η -ον (G1646, sufixo S)', '1 Co 7:9 · Jo 2:10 · Mt 5:19; Mt 2:6'],
+            ],
+            note: 'O neutro singular comparativo em -ον (μεῖζον, πλεῖον, κρεῖττον) é frequentíssimo como predicado impessoal ou concordante.',
+          },
+        },
+        {
+          id: 's4-sintaxe-comparacao',
+          title: '4 · Como se liga o segundo termo: ἤ + mesmo caso ou genitivo de comparação',
+          bodyPt:
+            'Há duas sintaxes regulares e não se devem misturar. (1) Com ἤ («do que»), o segundo termo fica no mesmo caso exigido para o primeiro: em 1 Jo 4:4 μείζων ἐστὶν ὁ ἐν ὑμῖν ἢ ὁ ἐν τῷ κόσμῳ ambos os lados são nominativo singular masculino (artigo que substantiva preposição); em Lc 9:13 Οὐκ εἰσὶν ἡμῖν πλεῖον ἢ ἄρτοι πέντε καὶ ἰχθύες δύο o termo após ἤ é nominativo plural; em 1 Co 7:9 κρεῖττον … γαμῆσαι ἢ πυροῦσθαι comparam-se dois infinitivos. (2) Sem ἤ, usa-se o genitivo de comparação: Jo 15:13 μείζονα ταύτης ἀγάπην («amor maior do que este» — ταύτης é gen. sg. fem. do demonstrativo, não objeto nem possessivo de ἀγάπην); Mc 4:31–32 μικρότερον … πάντων τῶν σπερμάτων e μεῖζον πάντων τῶν λαχάνων (genitivo plural partitivo-comparativo); Jo 1:50 μείζω τούτων; Mt 11:11 μείζων Ἰωάννου τοῦ βαπτιστοῦ e μείζων αὐτοῦ ἐστιν (dois genitivos singulares no mesmo versículo); Mt 6:25 οὐχὶ ἡ ψυχὴ πλεῖόν ἐστι τῆς τροφῆς καὶ τὸ σῶμα τοῦ ἐνδύματος (com circunflexo em πλεῖόν projetado pelo enclítico ἐστι); Mc 1:7 ὁ ἰσχυρότερός μου («o mais forte do que eu», com genitivo enclítico μου e agudo na última). O dativo de medida acompanha frequentemente o comparativo: πολλῷ μᾶλλον (Mt 6:30) e πολλῷ πλείους (Jo 4:41) = «muito mais / em número muito maior». Quanto ao superlativo, distinga o valor relativo-partitivo — ὁ δὲ πλεῖστος ὄχλος (Mt 21:8) = «a maior parte da multidão» e αἱ πλεῖσται δυνάμεις αὐτοῦ (Mt 11:20) = «a maioria dos seus milagres» — do valor intensivo/elativo ou extremo: ἐλάχιστος κληθήσεται … οὗτος μέγας κληθήσεται (Mt 5:19) opõe «mínimo / menor» a «grande», e Mt 2:6 (citando Mq 5:2 com inversão de sentido) diz οὐδαμῶς ἐλαχίστη εἶ («de modo nenhum és a menor / insignificante»). Formas extremas como πρῶτος e ἔσχατος fazem contraste polar em Mt 19:30 (πολλοὶ δὲ ἔσονται πρῶτοι ἔσχατοι καὶ ἔσχατοι πρῶτοι) e em Jo 7:37 (τῇ ἐσχάτῃ ἡμέρᾳ τῇ μεγάλῃ).',
+          examples: [
+            { greek: 'ὅτι μείζων ἐστὶν ὁ ἐν ὑμῖν ἢ ὁ ἐν τῷ κόσμῳ·', sourceKind: 'nt', ref: '1 Jo 4:4b', verseId: '1JN.4.4', focus: 'Com ἤ: nominativo ὁ ἐν ὑμῖν paralelo a nominativo ὁ ἐν τῷ κόσμῳ', note: '«porque maior é aquele que está em vós do que aquele que está no mundo».' },
+            { greek: 'οὐχὶ ἡ ψυχὴ πλεῖόν ἐστι τῆς τροφῆς καὶ τὸ σῶμα τοῦ ἐνδύματος;', sourceKind: 'nt', ref: 'Mt 6:25c', verseId: 'MAT.6.25', focus: 'Sem ἤ: πλεῖόν (neutro predicativo + enclítico ἐστι) + genitivos τῆς τροφῆς / τοῦ ἐνδύματος', note: '«Não é a vida mais do que o alimento, e o corpo mais do que a roupa?».' },
+            { greek: 'Οὐκ εἰσὶν ἡμῖν πλεῖον ἢ ἄρτοι πέντε καὶ ἰχθύες δύο', sourceKind: 'nt', ref: 'Lc 9:13b', verseId: 'LUK.9.13', focus: 'Com ἤ: depois de πλεῖον vêm nominativos plurais ἄρτοι … καὶ ἰχθύες', note: '«Não temos mais do que cinco pães e dois peixes».' },
+          ],
+          table: {
+            title: 'Decisão sintática na comparação',
+            columns: ['Sinal', 'Caso do 2.º termo', 'Modelo', 'Tradução'],
+            rows: [
+              ['Comparativo + ἤ', 'Mesmo caso do 1.º termo', 'μείζων … ὁ ἐν ὑμῖν ἢ ὁ ἐν τῷ κόσμῳ (1 Jo 4:4)', '«maior … do que…»'],
+              ['Comparativo sem ἤ', 'Genitivo de comparação', 'μείζονα ταύτης ἀγάπην (Jo 15:13)', '«amor maior do que este»'],
+              ['Comparativo + gen. pl.', 'Genitivo de comparação / grupo de referência', 'μεῖζον πάντων τῶν λαχάνων (Mc 4:32)', '«maior do que todas as hortaliças»'],
+              ['Dativo + μᾶλλον / comparativo', 'Dativo de grau de diferença', 'πολλῷ μᾶλλον (Mt 6:30) · πολλῷ πλείους (Jo 4:41)', '«muito mais» / «muitos mais»'],
+              ['Artigo + superlativo', 'Conforme a função na frase', 'ὁ πλεῖστος ὄχλος (Mt 21:8)', '«a maior parte da multidão» (relativo)'],
+            ],
+            note: 'Depois de ἤ nunca ponha genitivo só «porque há comparação»: verifique o caso paralelo.',
+          },
+        },
+        {
+          id: 's5-leitura-1jo4-mostarda',
+          title: '5 · Em 1 Jo 4:1–6 e Mc 4:30–32: discernir espíritos e comparar o reino',
+          bodyPt:
+            '1 Jo 4:1–6 organiza-se por contrastes pronominais e grupos preposicionais substantivados. A abertura junta Ἀγαπητοί (voc. pl. de 1.2) a dois imperativos presentes: μὴ παντὶ πνεύματι πιστεύετε (proibição de ação em curso / disposição geral) e ἀλλὰ δοκιμάζετε τὰ πνεύματα εἰ ἐκ τοῦ θεοῦ ἐστιν (objeto neutro pl. τὰ πνεύματα + pergunta indireta com εἰ «se»), motivada por ὅτι πολλοὶ ψευδοπροφῆται ἐξεληλύθασιν εἰς τὸν κόσμον. O teste de 4:2–3 opõe πᾶν πνεῦμα ὃ ὁμολογεῖ Ἰησοῦν Χριστὸν ἐν σαρκὶ ἐληλυθότα (o particípio perfeito ac. sg. masc. ἐληλυθότα concorda com Ἰησοῦν Χριστόν: «vindo em carne») a πᾶν πνεῦμα ὃ μὴ ὁμολογεῖ τὸν Ἰησοῦν. Em 4:4–6 a tríade ὑμεῖς (4:4: ἐκ τοῦ θεοῦ ἐστε, τεκνία) — αὐτοὶ (4:5: ἐκ τοῦ κόσμου εἰσίν) — ἡμεῖς (4:6: ἐκ τοῦ θεοῦ ἐσμεν) estrutura o parágrafo; o fundamento da vitória em 4:4 não é a grandeza dos destinatários, mas μείζων ἐστὶν ὁ ἐν ὑμῖν ἢ ὁ ἐν τῷ κόσμῳ; e 4:6 fecha com dois grupos paralelos de genitivo qualificador: τὸ πνεῦμα τῆς ἀληθείας καὶ τὸ πνεῦμα τῆς πλάνης. Na parábola de Mc 4:30–32, Jesus pergunta Πῶς ὁμοιώσωμεν τὴν βασιλείαν τοῦ θεοῦ, ἢ ἐν τίνι αὐτὴν παραβολῇ θῶμεν; («em que parábola a apresentaremos?», dativo interrogativo τίνι + dativo 1.ª παραβολῇ) e responde com a imagem de um grão de mostarda (ὡς κόκκῳ σινάπεως, dativo de comparação após ὡς): semeado (ὅταν σπαρῇ ἐπὶ τῆς γῆς), é μικρότερον ὂν πάντων τῶν σπερμάτων τῶν ἐπὶ τῆς γῆς (predicado neutro singular comparativo + particípio de εἰμί + genitivo plural de sementes, retomando σπέρμα de 2.1); depois cresce e γίνεται μεῖζον πάντων τῶν λαχάνων, produz κλάδους μεγάλους (ac. pl. de κλάδος + ac. pl. 2–1–2 de μέγας) de modo que τὰ πετεινὰ τοῦ οὐρανοῦ (adjetivo/substantivo neutro plural substantivado: «as aves do céu») podem abrigar-se ὑπὸ τὴν σκιὰν αὐτοῦ (ὑπό + ac. sg. fem.: «debaixo da sua sombra», espiral de 1.4).',
+          examples: [
+            { greek: 'ὑμεῖς ἐκ τοῦ θεοῦ ἐστε, τεκνία, καὶ νενικήκατε αὐτούς', sourceKind: 'nt', ref: '1 Jo 4:4a', verseId: '1JN.4.4', focus: 'Pronome pl. em relevo + procedência ἐκ + gen. + voc. τεκνία + perfeito', note: '«Vós sois de Deus, filhinhos, e venceste-los».' },
+            { greek: 'ἢ ἐν τίνι αὐτὴν παραβολῇ θῶμεν;', sourceKind: 'nt', ref: 'Mc 4:30b', verseId: 'MRK.4.30', focus: 'ἐν + dat. interrogativo τίνι + αὐτήν ac. retomando βασιλείαν + dat. παραβολῇ', note: '«ou com que parábola a apresentaremos?».' },
+            { greek: 'μικρότερον ὂν πάντων τῶν σπερμάτων τῶν ἐπὶ τῆς γῆς', sourceKind: 'nt', ref: 'Mc 4:31b', verseId: 'MRK.4.31', focus: 'Neutro comparativo predicativo + ὄν + gen. pl. σπερμάτων + artigo substantivador τῶν ἐπί', note: '«sendo menor do que todas as sementes que há sobre a terra».' },
+          ],
+        },
+      ],
+      traps: [
+        {
+          id: 't1-pas-tau',
+          competencyId: 'gr102.morph.comparison',
+          wrong: 'Declinar πᾶς como se o tema fosse πασ- em todos os géneros: *πᾶσος* no gen. masc. ou *πάντεσιν* no dativo plural.',
+          right: 'Masc./neutro têm tema παντ-: παντός · παντί · πάντες · πάντων · πᾶσι(ν) · πάντας; só o feminino usa πασ- (πᾶσα, πάσης, πάσῃ).',
+          why: 'O grupo ντ cai diante de σ no nom. sg. masc. (πᾶς) e no dat. pl. (πᾶσιν), mas permanece antes de -ος e -ων.',
+          coachScript: 'Leia παντός (At 6:5; Mc 5:5) → παντί (1 Jo 4:1) → πάντων (Mc 4:31) → πᾶσιν (Mt 5:15) e peça que localize τ em três formas e a sua queda na quarta.',
+        },
+        {
+          id: 't2-polys-megas-sg',
+          competencyId: 'gr102.morph.comparison',
+          wrong: 'Generalizar o tema oblíquo para o singular inteiro: *πολλός*, *πολλόν* (nom. neutro), *μεγαλός*, *πολυοῦ*.',
+          right: 'Só n./ac. sg. masc./neutro são próprios: πολύς · πολύν · πολύ e μέγας · μέγαν · μέγα; gen./dat. e todo o plural usam πολλ- e μεγαλ- (πολλοῦ/πολλῷ; μεγάλου/μεγάλῳ).',
+          why: 'Trata-se de mescla de dois padrões históricos, não de um tema único regular.',
+          coachScript: 'Cubra a tabela deixando visíveis apenas as quatro primeiras linhas: aluno preenche Jo 6:10 χόρτος πολύς, Jo 15:5 καρπὸν πολύν, Mt 5:35 μεγάλου βασιλέως e Lc 4:38 πυρετῷ μεγάλῳ.',
+        },
+        {
+          id: 't3-meizon-genero',
+          competencyId: 'gr102.morph.comparison',
+          wrong: 'Em Jo 15:13 μείζονα ταύτης ἀγάπην, ler μείζονα como neutro plural por causa de -α, ou exigir *μείζονην* para rimar com ἀγάπην.',
+          right: 'Aqui μείζονα é acusativo singular feminino do comparativo de 3.ª μείζων (tema μειζον- + -α), concordando com ἀγάπην; ταύτης é genitivo de comparação.',
+          why: 'Em comparativos de 3.ª m./f. o acusativo singular acaba em -α; o contexto ἀγάπην (ac. fem. sg.) e ταύτης (gen. fem. sg.) fixa a análise.',
+          coachScript: 'Escreva por cima: μείζονα [ac. fem. sg.] ταύτης [gen. fem. sg. de comparação] ἀγάπην [ac. fem. sg.] e contraste com Jo 5:20 / Lc 12:18.',
+        },
+        {
+          id: 't4-e-vs-gen',
+          competencyId: 'gr102.morph.comparison',
+          wrong: 'Misturar as duas construções: pôr genitivo depois de ἤ (*μείζων … ἢ τοῦ ἐν τῷ κόσμῳ*) ou acusativo depois de comparativo sem ἤ.',
+          right: 'Com ἤ repete-se o caso paralelo (μείζων … ὁ ἐν ὑμῖν ἢ ὁ ἐν τῷ κόσμῳ); sem ἤ usa-se genitivo de comparação (μείζονα ταύτης; μεῖζον πάντων τῶν λαχάνων).',
+          why: 'ἤ coordena termos sintaticamente equivalentes; o genitivo de comparação é regido diretamente pelo adjetivo comparativo.',
+          coachScript: 'Dê dois espaços em branco: μείζων ἐστὶν ὁ ἐν ὑμῖν ἢ ___ (1 Jo 4:4) e μείζω ___ ὄψῃ (Jo 1:50). Só depois mostre ὁ ἐν τῷ κόσμῳ e τούτων.',
+        },
+        {
+          id: 't5-pas-posicao',
+          competencyId: 'gr102.syntax.attr_pred',
+          wrong: 'Traduzir πᾶν πνεῦμα (1 Jo 4:2) e πᾶσα ἡ χώρα (Mc 1:5) sempre como «o espírito inteiro» / «a região inteira», ignorando artigo e posição.',
+          right: 'Sem artigo, πᾶν πνεῦμα = «todo o espírito / qualquer espírito que…»; fora do eixo artigo–nome, πᾶσα ἡ χώρα / οἱ Ἱεροσολυμῖται πάντες = «toda a região / todos os…».',
+          why: 'A presença do artigo e a posição de πᾶς distinguem quantificação distributiva/universal de totalidade de um referente definido.',
+          coachScript: 'Compare três colunas: πᾶν πνεῦμα (1 Jo 4:2) | πᾶσα ἡ χώρα (Mc 1:5) | παντὸς τοῦ πλήθους (At 6:5). Peça uma tradução diferente para cada coluna.',
+        },
+        {
+          id: 't6-superlativo-absoluto',
+          competencyId: 'gr102.clause.core',
+          wrong: 'Ler todo superlativo em -τατος como «o mais X de todos os tempos» e sobrecarregar teologicamente frases como ὁ πλεῖστος ὄχλος.',
+          right: 'Distinguir superlativo relativo/partitivo («a maior parte da multidão» Mt 21:8; «a maioria dos milagres» Mt 11:20) de valor intensivo/extremo (ἐλάχιστος vs. μέγας em Mt 5:19).',
+          why: 'Em Koiné o grau superlativo muitas vezes marca proporção dentro de um grupo, intensidade elevada ou limite extremo.',
+          coachScript: 'Peça duas traduções possíveis para ἐλάχιστος / πλεῖστος e depois use artigo + substantivo e contraste com μέγας em Mt 5:19 para decidir.',
+        },
+      ],
+    },
+
+    voz_alta: {
+      instructionsPt:
+        'Nos pares de πᾶς faça ouvir a queda de ντ diante de ς (πᾶς, πᾶσιν) contra a preservação de τ em παντός / πάντων; distinga μείζω [ei-zô] final de μείζονα; una τούτων / ταύτης / μου à cola comparativa.',
+      items: [
+        { id: 'ra1', greek: 'πᾶς · παντός · παντί · πάντα · πάντες · πάντων · πᾶσιν · πάντας', sourceKind: 'paradigm', focus: 'Tema παντ- e queda de ντ diante de σ', competencyId: 'gr102.morph.comparison', echoTip: 'πᾶς · παν-τός · παν-τί · πάν-τα | πάν-τες · πάν-των · πᾶ-σιν · πάν-τας.' },
+        { id: 'ra2', greek: 'πᾶσα · πάσης · πάσῃ · πᾶσαν · πᾶσαι · πασῶν · πάσαις · πάσας', sourceKind: 'paradigm', focus: 'Feminino de α pura após σ', competencyId: 'gr102.morph.comparison', echoTip: 'πᾶ-σα · πά-σης · πά-σῃ · πᾶ-σαν | πᾶ-σαι · πα-σῶν · πά-σαις · πά-σας.' },
+        { id: 'ra3', greek: 'πολύς · πολλοῦ · πολλῷ · πολύν · πολλή · πολλῆς · πολλῇ · πολλήν · πολύ', sourceKind: 'paradigm', focus: 'Células 3.ª (πολύς/πολύν/πολύ) vs. tema πολλ-', competencyId: 'gr102.morph.comparison', echoTip: 'πο-λύς · πολ-λοῦ · πολ-λῷ · πο-λύν | πολ-λή · πολ-λῆς · πολ-λῇ · πολ-λήν · πο-λύ.' },
+        { id: 'ra4', greek: 'μέγας · μεγάλου · μεγάλῳ · μέγαν · μεγάλη · μεγάλης · μεγάλῃ · μεγάλην · μέγα · μεγάλους', sourceKind: 'paradigm', focus: 'Células 3.ª de μέγας vs. tema μεγαλ- 2–1–2', competencyId: 'gr102.morph.comparison', echoTip: 'μέ-γας · με-γά-λου · με-γά-λῳ · μέ-γαν | με-γά-λη · με-γά-λην · μέ-γα · με-γά-λους.' },
+        { id: 'ra5', greek: 'μείζων · μείζονος · μείζονι · μείζονα · μεῖζον · μείζονες · μειζόνων · μείζω · μείζονας', sourceKind: 'paradigm', focus: 'Comparativo de 3.ª em -ων / -ον (tema μειζον-)', competencyId: 'gr102.morph.comparison', echoTip: 'μεί-ζων · μεί-ζο-νος · μεί-ζο-να (m./f. sg.) · μεῖ-ζον (n. sg.) · μεί-ζω (n. pl.).' },
+        { id: 'ra6', greek: 'μείζονα ταύτης ἀγάπην οὐδεὶς ἔχει, ἵνα τις τὴν ψυχὴν αὐτοῦ θῇ ὑπὲρ τῶν φίλων αὐτοῦ.', sourceKind: 'nt', ref: 'Jo 15:13', verseId: 'JHN.15.13', focus: 'Grupo inicial objeto + genitivo de comparação + oração ἵνα com τις enclítico', competencyId: 'gr102.clause.core', echoTip: 'μεί-ζο-να ταύ-της ἀ-γά-πην | οὐ-δεὶς ἔ-χει, || ἵ-να τις τὴν ψυ-χὴν αὐ-τοῦ θῇ | ὑ-πὲρ τῶν φί-λων αὐ-τοῦ.' },
+        { id: 'ra7', greek: 'ὑμεῖς ἐκ τοῦ θεοῦ ἐστε, τεκνία, καὶ νενικήκατε αὐτούς, ὅτι μείζων ἐστὶν ὁ ἐν ὑμῖν ἢ ὁ ἐν τῷ κόσμῳ·', sourceKind: 'nt', ref: '1 Jo 4:4', verseId: '1JN.4.4', focus: 'Realce de ὑμεῖς e paralelismo rítmico ὁ ἐν ὑμῖν / ὁ ἐν τῷ κόσμῳ', competencyId: 'gr102.clause.core', echoTip: 'ὑ-μεῖς ἐκ τοῦ θε-οῦ ἐσ-τε, τεκ-νί-α, | καὶ νε-νι-κή-κα-τε αὐ-τούς, || ὅ-τι μεί-ζων ἐσ-τὶν | ὁ ἐν ὑ-μῖν ἢ ὁ ἐν τῷ κός-μῳ.' },
+      ],
+    },
+
+    lexico: {
+      band: 'Ano 1 · Faixa ≥46× (15 lemas novos entre 46× e 1.244×)',
+      items: [
+        { strongs: 'G3956', lemma: 'πᾶς', freqNT: 1244, glossPt: 'todo, inteiro; cada, qualquer; no pl. todos', posPt: 'Adjetivo 3.ª/1.ª (πᾶς, πᾶσα, πᾶν; tema παντ-)', phoneticNote: 'πᾶς · παν-τός · παν-τί · πᾶ-σι(ν) (ν τ cai diante de σ); fem. πᾶ-σα · πά-σης.', exampleRef: '1 Jo 4:1–2 · Mc 4:31 · At 6:5', exampleGreek: 'παντὶ · πᾶν · πάντων · παντὸς', competencyId: 'gr102.morph.comparison' },
+        { strongs: 'G4183', lemma: 'πολύς', freqNT: 415, glossPt: 'muito, grande em quantidade; pl. muitos; (comp.) mais', posPt: 'Adjetivo misto 3.ª + 2–1–2 (πολύς, πολλή, πολύ)', phoneticNote: 'πο-λύς · πο-λύν (Jo 15:5) · πο-λύ; oblíquos πολ-λοῦ · πολ-λῷ (Mt 6:30); comp. πλεῖ-ον (G4183 …C).', exampleRef: '1 Jo 4:1 · Jo 15:5 · Mt 6:25,30', exampleGreek: 'πολλοὶ · πολύν · πλεῖόν · πολλῷ', competencyId: 'gr102.morph.comparison' },
+        { strongs: 'G3173', lemma: 'μέγας', freqNT: 240, glossPt: 'grande; importante; (comp.) maior', posPt: 'Adjetivo misto 3.ª + 2–1–2 (μέγας, μεγάλη, μέγα)', phoneticNote: 'μέ-γας · μέ-γαν · μέ-γα; oblíquos με-γά-λου (Mt 5:35) · με-γά-λῳ; comp. μεί-ζων / μεῖ-ζον (G3173 …C).', exampleRef: 'Mt 5:35 · Mc 4:32 · 1 Jo 4:4', exampleGreek: 'μεγάλου · μεγάλους · μείζων · μεῖζον', competencyId: 'gr102.morph.comparison' },
+        { strongs: 'G3398', lemma: 'μικρός', freqNT: 46, glossPt: 'pequeno; breve; pouco importante; (comp.) menor', posPt: 'Adjetivo 2–1–2 (μικρός, μικρά, μικρόν)', phoneticNote: 'μι-κρός · comp. μι-κρό-τε-ρος / μι-κρό-τε-ρον (Mc 4:31, sufixo C).', exampleRef: 'Mc 4:31 · Mt 11:11 · Jo 16:16', exampleGreek: 'μικρότερον · μικρότερος · μικρὸν', competencyId: 'gr102.morph.comparison' },
+        { strongs: 'G3123', lemma: 'μᾶλλον', freqNT: 81, glossPt: 'mais, em maior grau; antes, preferentemente', posPt: 'Advérbio comparativo', phoneticNote: 'μᾶλ-λον (2 sílabas, λλ geminada); frequente em πολλῷ μᾶλλον («muito mais»).', exampleRef: 'Mt 6:26,30 · Jo 4:41 (com πολλῷ)', exampleGreek: 'μᾶλλον', competencyId: 'gr102.morph.comparison' },
+        { strongs: 'G4413', lemma: 'πρῶτος', freqNT: 154, glossPt: 'primeiro; principal; antes (ac. neutro adverbial)', posPt: 'Adjetivo 2–1–2 de extremo (πρῶτος, πρώτη, πρῶτον)', phoneticNote: 'πρῶ-τος · πρώ-τη · πρώ-τῃ · πρῶ-τον; contraste polar com ἔσ-χα-τος (Mt 19:30).', exampleRef: 'Mt 19:30 · Jo 1:15 · Jo 2:10', exampleGreek: 'πρῶτοι · πρῶτον · πρῶτός', competencyId: 'gr102.morph.comparison' },
+        { strongs: 'G2078', lemma: 'ἔσχατος', freqNT: 52, glossPt: 'último, final; extremo', posPt: 'Adjetivo 2–1–2 de extremo (ἔσχατος, -η, -ον)', phoneticNote: 'ἔσ-χα-τος · ἐ-σχά-τῃ (Jo 7:37) · ἔσ-χα-τοι (Mt 19:30).', exampleRef: 'Mt 19:30 · Jo 7:37', exampleGreek: 'ἔσχατοι · ἐσχάτῃ', competencyId: 'gr102.morph.comparison' },
+        { strongs: 'G5590', lemma: 'ψυχή', freqNT: 102, glossPt: 'vida, alma, pessoa interior; ser vivo', posPt: 'Substantivo fem. 1.ª decl. (η contínua)', phoneticNote: 'ψυ-χή · gen. ψυ-χῆς · dat. ψυ-χῇ · ac. ψυ-χήν (Jo 15:13; Mt 6:25).', exampleRef: 'Jo 15:13 · Mt 6:25', exampleGreek: 'ψυχὴν · ψυχὴ · ψυχῇ', competencyId: 'gr102.lex.fellowship_kingdom' },
+        { strongs: 'G3850', lemma: 'παραβολή', freqNT: 50, glossPt: 'parábola, comparação narrativa; provérbio figurado', posPt: 'Substantivo fem. 1.ª decl. (η contínua)', phoneticNote: 'πα-ρα-βο-λή (4) · dat. πα-ρα-βο-λῇ (Mc 4:30) · pl. dat. παραβολαῖς (Mt 13:3).', exampleRef: 'Mc 4:30 · Mt 13:3', exampleGreek: 'παραβολῇ · παραβολαῖς · παραβολὴν', competencyId: 'gr102.lex.fellowship_kingdom' },
+        { strongs: 'G5087', lemma: 'τίθημι', freqNT: 100, glossPt: 'pôr, colocar; dispor; entregar (a vida)', posPt: 'Verbo em -μι', phoneticNote: 'τί-θη-μι · subj. aor. θῇ (Jo 15:13) / θῶ-μεν (Mc 4:30) · pres. τί-θη-σιν (Jo 2:10).', exampleRef: 'Jo 15:13 · Mc 4:30 · Jo 2:10', exampleGreek: 'θῇ · θῶμεν · τίθησιν', competencyId: 'gr102.lex.fellowship_kingdom' },
+        { strongs: 'G1343', lemma: 'δικαιοσύνη', freqNT: 91, glossPt: 'justiça, retidão', posPt: 'Substantivo fem. 1.ª decl. (η contínua)', phoneticNote: 'δι-και-ο-σύ-νη (5) · nom. sg. sujeito em Mt 5:20 · gen. δικαιοσύνης.', exampleRef: 'Mt 5:20 · Mt 5:10', exampleGreek: 'δικαιοσύνη · δικαιοσύνης', competencyId: 'gr102.lex.fellowship_kingdom' },
+        { strongs: 'G5330', lemma: 'Φαρισαῖος', freqNT: 96, glossPt: 'fariseu', posPt: 'Substantivo masc. 2.ª decl.', phoneticNote: 'Φα-ρι-σαῖ-ος · gen. pl. Φα-ρι-σαί-ων (Mt 5:20; Jo 3:1) · voc. Φαρισαῖε.', exampleRef: 'Mt 5:20 · Jo 3:1', exampleGreek: 'Φαρισαίων · Φαρισαῖοι', competencyId: 'gr102.lex.fellowship_kingdom' },
+        { strongs: 'G2041', lemma: 'ἔργον', freqNT: 169, glossPt: 'obra, feito, ação; tarefa', posPt: 'Substantivo neutro 2.ª decl.', phoneticNote: 'ἔρ-γον · pl. n./ac. ἔρ-γα (Mt 5:16) · gen. pl. ἔρ-γων · dat. pl. ἔρ-γοις.', exampleRef: 'Mt 5:16 · Jo 10:33', exampleGreek: 'ἔργα · ἔργον · ἔργου', competencyId: 'gr102.lex.fellowship_kingdom' },
+        { strongs: 'G1410', lemma: 'δύναμαι', freqNT: 209, glossPt: 'poder, ser capaz de, ter força/meios para', posPt: 'Verbo deponente médio-passivo', phoneticNote: 'δύ-να-μαι · δύ-να-ται (Mt 5:14) · δύ-να-σθε (Jo 15:5) · inf. δύ-να-σθαι (Mc 4:32).', exampleRef: 'Mt 5:14 · Jo 15:5 · Mc 4:32', exampleGreek: 'δύναται · δύνασθε · δύνασθαι', competencyId: 'gr102.lex.fellowship_kingdom' },
+        { strongs: 'G191', lemma: 'ἀκούω', freqNT: 427, glossPt: 'ouvir, escutar; dar ouvidos a, atender', posPt: 'Verbo (com gen. da pessoa ou ac. do conteúdo)', phoneticNote: 'ἀ-κού-ω · ἀ-κού-ει ἡ-μῶν (1 Jo 4:6) · perf. ἀ-κη-κό-α-μεν (1 Jo 1:1) · ἀ-κη-κό-α-τε (1 Jo 4:3).', exampleRef: '1 Jo 4:5–6 · 1 Jo 2:7', exampleGreek: 'ἀκούει · ἠκούσατε · ἀκηκόατε', competencyId: 'gr102.lex.fellowship_kingdom' },
+      ],
+    },
+
+    analise: {
+      items: [
+        {
+          id: 'p1-panti', surface: 'παντὶ', sourceKind: 'nt', ref: '1 Jo 4:1a', strongs: 'G3956', morphCode: 'A-DSN', kind: 'morphological',
+          promptPt: 'Em μὴ παντὶ πνεύματι πιστεύετε (1 Jo 4:1), decomponha παντὶ e explique a ausência de artigo.', competencyId: 'gr102.morph.comparison', trapId: 't1-pas-tau',
+          segments: [
+            { text: 'παν', role: 'Tema παντ- sem τ visível', explanation: 'Masc./neutro de πᾶς conserva παντ- no genitivo παντός; aqui não há σ, mas apenas justaposição de τ e ι.' },
+            { text: 'τὶ', role: 'τ do tema + desinência dat. sg. -ι com grave', explanation: 'Dativo singular neutro concordando com πνεύματι; sem artigo: «a todo o espírito / a qualquer espírito».' },
+          ],
+          question: 'Como se lê μὴ παντὶ πνεύματι πιστεύετε?',
+          options: ['Dat. sg. neutro παντί + πνεύματι sem artigo: «não creiais indiscriminadamente em todo espírito»', 'Gen. pl.: «de todos os espíritos»', 'Ac. pl. objeto de πιστεύετε', '«Não creiais no Espírito inteiro»'],
+          correctIndex: 0,
+          answerSummaryPt: 'παντ-ί = dat. sg. neutro de πᾶς concordando com πνεύματι (dat. de complemento de πιστεύω).',
+        },
+        {
+          id: 'p2-pan', surface: 'πᾶν', sourceKind: 'nt', ref: '1 Jo 4:2b', strongs: 'G3956', morphCode: 'A-NSN', kind: 'morphological',
+          promptPt: 'Em πᾶν πνεῦμα ὃ ὁμολογεῖ … (1 Jo 4:2) e πᾶν πνεῦμα ὃ μὴ ὁμολογεῖ … (4:3), decomponha πᾶν.', competencyId: 'gr102.syntax.attr_pred', trapId: 't5-pas-posicao',
+          segments: [
+            { text: 'πᾶ', role: 'Núcleo vocálico com circunflexo', explanation: 'Alongamento do tema παν- no neutro singular.' },
+            { text: 'ν', role: 'Nasal final do tema reduzido', explanation: 'Nominativo singular neutro concordando com πνεῦμα (sujeito de ἐστίν); segue relativo neutro ὃ sujeito de ὁμολογεῖ.' },
+          ],
+          question: 'Qual diferença há entre πᾶν πνεῦμα e τὸ πᾶν πνεῦμα?',
+          options: ['Nenhuma', 'πᾶν πνεῦμα sem artigo quantifica «todo o espírito que / qualquer espírito que»; com artigo e posição diferente ler-se-ia um referente definido', 'πᾶν é sempre plural', 'πνεῦμα é feminino'],
+          correctIndex: 1,
+          answerSummaryPt: 'πᾶν πνεῦμα (n. sg. neutro sem artigo) = «todo o espírito que…», não «o espírito inteiro».',
+        },
+        {
+          id: 'p3-pantos', surface: 'παντὸς', sourceKind: 'nt', ref: 'At 6:5a', strongs: 'G3956', morphCode: 'A-GSN', kind: 'morphological',
+          promptPt: 'Em ἐνώπιον παντὸς τοῦ πλήθους (At 6:5) e διὰ παντός (Mc 5:5), decomponha παντός e revele o tema.', competencyId: 'gr102.morph.comparison', trapId: 't1-pas-tau',
+          segments: [
+            { text: 'παν', role: '1.ª sílaba fechada', explanation: 'π + α + ν do tema παντ-.' },
+            { text: 'τὸς', role: 'τ do tema + -ος gen. sg. com grave', explanation: 'Revela o τ oculto em πᾶς: genitivo singular neutro em At 6:5 concordando com τοῦ πλήθους (neutro -ος/-ους); em Mc 5:5 διὰ παντός = «continuamente».' },
+          ],
+          question: 'O que παντὸς τοῦ πλήθους prova sobre πᾶς?',
+          options: ['Que o tema masc./neutro é παντ- (παντ-ός), não πασ-', 'Que πλῆθος é masculino de 2.ª', 'Que παντός é dativo plural', 'Que ἐνώπιον rege acusativo'],
+          correctIndex: 0,
+          answerSummaryPt: 'παντ-ός = gen. sg. neutro: revela o tema παντ- e concorda com τοῦ πλήθους.',
+        },
+        {
+          id: 'p4-polyn', surface: 'πολύν', sourceKind: 'nt', ref: 'Jo 15:5b', strongs: 'G4183', morphCode: 'A-ASM', kind: 'morphological',
+          promptPt: 'Em οὗτος φέρει καρπὸν πολύν (Jo 15:5) e γῆν πολλήν (Mt 13:5), decomponha πολύν e contraste com πολλοῦ.', competencyId: 'gr102.morph.comparison', trapId: 't2-polys-megas-sg',
+          segments: [
+            { text: 'πο', role: '1.ª sílaba do caule próprio πολυ-', explanation: 'Forma curta usada apenas em n./ac. sg. masc./neutro de πολύς.' },
+            { text: 'λύ', role: '2.ª sílaba tónica', explanation: 'Núcleo υ tónico sem duplicação de λ.' },
+            { text: 'ν', role: 'Desinência ac. sg. masc. -ν', explanation: 'Concorda com καρπόν («muito fruto»); genitivo sg. masc. seria πολλοῦ e ac. fem. sg. πολλήν (Mt 13:5).' },
+          ],
+          question: 'Qual par preenche corretamente: ac. sg. masc. ___ · gen. sg. masc. ___?',
+          options: ['πολλόν · πολυοῦ', 'πολύν · πολλοῦ', 'πολύ · πολλοῖς', 'πολλήν · πολύν'],
+          correctIndex: 1,
+          answerSummaryPt: 'Ac. sg. masc. καρπὸν πολύν (forma própria); gen. sg. masc. πολλοῦ (já 2–1–2).',
+        },
+        {
+          id: 'p5-polloi', surface: 'πολλοὶ', sourceKind: 'nt', ref: '1 Jo 4:1b', strongs: 'G4183', morphCode: 'A-NPM', kind: 'morphological',
+          promptPt: 'Em πολλοὶ ψευδοπροφῆται ἐξεληλύθασιν (1 Jo 4:1), decomponha πολλοὶ e verifique a concordância.', competencyId: 'gr102.morph.adjectives',
+          segments: [
+            { text: 'πολ', role: 'Início do tema pleno πολλ-', explanation: 'No plural já não há célula especial de 3.ª.' },
+            { text: 'λοὶ', role: '2.º λ + desinência nom. pl. masc. -οι', explanation: 'Nominativo plural masculino concordando com ψευδοπροφῆται (1.ª masc. em -της: nom. pl. -αι): «muitos falsos profetas».' },
+          ],
+          question: 'Por que πολλοὶ ψευδοπροφῆται é gramatical apesar de -οί ≠ -αῖ?',
+          options: ['Porque ambos são nom. pl. masc., um 2–1–2 (-οί) e outro 1.ª masc. em -της (-αῖ)', 'Porque ψευδοπροφῆται é neutro', 'Não é gramatical', 'Porque -αῖ é dativo'],
+          correctIndex: 0,
+          answerSummaryPt: 'πολλ-οί (2–1–2) + ψευδοπροφῆτ-αι (1.ª masc.) = mesmo G·N·C: nom. pl. masc.',
+        },
+        {
+          id: 'p6-megalou', surface: 'μεγάλου', sourceKind: 'nt', ref: 'Mt 5:35b', strongs: 'G3173', morphCode: 'A-GSM', kind: 'morphological',
+          promptPt: 'Espiral 2.2: em τοῦ μεγάλου βασιλέως (Mt 5:35), decomponha μεγάλου e contraste com μέγας / μέγαν.', competencyId: 'gr102.morph.comparison', trapId: 't2-polys-megas-sg',
+          segments: [
+            { text: 'με', role: '1.ª sílaba sem acento', explanation: 'Início do tema oblíquo μεγαλ-.' },
+            { text: 'γά', role: '2.ª sílaba tónica', explanation: 'Núcleo α tónico antes de λ.' },
+            { text: 'λου', role: 'λ do tema + desinência gen. sg. -ου', explanation: 'Genitivo singular masculino/neutro já no padrão 2–1–2 (como dat. μεγάλῳ em Lc 4:38); nom. sg. masc. é μέγας (Mt 5:19).' },
+          ],
+          question: 'Onde μέγας usa forma própria de 3.ª e onde usa μεγαλ-?',
+          options: ['3.ª em n./ac. sg. masc./neutro (μέγας · μέγαν · μέγα); μεγαλ- em gen./dat. sg. e em todo o plural (μεγάλου, μεγάλῳ, μεγάλους)', 'Sempre 3.ª', 'Sempre 2–1–2', 'μεγάλου é dativo plural'],
+          correctIndex: 0,
+          answerSummaryPt: 'μέγας → ac. sg. μέγαν / neutro μέγα; gen. sg. μεγάλου · dat. μεγάλῳ · ac. pl. μεγάλους (Mc 4:32).',
+        },
+        {
+          id: 'p7-megalous', surface: 'μεγάλους', sourceKind: 'nt', ref: 'Mc 4:32b', strongs: 'G3173', morphCode: 'A-APM', kind: 'morphological',
+          promptPt: 'Em ποιεῖ κλάδους μεγάλους (Mc 4:32) e ἰχθύων μεγάλων (Jo 21:11), decomponha μεγάλους.', competencyId: 'gr102.morph.adjectives',
+          segments: [
+            { text: 'με', role: '1.ª sílaba', explanation: 'Início de μεγαλ-.' },
+            { text: 'γά', role: 'Sílaba tónica', explanation: 'Acento na penúltima antes de -ους / -ων.' },
+            { text: 'λους', role: 'λ do tema + ac. pl. masc. -ους', explanation: 'Acusativo plural masculino concordando com κλάδους (2.ª masc.): objeto de ποιεῖ («produz grandes ramos»).' },
+          ],
+          question: 'Em ποιεῖ κλάδους μεγάλους, qual é a função do par?',
+          options: ['Objeto acusativo plural masculino de ποιεῖ', 'Sujeito nominativo', 'Genitivo absoluto', 'Vocativo'],
+          correctIndex: 0,
+          answerSummaryPt: 'κλάδους (2.ª) + μεγάλους (tema μεγαλ- 2–1–2) = ac. pl. masc. objeto.',
+        },
+        {
+          id: 'p8-meizon-nom', surface: 'μείζων', sourceKind: 'nt', ref: '1 Jo 4:4b', strongs: 'G3173', morphCode: 'A-NSMC', kind: 'morphological',
+          promptPt: 'Em μείζων ἐστὶν ὁ ἐν ὑμῖν ἢ ὁ ἐν τῷ κόσμῳ (1 Jo 4:4), decomponha μείζων e explique a tag A-NSMC.', competencyId: 'gr102.morph.comparison', trapId: 't4-e-vs-gen',
+          segments: [
+            { text: 'μεί', role: '1.ª sílaba tónica com ditongo ει', explanation: 'Início do comparativo supletivo de μέγας (G3173).' },
+            { text: 'ζων', role: 'ζ + desinência nom. sg. m./f. -ων', explanation: 'Nominativo singular masculino predicativo com ἐστίν; o C final de A-NSMC marca grau comparativo.' },
+          ],
+          question: 'Em 1 Jo 4:4, o que vem depois de ἤ e porquê?',
+          options: ['Genitivo τοῦ κόσμου obrigatório', 'Nominativo singular masculino ὁ ἐν τῷ κόσμῳ, paralelo a ὁ ἐν ὑμῖν, porque ἤ liga termos no mesmo caso', 'Acusativo τὸν κόσμον', 'Dativo τῷ κόσμῳ dependente de μείζων'],
+          correctIndex: 1,
+          answerSummaryPt: 'μείζων (A-NSMC de G3173) + ἤ + mesmo caso: ὁ ἐν ὑμῖν (nom.) ἢ ὁ ἐν τῷ κόσμῳ (nom.).',
+        },
+        {
+          id: 'p9-meizona', surface: 'μείζονα', sourceKind: 'nt', ref: 'Jo 15:13a', strongs: 'G3173', morphCode: 'A-ASFC', kind: 'morphological',
+          promptPt: 'Em μείζονα ταύτης ἀγάπην οὐδεὶς ἔχει (Jo 15:13), decomponha μείζονα sem o tomar por neutro plural.', competencyId: 'gr102.morph.comparison', trapId: 't3-meizon-genero',
+          segments: [
+            { text: 'μεί', role: '1.ª sílaba tónica', explanation: 'Núcleo ει do tema μειζον-.' },
+            { text: 'ζο', role: '2.ª sílaba do tema μειζον-', explanation: 'Parte medial visível antes de ν + desinência.' },
+            { text: 'να', role: 'ν do tema + -α ac. sg. m./f. de 3.ª', explanation: 'Aqui acusativo singular feminino (A-ASFC) concordando com ἀγάπην; ταύτης é genitivo de comparação («do que este»).' },
+          ],
+          question: 'Por que μείζονα é ac. fem. sg. em Jo 15:13?',
+          options: ['Porque concorda com ἀγάπην (ac. fem. sg.) e modifica o objeto de ἔχει; ταύτης marca o termo comparado', 'Porque toda forma em -α é neutro pl.', 'Porque ταύτης é acusativo', 'Porque οὐδείς é feminino'],
+          correctIndex: 0,
+          answerSummaryPt: 'μειζον-α = ac. sg. fem. comparativo com ἀγάπην; ταύτης = gen. sg. fem. de comparação.',
+        },
+        {
+          id: 'p10-meizon-neut', surface: 'μεῖζον', sourceKind: 'nt', ref: 'Mc 4:32b', strongs: 'G3173', morphCode: 'A-NSNC', kind: 'morphological',
+          promptPt: 'Em γίνεται μεῖζον πάντων τῶν λαχάνων (Mc 4:32; cf. Mt 12:6), decomponha μεῖζον.', competencyId: 'gr102.morph.comparison', trapId: 't4-e-vs-gen',
+          segments: [
+            { text: 'μεῖ', role: 'Sílaba tónica com circunflexo', explanation: 'Ditongo ει acentuado no neutro singular.' },
+            { text: 'ζον', role: 'ζον do tema sem desinência adicional', explanation: 'Nominativo/acusativo singular neutro comparativo (A-NSNC) como predicado de γίνεται; πάντων τῶν λαχάνων é gen. pl. de comparação sem ἤ.' },
+          ],
+          question: 'Qual é a função de πάντων τῶν λαχάνων?',
+          options: ['Sujeito de γίνεται', 'Genitivo plural de comparação («maior do que todas as hortaliças»)', 'Objeto acusativo', 'Dativo de meio'],
+          correctIndex: 1,
+          answerSummaryPt: 'μεῖζον (predicado neutro comparativo) + gen. pl. πάντων τῶν λαχάνων sem ἤ.',
+        },
+        {
+          id: 'p11-meizo-pl', surface: 'μείζω', sourceKind: 'nt', ref: 'Jo 1:50b', strongs: 'G3173', morphCode: 'A-APNC', kind: 'morphological',
+          promptPt: 'Espiral de 1.4: em μείζω τούτων ὄψῃ (Jo 1:50), decomponha μείζω e ligue-o a τούτων.', competencyId: 'gr102.morph.comparison',
+          segments: [
+            { text: 'μεί', role: 'Sílaba tónica', explanation: 'Tema μειζον- no plural neutro contraído/alternante.' },
+            { text: 'ζω', role: 'Plural neutro n./ac. comparativo -ω', explanation: 'Objeto acusativo plural neutro («coisas maiores», A-APNC) de ὄψῃ; τούτων é gen. pl. neutro de comparação («do que estas»).' },
+          ],
+          question: 'Como se analisa μείζω τούτων ὄψῃ?',
+          options: ['μείζω = ac. pl. neutro comparativo objeto de ὄψῃ + τούτων gen. pl. de comparação: «verás coisas maiores do que estas»', 'μείζω = verbo 1.ª sg.', 'τούτων = nominativo sg.', 'ὄψῃ = adjetivo'],
+          correctIndex: 0,
+          answerSummaryPt: 'μείζω (A-APNC) + gen. pl. τούτων + verbo fut. médio ὄψῃ: «verás coisas maiores do que estas».',
+        },
+        {
+          id: 'p12-pleion', surface: 'πλεῖόν', sourceKind: 'nt', ref: 'Mt 6:25c', strongs: 'G4183', morphCode: 'A-NSNC', kind: 'morphological',
+          promptPt: 'Em ἡ ψυχὴ πλεῖόν ἐστι τῆς τροφῆς (Mt 6:25) e πλεῖον τῶν γραμματέων (Mt 5:20), decomponha πλεῖόν e explique o circunflexo.', competencyId: 'gr102.morph.comparison',
+          segments: [
+            { text: 'πλεῖ', role: 'Sílaba tónica com circunflexo', explanation: 'πλεῖον oxítono recebe circunflexo diante do enclítico ἐστι em Mt 6:25 (regra de oxítono + enclítico).' },
+            { text: 'όν', role: 'Neutro sg. comparativo + agudo projetado (fonte do circunflexo)', explanation: 'Superfície πλεῖόν (A-NSNC) predicado neutro com ἐστι; τῆς τροφῆς e τοῦ ἐνδύματος são genitivos de comparação sob G4183.' },
+          ],
+          question: 'O que explica a grafia πλεῖόν ἐστι e o caso de τῆς τροφῆς?',
+          options: ['Enclítico ἐστι transforma o agudo final em circunflexo (πλεῖόν); sem ἤ, o comparativo rege genitivo de comparação τῆς τροφῆς', 'πλεῖόν é dativo plural', 'τῆς τροφῆς é sujeito de ἐστι', 'Circunflexo indica superlativo'],
+          correctIndex: 0,
+          answerSummaryPt: 'πλεῖόν ἐστι = comparativo neutro de πολύς (G4183) + enclítico; τῆς τροφῆς = gen. de comparação.',
+        },
+      ],
+    },
+
+    workbook: {
+      grToPt: [
+        {
+          id: 'w-gp1', verseId: '1JN.4.4', ref: '1 Jo 4:4', greek: 'ὑμεῖς ἐκ τοῦ θεοῦ ἐστε, τεκνία, καὶ νενικήκατε αὐτούς, ὅτι μείζων ἐστὶν ὁ ἐν ὑμῖν ἢ ὁ ἐν τῷ κόσμῳ·',
+          taskPt: 'Traduza preservando o realce de ὑμεῖς, o vocativo, a conclusão νενικήκατε e o paralelismo comparativo com ἤ.',
+          competencyId: 'gr102.morph.comparison',
+          hints: [
+            'ὑμεῖς (nom. pl. em relevo) + ἐκ τοῦ θεοῦ ἐστε = «Vós procedeis de Deus / sois de Deus»; τεκνία = voc. pl. neutro «filhinhos»; νενικήκατε αὐτούς = perfeito «tendes vencido / vencestes a eles».',
+            'μείζων (A-NSMC) + ἐστίν + dois substantivados preposicionais no nominativo: ὁ ἐν ὑμῖν = «aquele que está em vós»; ἢ ὁ ἐν τῷ κόσμῳ = «do que aquele que está no mundo».',
+          ],
+          rubric: [
+            { id: 'r1', labelPt: 'Identidade com pronome realçado e vocativo: «Vós sois de Deus, filhinhos»', required: true },
+            { id: 'r2', labelPt: 'Vitória consumada sobre os adversários: «e vencestes / tendes vencido esses (adversários)»', required: true },
+            { id: 'r3', labelPt: 'Comparação com os dois termos no mesmo caso: «porque maior é aquele que está em vós do que aquele que está no mundo»', required: true },
+          ],
+          referencePt: 'Vós sois de Deus, filhinhos, e vencestes esses adversários, porque maior é aquele que está em vós do que aquele que está no mundo.',
+          alternativesPt: [
+            { text: 'Quanto a vós, filhinhos, procedeis de Deus e já os tendes vencido, pois quem está em vós é maior do que quem está no mundo.', whenValid: '«Quanto a vós» e «quem está…» transmitem o realce pronominal e os substantivados sem rigidez.' },
+            { text: 'Vós pertenceis a Deus, filhinhos, e triunfastes sobre eles: é maior o que habita em vós do que o que atua no mundo.', whenValid: '«Pertenceis a Deus» é leitura relacional legítima de ἐκ τοῦ θεοῦ ἐστε; «habita / atua» explicita minimamente os participantes do contexto sem mudar a comparação.' },
+          ],
+          commentaryPt: 'ὑμεῖς seria dispensável para marcar 2.ª pessoa plural, pois ἐστε já a indica; a sua presença inicial contrasta os destinatários com αὐτοί de 4:5 e alinha-se com ἡμεῖς de 4:6. τεκνία é vocativo plural neutro de τεκνίον (G5040, 8×), como em 2:12. νενικήκατε (perfeito ativo de νικάω, G3528) afirma vitória com relevância presente; αὐτούς (ac. pl. masc.) retoma os opositores do contexto (4:1–3). Na oração ὅτι, μείζων é nominativo singular masculino comparativo de G3173 (A-NSMC), predicado de ἐστίν; o sujeito é ὁ ἐν ὑμῖν (artigo masc. nom. sg. + ἐν + dat. pl.) e depois de ἤ vem exatamente a mesma estrutura no mesmo caso, ὁ ἐν τῷ κόσμῳ (artigo masc. nom. sg. + ἐν + dat. sg.). Não é genitivo de comparação porque há ἤ.',
+        },
+        {
+          id: 'w-gp2', verseId: 'JHN.15.13', ref: 'Jo 15:13', greek: 'μείζονα ταύτης ἀγάπην οὐδεὶς ἔχει, ἵνα τις τὴν ψυχὴν αὐτοῦ θῇ ὑπὲρ τῶν φίλων αὐτοῦ.',
+          taskPt: 'Traduza distinguindo comparativo ac. fem. sg., genitivo de comparação, indefinido enclítico τις e a oração ἵνα que define o amor máximo.',
+          competencyId: 'gr102.morph.comparison',
+          hints: [
+            'μείζονα … ἀγάπην = objeto ac. fem. sg. anteposto; ταύτης = gen. sg. fem. de comparação («do que este / esta demonstração»); οὐδεὶς ἔχει = «ninguém tem».',
+            'ἵνα + subj. aor. θῇ (de τίθημι: «dê / entregue a vida») explicita o conteúdo de ταύτης; τις enclítico = «alguém»; ὑπὲρ τῶν φίλων αὐτοῦ = «em favor dos seus amigos».',
+          ],
+          rubric: [
+            { id: 'r1', labelPt: 'Negação universal do objeto comparado: «Ninguém tem amor maior do que este»', required: true },
+            { id: 'r2', labelPt: 'Explicitação com alguém indefinido: «a saber, que alguém… / em dar alguém…»', required: true },
+            { id: 'r3', labelPt: 'Entrega da própria vida em favor dos amigos: «…entregue / dê a sua vida pelos seus amigos»', required: true },
+          ],
+          referencePt: 'Ninguém tem amor maior do que este: que alguém dê a própria vida pelos seus amigos.',
+          alternativesPt: [
+            { text: 'Amor maior do que este ninguém tem: dar alguém a sua vida em favor dos seus amigos.', whenValid: 'Mantém a anteposição do objeto grego e converte ἵνα + subjuntivo em infinitivo explicativo idiomático.' },
+            { text: 'Não há amor mais grande do que este: o de alguém entregar a vida pelos seus amigos.', whenValid: 'Reformula οὐδεὶς ἔχει como «não há» e liga ταύτης a «o de…», preservando comparação, indefinido e benefício.' },
+          ],
+          commentaryPt: 'μείζονα é acusativo singular feminino do comparativo de 3.ª de μέγας (G3173, A-ASFC), concordando com ἀγάπην (1.ª, ac. sg. fem.); as desinências -ονα e -ην não rimam, mas partilham G·N·C. Entre as duas partes do objeto interpõe-se ταύτης, genitivo singular feminino do demonstrativo οὗτος funcionando como genitivo de comparação (sem ἤ) e apontando para a frente (catafórico) para a oração ἵνα. οὐδεὶς (nom. sg. masc.) é sujeito de ἔχει («ninguém tem»). Em ἵνα τις … θῇ, τις é indefinido enclítico sem acento («alguém», G5101), τὴν ψυχὴν αὐτοῦ é objeto ac. sg. fem. («a sua vida») e θῇ é subjuntivo aoristo ativo 3.ª sg. de τίθημι («pôr / entregar»); ὑπὲρ τῶν φίλων αὐτοῦ usa ὑπέρ + genitivo plural de vantagem/substituição («em favor de / pelos seus amigos», com φίλοι adjetivo substantivado).',
+        },
+        {
+          id: 'w-gp3', verseId: 'MRK.4.32', ref: 'Mc 4:32', greek: 'καὶ ὅταν σπαρῇ, ἀναβαίνει καὶ γίνεται μεῖζον πάντων τῶν λαχάνων καὶ ποιεῖ κλάδους μεγάλους, ὥστε δύνασθαι ὑπὸ τὴν σκιὰν αὐτοῦ τὰ πετεινὰ τοῦ οὐρανοῦ κατασκηνοῦν.',
+          taskPt: 'Traduza o crescimento da semente semeada, distinguindo μεῖζον (comparativo neutro + genitivo) de μεγάλους (positivo ac. pl.) e o encadeamento de ὥστε.',
+          competencyId: 'gr102.clause.core',
+          hints: [
+            'ὅταν σπαρῇ = «quando / depois de semeado» (subj. aor. pass.); sujeito das ações seguintes é o grão/planta; γίνεται μεῖζον πάντων τῶν λαχάνων = «torna-se maior do que todas as hortaliças».',
+            'ποιεῖ κλάδους μεγάλους = «produz grandes ramos»; ὥστε + infinitivos δύνασθαι … κατασκηνοῦν = consequência «a ponto de as aves do céu poderem abrigar-se / aninhar-se debaixo da sua sombra».',
+          ],
+          rubric: [
+            { id: 'r1', labelPt: 'Condição temporal da sementeira e crescimento: «e, quando semeado / depois de semeado, cresce…»', required: true },
+            { id: 'r2', labelPt: 'Comparação por genitivo plural: «…e torna-se maior do que todas as hortaliças / plantas da horta»', required: true },
+            { id: 'r3', labelPt: 'Produção de ramos no ac. pl.: «e produz / lança grandes ramos»', required: true },
+            { id: 'r4', labelPt: 'Consequência para as aves: «de modo que as aves do céu podem abrigar-se / aninhar-se debaixo da sua sombra»', required: true },
+          ],
+          referencePt: 'E, depois de semeado, cresce e torna-se maior do que todas as hortaliças, produzindo grandes ramos, a ponto de as aves do céu poderem abrigar-se debaixo da sua sombra.',
+          alternativesPt: [
+            { text: 'E, uma vez semeado, brota e fica maior do que todas as plantas da horta; lança ramos tão grandes que as aves do céu conseguem aninhar-se à sua sombra.', whenValid: 'Integra μεγάλους na consequência («ramos tão grandes que…»), solução idiomática que preserva o resultado de ὥστε.' },
+            { text: 'Quando é semeado, desenvolve-se, supera todas as hortaliças e faz grandes ramos, de sorte que debaixo da sombra dele as aves do céu podem pousar e abrigar-se.', whenValid: '«Supera» traduz bem γίνεται μεῖζον + genitivo; «pousar e abrigar-se» explicita o alcance de κατασκηνοῦν neste contexto.' },
+          ],
+          commentaryPt: 'O sujeito subentendido continua a ser o κόκκος σινάπεως de 4:31 retomado por ὃς; ὅταν + subjuntivo aoristo passivo σπαρῇ (σπείρω) introduz o momento da sementeira. ἀναβαίνει («sobe / cresce», espiral de 1.4) e γίνεται têm como predicado neutro singular comparativo μεῖζον (G3173, A-NSNC), acompanhado do genitivo plural de comparação πάντων τῶν λαχάνων (πᾶς + λάχανον, G3001). Logo a seguir vem o positivo plural no mesmo versículo: ποιεῖ κλάδους μεγάλους, acusativo plural masculino de κλάδος (2.ª) + ac. pl. masc. do tema μεγαλ- de μέγας. A construção ὥστε δύνασθαι … κατασκηνοῦν exprime consequência com infinitivos; τὰ πετεινὰ τοῦ οὐρανοῦ é grupo neutro plural substantivado (G4071, A-APN + gen. sg. masc.) sujeito lógico de δύνασθαι / κατασκηνοῦν, e ὑπὸ τὴν σκιὰν αὐτοῦ usa ὑπό + acusativo singular feminino (1.ª) para extensão/posição debaixo da sombra.',
+        },
+      ],
+      ptToGr: [
+        {
+          id: 'w-pg1', promptPt: 'Traduza para grego politónico, segundo Jo 1:50: «verás coisas maiores do que estas» (use μείζω).',
+          competencyId: 'gr102.morph.comparison',
+          hints: ['«Coisas maiores» é plural neutro acusativo do comparativo de μέγας: μείζω.', 'Sem ἤ, «do que estas» vai para o genitivo plural neutro de οὗτος (τούτων); «verás» é futuro médio 2.ª sg. de ὁράω: ὄψῃ.'],
+          acceptedForms: ['μείζω τούτων ὄψῃ', 'Μείζω τούτων ὄψῃ', 'μείζω τούτων ὄψη'],
+          referenceGreek: 'μείζω τούτων ὄψῃ',
+          commentaryPt: 'μείζω (A-APNC) + genitivo plural de comparação τούτων; sem artigo porque se trata de «coisas maiores» indefinidas.',
+        },
+        {
+          id: 'w-pg2', promptPt: 'Traduza para grego politónico, segundo 1 Jo 4:6: «o Espírito da verdade e o espírito do erro».',
+          competencyId: 'gr102.syntax.attr_pred',
+          hints: ['Repita artigo acusativo neutro singular + πνεῦμα em cada membro: τὸ πνεῦμα … καὶ τὸ πνεῦμα …', 'Os dois complementos vão ao genitivo singular feminino com artigo: τῆς ἀληθείας e τῆς πλάνης (1.ª em η).'],
+          acceptedForms: ['τὸ πνεῦμα τῆς ἀληθείας καὶ τὸ πνεῦμα τῆς πλάνης', 'Τὸ πνεῦμα τῆς ἀληθείας καὶ τὸ πνεῦμα τῆς πλάνης'],
+          referenceGreek: 'τὸ πνεῦμα τῆς ἀληθείας καὶ τὸ πνεῦμα τῆς πλάνης',
+          commentaryPt: 'Dois grupos paralelos: cabeça neutra 3.ª sem τ (πνεῦμα) + genitivo fem. 1.ª (ἀληθείας / πλάνης), objetos de γινώσκομεν.',
+        },
+      ],
+      explainForm: [
+        {
+          id: 'w-ef1',
+          promptPt: 'Ensine πᾶς, πολύς e μέγας a um estudante que confunde temas: mostre onde aparece παντ-, onde caem ν/ντ e quais células de πολύς e μέγας escapam a 2–1–2, ligando morfologia a posição com artigo.',
+          competencyId: 'gr102.morph.comparison',
+          trapId: 't2-polys-megas-sg',
+          hintPt: 'Use 1 Jo 4:1–2, Mc 1:5, At 6:5, Jo 15:5, Jo 6:10, Mt 5:35, Lc 4:38 e Mc 4:32.',
+          requiredNotions: [
+            { id: 'n1', labelPt: 'Explica tema παντ- (παντός, παντί, πάντων) e queda diante de σ (πᾶς, πᾶσιν), com fem. πασ-', required: true },
+            { id: 'n2', labelPt: 'Distingue πᾶν πνεῦμα sem artigo de πᾶσα ἡ χώρα / οἱ … πάντες e παντὸς τοῦ πλήθους', required: true },
+            { id: 'n3', labelPt: 'Identifica as células próprias πολύς · πολύν · πολύ e μέγας · μέγαν · μέγα', required: true },
+            { id: 'n4', labelPt: 'Mostra os restantes casos em πολλ- e μεγαλ- (πολλοῦ/πολλῷ; μεγάλου/μεγάλῳ/μεγάλους)', required: true },
+          ],
+          modelAnswerPt: '«πᾶς aprende-se com o genitivo παντός, que revela o tema παντ- no masculino e neutro: παντός (At 6:5 παντὸς τοῦ πλήθους; Mc 5:5 διὰ παντός), dativo παντί (1 Jo 4:1 μὴ παντὶ πνεύματι) e genitivo plural πάντων (Mc 4:31–32). Diante de σ o grupo ντ cai com alongamento: παντ-ς → πᾶς no nominativo masculino e παντ-σι(ν) → πᾶσι(ν) no dativo plural; o neutro singular n./ac. é πᾶν (1 Jo 4:2 πᾶν πνεῦμα) e o feminino usa tema πασ- com α pura: πᾶσα, πάσης, πάσῃ, πᾶσαν. A posição importa: sem artigo, πᾶν πνεῦμα significa “todo o espírito que / qualquer espírito que”; fora do eixo artigo–nome, πᾶσα ἡ Ἰουδαία χώρα (Mc 1:5) e οἱ Ἱεροσολυμῖται πάντες significam “toda a região” e “todos os habitantes de Jerusalém”; dentro do grupo, παντὸς τοῦ πλήθους liga-se a uma multidão definida. Já πολύς e μέγας têm apenas três formas próprias no singular — nom. masc. πολύς / μέγας (Jo 6:10 χόρτος πολύς; Mt 5:19 μέγας), ac. masc. πολύν / μέγαν (Jo 15:5 καρπὸν πολύν) e n./ac. neutro πολύ / μέγα. No genitivo e dativo singular e em todo o plural passam aos temas πολλ- e μεγαλ- de 2–1–2: πολλοῦ, πολλῷ (Mt 6:30 πολλῷ μᾶλλον), πολλήν (Mt 13:5 γῆν πολλήν), πολλοί (1 Jo 4:1); μεγάλου (Mt 5:35 τοῦ μεγάλου βασιλέως), μεγάλῳ (Lc 4:38 πυρετῷ μεγάλῳ), μεγάλῃ (Jo 7:37) e μεγάλους (Mc 4:32 κλάδους μεγάλους). Não se escreve *πολλός* nem *μεγαλός* no nominativo singular.»',
+        },
+        {
+          id: 'w-ef2',
+          promptPt: 'Compare as duas sintaxes do comparativo (com ἤ e com genitivo) usando 1 Jo 4:4, Lc 9:13, Jo 15:13, Mc 4:31–32, Jo 1:50, Mt 6:25 e Mc 1:7, explicando também as formas de μείζων e o sufixo C/S do MorphGNT.',
+          competencyId: 'gr102.morph.comparison',
+          trapId: 't4-e-vs-gen',
+          hintPt: 'Contraste caso paralelo depois de ἤ com genitivo de comparação sem ἤ e comente μείζονα (fem. sg.), μεῖζον (neutro sg.) e μείζω (neutro pl.).',
+          requiredNotions: [
+            { id: 'n1', labelPt: 'Explica ἤ + mesmo caso em 1 Jo 4:4 e Lc 9:13 / 1 Co 7:9', required: true },
+            { id: 'n2', labelPt: 'Explica genitivo de comparação sem ἤ em Jo 15:13, Mc 4:31–32, Jo 1:50 e Mt 6:25', required: true },
+            { id: 'n3', labelPt: 'Analisa μείζων / μείζονα / μεῖζον / μείζω e concordância sem rima com ἀγάπην', required: true },
+            { id: 'n4', labelPt: 'Menciona G3173 / G4183 com sufixo C/S e dativo de medida πολλῷ μᾶλλον / πολλῷ πλείους', required: true },
+          ],
+          modelAnswerPt: '«Quando o comparativo vem acompanhado de ἤ (“do que”), o segundo termo entra no mesmo caso que o primeiro: em 1 Jo 4:4 μείζων ἐστὶν ὁ ἐν ὑμῖν ἢ ὁ ἐν τῷ κόσμῳ põe lado a lado dois nominativos singulares masculinos substantivados; em Lc 9:13 Οὐκ εἰσὶν ἡμῖν πλεῖον ἢ ἄρτοι πέντε καὶ ἰχθύες δύο seguem-se nominativos plurais; e em 1 Co 7:9 κρεῖττον … γαμῆσαι ἢ πυροῦσθαι compara dois infinitivos. Sem ἤ, o comparativo rege genitivo de comparação: em Jo 15:13 μείζονα ταύτης ἀγάπην οὐδεὶς ἔχει, ταύτης é genitivo feminino singular (“do que este”), enquanto μείζονα é acusativo feminino singular do comparativo de 3.ª (tema μειζον- + -α) concordando com ἀγάπην sem rima. Em Mc 4:31–32 temos μικρότερον … πάντων τῶν σπερμάτων e μεῖζον πάντων τῶν λαχάνων: predicados neutros singulares comparativos seguidos de genitivo plural; logo depois ποιεῖ κλάδους μεγάλους volta ao grau positivo no acusativo plural. Jo 1:50 μείζω τούτων ὄψῃ usa plural neutro acusativo μείζω (“coisas maiores”) com genitivo plural τούτων; Mt 6:25 ἡ ψυχὴ πλεῖόν ἐστι τῆς τροφῆς mostra o circunflexo de πλεῖόν diante do enclítico ἐστι e o genitivo τῆς τροφῆς; Mc 1:7 ὁ ἰσχυρότερός μου tem genitivo enclítico μου de comparação. No MorphGNT desta aplicação, as formas comparativas de μέγας continuam em G3173 e as de πολύς em G4183, com C no fim da tag para comparativo (A-NSMC, A-ASFC, A-NSNC, A-APNC) e S para superlativo (πλεῖστος / πλεῖσται). O grau de diferença pode vir no dativo: πολλῷ μᾶλλον (Mt 6:30) e πολλῷ πλείους (Jo 4:41).»',
+        },
+      ],
+    },
+
+    leitura: {
+      track: '1jn',
+      title: 'Leitura guiada de πᾶς e da comparação: 1 Jo 4:1–6, Jo 15:13 e Mc 4:30–32',
+      verseIds: [
+        '1JN.4.1', '1JN.4.2', '1JN.4.3', '1JN.4.4', '1JN.4.5', '1JN.4.6',
+        'JHN.15.13',
+        'MRK.4.30', 'MRK.4.31', 'MRK.4.32',
+      ],
+      rareWordThresholdFreq: 30,
+      preStudyStrongs: ['G1381', 'G5578', 'G3670', 'G500', 'G4106', 'G5384', 'G3666', 'G2848', 'G4615', 'G3001', 'G2798', 'G4639', 'G4071', 'G2681'],
+      chunks: [
+        { id: 'c1', verseId: '1JN.4.1', greek: 'μὴ παντὶ πνεύματι πιστεύετε, ἀλλὰ δοκιμάζετε τὰ πνεύματα εἰ ἐκ τοῦ θεοῦ ἐστιν', taskPt: 'Contraste dativo sem artigo παντὶ πνεύματι com objeto ac. pl. articulado τὰ πνεύματα.', competencyId: 'gr102.morph.comparison' },
+        { id: 'c2', verseId: '1JN.4.1', greek: 'ὅτι πολλοὶ ψευδοπροφῆται ἐξεληλύθασιν εἰς τὸν κόσμον', taskPt: 'Concordância nom. pl. masc. sem rima entre adjetivo 2–1–2 e nome 1.ª em -της.', competencyId: 'gr102.morph.adjectives' },
+        { id: 'c3', verseId: '1JN.4.2', greek: 'πᾶν πνεῦμα ὃ ὁμολογεῖ Ἰησοῦν Χριστὸν ἐν σαρκὶ ἐληλυθότα ἐκ τοῦ θεοῦ ἐστιν', taskPt: 'Ligue o particípio ac. masc. ἐληλυθότα a Ἰησοῦν Χριστόν e ἐν σαρκί ao tema σαρκ-.', competencyId: 'gr102.syntax.attr_pred' },
+        { id: 'c4', verseId: '1JN.4.4', greek: 'ὅτι μείζων ἐστὶν ὁ ἐν ὑμῖν ἢ ὁ ἐν τῷ κόσμῳ', taskPt: 'Comparativo predicativo + ἤ com dois grupos preposicionais substantivados no nominativo.', competencyId: 'gr102.morph.comparison' },
+        { id: 'c5', verseId: '1JN.4.6', greek: 'τὸ πνεῦμα τῆς ἀληθείας καὶ τὸ πνεῦμα τῆς πλάνης', taskPt: 'Dois objetos neutros paralelos qualificados por genitivos femininos de 1.ª.', competencyId: 'gr102.syntax.attr_pred' },
+        { id: 'c6', verseId: 'JHN.15.13', greek: 'μείζονα ταύτης ἀγάπην οὐδεὶς ἔχει', taskPt: 'Ac. fem. sg. comparativo + genitivo de comparação intercalado + ac. fem. cabeça.', competencyId: 'gr102.morph.comparison' },
+        { id: 'c7', verseId: 'MRK.4.31', greek: 'μικρότερον ὂν πάντων τῶν σπερμάτων τῶν ἐπὶ τῆς γῆς', taskPt: 'Neutro comparativo + gen. pl. de sementes + artigo que substantiva ἐπὶ τῆς γῆς.', competencyId: 'gr102.morph.comparison' },
+        { id: 'c8', verseId: 'MRK.4.32', greek: 'γίνεται μεῖζον πάντων τῶν λαχάνων καὶ ποιεῖ κλάδους μεγάλους', taskPt: 'No mesmo fôlego: comparativo neutro de μέγας e positivo ac. pl. de μέγας.', competencyId: 'gr102.clause.core' },
+      ],
+      observations: [
+        { id: 'o1', verseId: '1JN.4.1', promptPt: 'Selecione o dativo de πᾶς sem artigo, o adjetivo plural de πολύς e o objeto ac. pl. de δοκιμάζετε.', expectedTokens: ['παντὶ', 'πολλοὶ', 'πνεύματα'], feedbackPt: 'παντὶ (A-DSN com πνεύματι) · πολλοὶ (A-NPM com ψευδοπροφῆται) · τὰ πνεύματα (N-APN objeto de δοκιμάζετε).', competencyId: 'gr102.morph.comparison' },
+        { id: 'o2', verseId: '1JN.4.4', promptPt: 'Selecione o comparativo, a conjunção de comparação e os dois pronomes dativos dentro dos grupos substantivados.', expectedTokens: ['μείζων', 'ἢ', 'ὑμῖν', 'κόσμῳ'], feedbackPt: 'μείζων (A-NSMC) … ὁ ἐν ὑμῖν (dat. pl.) ἢ ὁ ἐν τῷ κόσμῳ (dat. sg.): os dois grupos inteiros são nom. sg. masc.', competencyId: 'gr102.clause.core' },
+        { id: 'o3', verseId: 'JHN.15.13', promptPt: 'Selecione o comparativo ac. fem., o genitivo de comparação e o indefinido enclítico.', expectedTokens: ['μείζονα', 'ταύτης', 'τις'], feedbackPt: 'μείζονα (A-ASFC com ἀγάπην) · ταύτης (gen. sg. fem. de comparação) · ἵνα τις (enclítico «alguém», sem acento).', competencyId: 'gr102.morph.pronouns' },
+        { id: 'o4', verseId: 'MRK.4.32', promptPt: 'Selecione o comparativo neutro, o genitivo plural de πᾶς, o ac. pl. de μέγας e o substantivado neutro «aves».', expectedTokens: ['μεῖζον', 'πάντων', 'μεγάλους', 'πετεινὰ'], feedbackPt: 'γίνεται μεῖζον (A-NSNC) πάντων τῶν λαχάνων · κλάδους μεγάλους (A-APM) · τὰ πετεινὰ τοῦ οὐρανοῦ (A-APN).', competencyId: 'gr102.morph.comparison' },
+      ],
+    },
+
+    avaliacao: {
+      passPct: 80,
+      competencyMasteryPct: 80,
+      items: [
+        {
+          id: 'a1', competencyId: 'gr102.morph.comparison', promptPt: 'Qual série de πᾶς no masculino/neutro está correta?',
+          options: ['πᾶς · πᾶσος · πᾶσι · πάντες · πάντεσσιν', 'πᾶς · παντός · παντί · πᾶν · pl. πάντες · πάντων · πᾶσι(ν) · πάντας · neutro πάντα', 'πᾶς · πανοῦ · πανῷ · πάνον', 'πᾶς · πάσης · πάσῃ (também no masculino)'],
+          correctIndex: 1, feedbackPt: 'O genitivo παντός revela παντ-; ντ cai diante de σ em πᾶς e πᾶσι(ν).',
+          remediation: { block: 'exposicao', sectionId: 's1-pas', trapId: 't1-pas-tau', actionPt: 'Reveja s1, t1, p1, p3 e ra1.' },
+        },
+        {
+          id: 'a2', competencyId: 'gr102.morph.comparison', promptPt: 'Em πολύς e μέγας, que células usam formas próprias ligadas à 3.ª declinação?',
+          options: ['Todo o singular', 'Todo o plural', 'Apenas n./ac. sg. masc./neutro: πολύς · πολύν · πολύ e μέγας · μέγαν · μέγα; gen./dat. sg. e plural seguem πολλ- e μεγαλ- (πολλοῦ/πολλῷ; μεγάλου/μεγάλῳ)', 'Apenas o feminino'],
+          correctIndex: 2, feedbackPt: 'Paradigmas híbridos: duas células por género masc./neutro no singular; o resto é 2–1–2.',
+          remediation: { block: 'exposicao', sectionId: 's2-polys-megas', trapId: 't2-polys-megas-sg', actionPt: 'Reveja s2, t2, p4, p6–p7 e w-ef1.' },
+        },
+        {
+          id: 'a3', competencyId: 'gr102.morph.comparison', promptPt: 'Complete segundo o NT: χόρτος ___ (Jo 6:10) · καρπὸν ___ (Jo 15:5) · τοῦ ___ βασιλέως (Mt 5:35) · κλάδους ___ (Mc 4:32).',
+          options: ['πολύς · πολύν · μεγάλου · μεγάλους', 'πολλός · πολλόν · μέγα · μείζονας', 'πολύ · πολλοῦ · μεγάλῳ · μεγάλων', 'πολλοί · πολύς · μεγάλην · μέγα'],
+          correctIndex: 0, feedbackPt: 'Nom. sg. masc. πολύς · ac. sg. masc. πολύν · gen. sg. masc. μεγάλου · ac. pl. masc. μεγάλους.',
+          remediation: { block: 'analise', sectionId: 's2-polys-megas', actionPt: 'Reveja s2, p4 e p6–p7.' },
+        },
+        {
+          id: 'a4', competencyId: 'gr102.morph.comparison', promptPt: 'Em Jo 15:13 μείζονα ταύτης ἀγάπην οὐδεὶς ἔχει, a análise correta é:',
+          options: ['μείζονα = neutro pl.; ταύτης = ac. sg.', 'μείζονα = dat. pl.; ταύτης = nom.', 'μείζονα = nom. sg. masc.', 'μείζονα = ac. sg. fem. comparativo de μέγας concordando com ἀγάπην; ταύτης = gen. sg. fem. de comparação («do que este»)'],
+          correctIndex: 3, feedbackPt: 'Tema μειζον- + -α em m./f. sg.: concordância G·N·C sem rima com ἀγάπην.',
+          remediation: { block: 'workbook', sectionId: 's3-comparativos', trapId: 't3-meizon-genero', actionPt: 'Reveja s3, t3, p9 e w-gp2.' },
+        },
+        {
+          id: 'a5', competencyId: 'gr102.morph.comparison', promptPt: 'Contraste 1 Jo 4:4 (μείζων … ὁ ἐν ὑμῖν ἢ ὁ ἐν τῷ κόσμῳ) e Mc 4:32 (μεῖζον πάντων τῶν λαχάνων):',
+          options: ['Com ἤ repete-se o caso paralelo (dois nom. sg. masc. em 1 Jo 4:4); sem ἤ usa-se genitivo de comparação (gen. pl. πάντων τῶν λαχάνων em Mc 4:32)', 'Depois de ἤ vai sempre genitivo', 'Sem ἤ vai sempre acusativo', 'Em Mc 4:32 πάντων é sujeito nominativo'],
+          correctIndex: 0, feedbackPt: 'A presença ou ausência de ἤ decide a construção.',
+          remediation: { block: 'exposicao', sectionId: 's4-sintaxe-comparacao', trapId: 't4-e-vs-gen', actionPt: 'Reveja s4, t4, p8, p10 e w-ef2.' },
+        },
+        {
+          id: 'a6', competencyId: 'gr102.morph.adjectives', promptPt: 'Em πολλοὶ ψευδοπροφῆται (1 Jo 4:1) e ἰχθύων μεγάλων (Jo 21:11), por que as desinências diferentes não quebram a concordância?',
+          options: ['Porque o adjetivo ignora o género', 'Porque no 1.º par ambos são nom. pl. masc. (2–1–2 + 1.ª em -της) e no 2.º ambos gen. pl. masc. (3.ª -ύς + tema μεγαλ- 2–1–2)', 'Porque ψευδοπροφῆται é neutro', 'Quebram: seria *ψευδοπρόφητοι*'],
+          correctIndex: 1, feedbackPt: 'Concordância é G·N·C entre palavras de declinações diferentes.',
+          remediation: { block: 'analise', actionPt: 'Reveja p5, p7 e GR102 · 1.2 / 2.1 t5.' },
+        },
+        {
+          id: 'a7', competencyId: 'gr102.morph.adjectives', promptPt: 'Em Mt 2:10 (χαρὰν μεγάλην) e Mt 13:5 (γῆν πολλήν), o feminino singular acusativo mostra:',
+          options: ['α pura pós ρ em μεγάλην e η contínua em πολλήν; ambos ac. sg. fem. concordando com nome de 1.ª', 'Dois genitivos', 'Dois neutros plurais', 'Subscrito obrigatório no acusativo'],
+          correctIndex: 0, feedbackPt: 'Regra de 1.2 reaplicada aos femininos de μέγας (pós ρ) e πολύς.',
+          remediation: { block: 'exposicao', sectionId: 's2-polys-megas', actionPt: 'Reveja s2 e GR102 · 1.2 s1.' },
+        },
+        {
+          id: 'a8', competencyId: 'gr102.syntax.attr_pred', promptPt: 'Associe as três posições de πᾶς: (1) πᾶν πνεῦμα (1 Jo 4:2); (2) πᾶσα ἡ Ἰουδαία χώρα / οἱ Ἱεροσολυμῖται πάντες (Mc 1:5); (3) παντὸς τοῦ πλήθους (At 6:5).',
+          options: ['As três significam «inteiro» sem diferença', '(1) nome próprio sem artigo; (2) vocativo; (3) dativo', '(1) sem artigo: «todo o espírito que / qualquer espírito que»; (2) fora do eixo artigo–nome: «toda a região / todos os…»; (3) dentro do grupo articulado: «de toda a multidão»', '(1) dativo; (2) genitivo; (3) acusativo'],
+          correctIndex: 2, feedbackPt: 'Artigo e posição modulam universalidade distributiva vs. totalidade definida.',
+          remediation: { block: 'exposicao', sectionId: 's1-pas', trapId: 't5-pas-posicao', actionPt: 'Reveja s1, t5, p2 e o1.' },
+        },
+        {
+          id: 'a9', competencyId: 'gr102.syntax.attr_pred', promptPt: 'Em 1 Jo 4:2 (Ἰησοῦν Χριστὸν ἐν σαρκὶ ἐληλυθότα) e Mc 4:32 (τὰ πετεινὰ τοῦ οὐρανοῦ), qual leitura é correta?',
+          options: ['ἐληλυθότα concorda com πνεῦμα; πετεινά é verbo', 'ἐληλυθότα é ac. sg. masc. concordando com Ἰησοῦν Χριστόν («vindo em carne»); τὰ πετεινὰ é neutro pl. substantivado («as aves») com genitivo τοῦ οὐρανοῦ', 'Ambos dativos plurais', 'σαρκί é genitivo'],
+          correctIndex: 1, feedbackPt: 'Concordância participial em leitura + neutro plural substantivado.',
+          remediation: { block: 'leitura', actionPt: 'Reveja s5, c3, c8 e w-gp3.' },
+        },
+        {
+          id: 'a10', competencyId: 'gr102.morph.pronouns', promptPt: 'Em 1 Jo 4:4–6, a tríade ὑμεῖς (4:4) — αὐτοί (4:5) — ἡμεῖς (4:6) organiza:',
+          options: ['Três dativos idênticos', 'Três genitivos possessivos', 'Três sujeitos plurais em relevo contrastando identidade/procedência: «vós» (de Deus) · «eles» (do mundo) · «nós» (de Deus)', 'Três vocativos'],
+          correctIndex: 2, feedbackPt: 'Espiral de 1.3: pronomes pessoais tónicos estruturam o parágrafo.',
+          remediation: { block: 'exposicao', sectionId: 's5-leitura-1jo4-mostarda', actionPt: 'Reveja s5, ra7 e w-gp1.' },
+        },
+        {
+          id: 'a11', competencyId: 'gr102.morph.pronouns', promptPt: 'Em Mc 4:30 (ἐν τίνι αὐτὴν παραβολῇ θῶμεν;) e Jo 15:13 (ἵνα τις), associe τίνι, αὐτήν e τις:',
+          options: ['τίνι = dat. sg. interrogativo («em qual / com que»); αὐτήν = ac. sg. fem. retomando βασιλείαν; τις = nom. sg. enclítico «alguém»', 'τίνι = gen.; αὐτήν = nom.; τις = «quem?»', 'Todos acusativos', 'τίνι é artigo'],
+          correctIndex: 0, feedbackPt: 'Interrogativo dativo + pronome anafórico feminino + indefinido enclítico.',
+          remediation: { block: 'leitura', actionPt: 'Reveja s4–s5, o3, w-gp2 e GR102 · 2.2 s4.' },
+        },
+        {
+          id: 'a12', competencyId: 'gr102.clause.core', promptPt: 'Em Jo 1:50 μείζω τούτων ὄψῃ e Mt 6:25 ἡ ψυχὴ πλεῖόν ἐστι τῆς τροφῆς, as funções são:',
+          options: ['Jo 1:50: μείζω (ac. pl. neutro objeto de ὄψῃ) + τούτων (gen. pl. de comparação); Mt 6:25: ἡ ψυχή sujeito + πλεῖόν predicado neutro + τῆς τροφῆς gen. de comparação', 'τούτων é sujeito de ὄψῃ', 'τῆς τροφῆς é objeto acusativo', 'πλεῖόν é verbo'],
+          correctIndex: 0, feedbackPt: 'Valência verbal + comparativo neutro + genitivo de comparação.',
+          remediation: { block: 'analise', actionPt: 'Reveja p11–p12 e w-pg1.' },
+        },
+        {
+          id: 'a13', competencyId: 'gr102.clause.core', promptPt: 'Em Mt 21:8 (ὁ δὲ πλεῖστος ὄχλος), Mt 11:20 (αἱ πλεῖσται δυνάμεις) e Mt 5:19 (ἐλάχιστος … μέγας), o superlativo/extremo…',
+          options: ['Significa sempre «o maior do universo inteiro»', 'Em Mt 21:8 / 11:20 tem valor relativo-partitivo («a maior parte da multidão / a maioria dos milagres»); em Mt 5:19 marca polo extremo em contraste com μέγας', 'É comparativo de dois apenas', 'Não concorda com o substantivo'],
+          correctIndex: 1, feedbackPt: 'Contexto e artigo distinguem superlativo relativo de valor intensivo/extremo.',
+          remediation: { block: 'exposicao', sectionId: 's4-sintaxe-comparacao', trapId: 't6-superlativo-absoluto', actionPt: 'Reveja s4 e t6.' },
+        },
+        {
+          id: 'a14', competencyId: 'gr102.lex.fellowship_kingdom', promptPt: 'Associe os lemas de Jo 15:13, Mc 4:30–32 e Mt 6:25: ψυχή · παραβολή · τίθημι · δύναμαι.',
+          options: ['vida/alma · parábola · pôr/entregar (θῇ) · poder / ser capaz (δύνασθαι)', 'parábola · vida · poder · pôr', 'justiça · fariseu · ouvir · obra', 'pão · cidade · rei · hora'],
+          correctIndex: 0, feedbackPt: 'τὴν ψυχὴν … θῇ · ἐν τίνι παραβολῇ θῶμεν · ὥστε δύνασθαι.',
+          remediation: { block: 'lexico', actionPt: 'Reveja G5590, G3850, G5087 e G1410.' },
+        },
+        {
+          id: 'a15', competencyId: 'gr102.lex.fellowship_kingdom', promptPt: 'Associe os lemas de Mt 5:20, 5:16 e 1 Jo 4:5–6: δικαιοσύνη · Φαρισαῖος · ἔργον · ἀκούω.',
+          options: ['obra · justiça · ouvir · fariseu', 'fariseu · obra · justiça · poder', 'justiça/retidão · fariseu · obra/ação · ouvir / atender', 'vida · alimento · roupa · procurar'],
+          correctIndex: 2, feedbackPt: 'ἡ δικαιοσύνη · τῶν γραμματέων καὶ Φαρισαίων · τὰ ἔργα · ἀκούει ἡμῶν.',
+          remediation: { block: 'lexico', actionPt: 'Reveja G1343, G5330, G2041 e G191.' },
+        },
+      ],
+      remediationChecks: [
+        { id: 'rc-comp', competencyId: 'gr102.morph.comparison', promptPt: 'Check: complete — gen. sg. παντός · dat. παντί · ac. sg. masc. πολύν · gen. sg. μεγάλου · ac. fem. sg. μείζονα · neutro sg. μεῖζον · neutro pl. μείζω. Qual regra de comparação falta?', options: ['Depois de ἤ usar dativo; sem ἤ usar acusativo', 'Com ἤ manter o caso paralelo (1 Jo 4:4); sem ἤ usar genitivo de comparação (Jo 15:13 ταύτης; Mc 4:32 πάντων; Jo 1:50 τούτων)', 'Usar sempre nominativo', 'Nunca comparar neutros'], correctIndex: 1, feedbackPt: 'Formas de πᾶς/πολύς/μέγας/μείζων + as duas sintaxes de comparação.', remediation: { block: 'exposicao', trapId: 't4-e-vs-gen', actionPt: 'Rever s1–s4, t3–t4 e w-ef2.' } },
+        { id: 'rc-adj', competencyId: 'gr102.morph.adjectives', promptPt: 'Check: por que πολλοὶ ψευδοπροφῆται (1 Jo 4:1) e χαρὰν μεγάλην (Mt 2:10) concordam?', options: ['Porque as desinências são idênticas', 'Porque são respetivamente nom. pl. masc. (2–1–2 + 1.ª -της) e ac. sg. fem. (1.ª + adjetivo pós ρ com α)', 'Porque são verbos', 'Não concordam'], correctIndex: 1, feedbackPt: 'G·N·C idênticos mesmo com declinação e regra α/η diferentes.', remediation: { block: 'analise', actionPt: 'Rever p5 e a7.' } },
+        { id: 'rc-pos', competencyId: 'gr102.syntax.attr_pred', promptPt: 'Check: associe πᾶν πνεῦμα · πᾶσα ἡ χώρα · οἱ Ἱεροσολυμῖται πάντες · τὰ πετεινὰ τοῦ οὐρανοῦ.', options: ['«todo o espírito que» (sem artigo) · «toda a região» · «todos os jerosolimitas» (πᾶς pós-posicional) · «as aves do céu» (neutro pl. substantivado + gen.)', 'Quatro dativos', '«o espírito inteiro» nos quatro', 'Quatro verbos'], correctIndex: 0, feedbackPt: 'Artigo, posição de πᾶς e substantivação neutra.', remediation: { block: 'exposicao', trapId: 't5-pas-posicao', actionPt: 'Rever s1, s5, t5 e o4.' } },
+        { id: 'rc-pron', competencyId: 'gr102.morph.pronouns', promptPt: 'Check: em 1 Jo 4:4–6, Mc 4:30 e Jo 15:13, associe ὑμεῖς / αὐτοί / ἡμεῖς · ἐν τίνι · αὐτήν · ἵνα τις.', options: ['Três sujeitos plurais contrastados · dat. interrogativo «com que / em qual» · ac. fem. «a (ela)» · «que alguém» (enclítico)', 'Três genitivos · ac. · dat. · pergunta «quem?»', 'Todos artigos', 'ἵνα τις = «por que ninguém»'], correctIndex: 0, feedbackPt: 'Pronomes tónicos estruturam o contraste; acento e posição separam τίνι de τις.', remediation: { block: 'leitura', actionPt: 'Rever s5, o3 e w-gp2.' } },
+        { id: 'rc-clause', competencyId: 'gr102.clause.core', promptPt: 'Check: em Mc 4:32, separe sujeito subentendido, predicados/objetos e consequência.', options: ['O grão/planta é sujeito de ἀναβαίνει, γίνεται e ποιεῖ; μεῖζον é predicado comparativo + gen. pl.; κλάδους μεγάλους é objeto ac. pl.; ὥστε introduz as aves podendo abrigar-se', 'πάντων τῶν λαχάνων é sujeito', 'σκιάν é sujeito de γίνεται', 'πετεινά é verbo finito'], correctIndex: 0, feedbackPt: 'Leitura por cadeia verbal sem confundir genitivo comparativo com sujeito.', remediation: { block: 'workbook', trapId: 't6-superlativo-absoluto', actionPt: 'Rever w-gp3, c7–c8 e t6.' } },
+        { id: 'rc-lex', competencyId: 'gr102.lex.fellowship_kingdom', promptPt: 'Check: complete — τὴν ___ αὐτοῦ θῇ · ἐν τίνι ___ θῶμεν · ὥστε ___ · ἀκούει ___.', options: ['ψυχὴν · παραβολῇ · δύνασθαι · ἡμῶν', 'παραβολήν · ψυχῇ · ἔργων · δικαιοσύνης', 'δικαιοσύνην · Φαρισαίοις · ἔργα · παραβολαῖς', 'ἔργον · ψυχήν · παραβολῇ · θῇ'], correctIndex: 0, feedbackPt: 'vida (ac.) · parábola (dat.) · poder (inf.) · de nós / a nós (gen. pl.).', remediation: { block: 'lexico', actionPt: 'Rever G5590, G3850, G1410 e G191.' } },
+      ],
+    },
+  },
+};

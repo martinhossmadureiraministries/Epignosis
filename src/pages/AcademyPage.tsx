@@ -293,7 +293,7 @@ export default function AcademyPage() {
       </div>
 
       <Callout title="Escalonamento unidade por unidade" icon={GraduationCap}>
-        Com <strong>GR101 Unidade 1</strong> e <strong>GR102 Unidade 1 concluídas</strong> (frase nuclear, artigo, 1.ª/2.ª decl., adjetivos e posições, pronomes/relativo, preposições de 1–3 casos), o trilho abriu <strong>GR102 Unidade 2</strong> com <strong>2.1</strong> (3.ª declinação I: tema no genitivo, oclusivas, -ματ- e πατήρ/μήτηρ/ἀνήρ). Próximo passo: restantes famílias da 3.ª declinação, πᾶς/comparativos e grupos nominais complexos. Companheiros: Mounce · Merkle &amp; Plummer · Kibuuka. Nenhuma lição futura entra antes de redigida e verificada no corpus.
+        Com <strong>GR101 Unidade 1</strong> e <strong>GR102 Unidades 1–2 concluídas</strong> (frase nuclear e copular, artigo, 1.ª/2.ª/3.ª declinações por tema, adjetivos e três posições, pronomes/relativos, preposições de 1–3 casos, <strong>2.1–2.2</strong> 3.ª declinação I–II e τίς/τις, <strong>2.3</strong> πᾶς, πολύς/μέγας e graus de comparação, <strong>2.4</strong> grupos nominais complexos, aposição e ἥτις), o trilho reúne <strong>11 lições</strong> em Semestre 1. Próximo passo: planear a Unidade 3 de GR102 com lição-modelo verificada antes de escalar (fecho do sistema nominal e entrada no presente indicativo / εἰμί). Companheiros: Mounce · Merkle &amp; Plummer · Kibuuka. Nenhuma lição futura entra antes de redigida e verificada no corpus.
       </Callout>
 
       {/* Mapa dos 6 semestres */}

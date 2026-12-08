@@ -3,15 +3,16 @@
  * em testes Node/tsx (sem Vite define), faz fallback para a versão corrente do pacote.
  */
 export const APP_VERSION: string =
-  typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__ ? __APP_VERSION__ : '1.3.1';
+  typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__ ? __APP_VERSION__ : '1.4.0';
 
 export const APP_VERSION_LABEL = `v${APP_VERSION}`;
 
 /** O que há de novo na fase atual (exibido no Dashboard / Perfil / Definições). */
 export const CURRENT_PHASE = {
-  version: '1.3',
-  codename: 'Synápsis & Semântica Viva',
+  version: '1.4',
+  codename: 'Academia Koiné · GR101 (lição-modelo)',
   highlights: [
+    'v1.4.0 (em validação): Academia seminal offline, lição-modelo GR101.1 em 8 blocos, Bancada e Backup v2 compatível',
     'v1.3.1: voz didática offline Erasmiana/Koiné audível + diagnóstico TTS Android e aviso/guias quando falta voz grega',
     '2 novos jogos semânticos: Campos Semânticos 4×4 (Synápsis) e Radar Semântico (19 jogáveis)',
     'Arena redesenhada: ecrã compacto, atalhos 1–4/Enter, áudio no feedback e rematch dos erros',

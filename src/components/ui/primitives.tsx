@@ -216,14 +216,20 @@ export function Card({
   className = '',
   style,
   interactive = false,
+  id,
+  'data-testid': testId,
 }: {
   children: ReactNode;
   className?: string;
   style?: CSSProperties;
   interactive?: boolean;
+  id?: string;
+  'data-testid'?: string;
 }) {
   return (
     <section
+      id={id}
+      data-testid={testId}
       style={style}
       className={`rounded-2xl border border-line/90 bg-card shadow-card ${
         interactive

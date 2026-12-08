@@ -1,7 +1,7 @@
 {
   "name": "epignosis-koine",
   "private": true,
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "Epignósis Koiné — Curso exaustivo de Grego Bíblico Koiné, NT Grego completo (SBLGNT + MorphGNT em SQLite FTS5), Bancada Exegética com realce sintático, 17 jogos e repetição espaçada SM-2. App Android nativa 100% local-first (Capacitor 8).",
   "type": "module",
   "engines": {

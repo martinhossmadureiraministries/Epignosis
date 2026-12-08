@@ -7,7 +7,7 @@ import {
   parseAndValidateBackup,
   serializeBackup,
   BACKUP_FORMAT,
-  BACKUP_VERSION,
+  BACKUP_VERSION_V1,
   type BackupPayloadV1,
 } from './backup';
 
@@ -61,7 +61,7 @@ test('economia anti-farm limita XP por jogo e total diário', () => {
 test('backup versionado valida formato e rejeita JSON corrompido', () => {
   const valid: BackupPayloadV1 = {
     format: BACKUP_FORMAT,
-    version: BACKUP_VERSION,
+    version: BACKUP_VERSION_V1,
     appId: 'ao.martinhossmadureira.epignosiskoine',
     exportedAt: '2026-12-06T00:00:00.000Z',
     data: {

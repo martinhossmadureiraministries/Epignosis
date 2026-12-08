@@ -1,6 +1,7 @@
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from '@capacitor-community/sqlite';
 import { Preferences } from '@capacitor/preferences';
 import { CURATED_BY_STRONGS } from '../data/curatedLexicon';
+import { getReaderGlossPt } from '../data/readerGlossPt';
 import type { LexiconEntry } from '../data/lexiconData';
 import { getBookByOrder, makeVerseId } from '../data/ntBooks';
 import { SBLGNT_CORPUS } from '../data/sblgntCorpus';
@@ -192,6 +193,7 @@ function expandWebVerse(fb: WebFallback, row: CompactVerse): NtVerse {
       const strongs = `G${sNum}`;
       const meta = fb.strongs[strongs];
       const curated = CURATED_BY_STRONGS.get(strongs);
+      const readerPt = curated ? undefined : getReaderGlossPt(strongs);
       const lemma = curated?.lemma ?? meta?.l ?? surface;
       const posCode = meta?.p ?? 'X';
       return {
@@ -202,8 +204,10 @@ function expandWebVerse(fb: WebFallback, row: CompactVerse): NtVerse {
         parsingLabel: decodeMorphCode(posCode, morphCode),
         strongs,
         freqNT: meta?.f ?? 1,
-        glossPt: curated?.glossPt ?? meta?.g ?? '—',
-        lexiconDef: curated?.definitionPt ?? `[Base EN] ${meta?.g ?? ''}`,
+        glossPt: curated?.glossPt ?? readerPt ?? meta?.g ?? '—',
+        lexiconDef:
+          curated?.definitionPt ??
+          (readerPt ? `[Reader PT] ${readerPt}. [Base EN] ${meta?.g ?? ''}` : `[Base EN] ${meta?.g ?? ''}`),
       };
     }),
   };
@@ -413,6 +417,7 @@ function mapVerseRow(row: VerseRow, tokens: MorphToken[]): NtVerse {
 }
 
 function mapTokenJoinRow(t: TokenJoinRow): MorphToken {
+  const readerPt = CURATED_BY_STRONGS.has(t.strongs) ? undefined : getReaderGlossPt(t.strongs);
   return {
     surface: t.surface,
     lemma: t.lemma,
@@ -421,8 +426,8 @@ function mapTokenJoinRow(t: TokenJoinRow): MorphToken {
     parsingLabel: decodeMorphCode(t.pos_code, t.morph_code),
     strongs: t.strongs,
     freqNT: t.freq_nt,
-    glossPt: t.gloss_pt,
-    lexiconDef: t.definition_pt,
+    glossPt: readerPt ?? t.gloss_pt,
+    lexiconDef: readerPt && (!t.definition_pt || t.definition_pt.startsWith('[Base EN]')) ? `[Reader PT] ${readerPt}` : t.definition_pt,
   };
 }
 
@@ -480,13 +485,17 @@ export async function getNativeChapter(bookOrder: number, chapter: number): Prom
 export async function getNativeLexiconEntry(strongs: string): Promise<LexiconEntry | null> {
   const curated = CURATED_BY_STRONGS.get(strongs);
   if (curated) return curated;
+  const readerPt = getReaderGlossPt(strongs);
   const db = await getReadonlyConnection();
   if (!db) {
     const fb = await getWebFallback();
     const m = fb.strongs[strongs];
     if (!m) return null;
     const { uncuratedToLexiconEntry } = await import('../data/curatedLexicon');
-    return uncuratedToLexiconEntry(m);
+    const entry = uncuratedToLexiconEntry(m);
+    return readerPt
+      ? { ...entry, glossPt: readerPt, definitionPt: entry.definitionPt.startsWith('[Base EN]') ? `[Reader PT] ${readerPt}. ${entry.definitionPt}` : entry.definitionPt }
+      : entry;
   }
   const res = await db.query(
     `SELECT strongs, lemma, transliteration, gloss_pt AS glossPt, definition_pt AS definitionPt,
@@ -495,7 +504,11 @@ export async function getNativeLexiconEntry(strongs: string): Promise<LexiconEnt
     [strongs],
   );
   const row = res.values?.[0] as (Omit<LexiconEntry, 'curated'> & { curated: number }) | undefined;
-  return row ? { ...row, curated: Boolean(row.curated) } : null;
+  if (!row) return null;
+  const entry: LexiconEntry = { ...row, curated: Boolean(row.curated) };
+  return readerPt && !entry.curated
+    ? { ...entry, glossPt: readerPt, definitionPt: entry.definitionPt.startsWith('[Base EN]') ? `[Reader PT] ${readerPt}. ${entry.definitionPt}` : entry.definitionPt }
+    : entry;
 }
 
 /** Ocorrências reais de um lema Strong no NT (para Detetive de Raízes / Léxis / radar de uso). */

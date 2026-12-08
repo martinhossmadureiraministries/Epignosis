@@ -13,11 +13,18 @@ import {
   type LessonProgressRecord,
   type UserStatsRecord,
 } from '../db/koineDb';
+import type {
+  AcademyLessonRecord,
+  CompetencyMasteryRecord,
+  NotebookEntry,
+} from '../lib/academy/records';
 import {
   BACKUP_FORMAT,
   BACKUP_VERSION,
   type BackupImportMode,
-  type BackupPayloadV1,
+  toBackupV2,
+  type AnyBackupPayload,
+  type BackupPayloadV2,
 } from '../lib/backup';
 import { calculateStreak } from '../lib/dashboardMetrics';
 import { compareVersesCanonically, type MorphToken, type NtVerse } from '../lib/morphGntParser';
@@ -47,6 +54,9 @@ export interface ProgressSnapshot {
   longestStreak: number;
   placementLevel?: 1 | 2 | 3 | 4 | 5;
   placementCompletedAt?: number;
+  academyProgress: Record<string, AcademyLessonRecord>;
+  competencyMastery: Record<string, CompetencyMasteryRecord>;
+  notebookEntries: Record<string, NotebookEntry>;
 }
 
 export const EMPTY_SNAPSHOT: ProgressSnapshot = {
@@ -62,6 +72,9 @@ export const EMPTY_SNAPSHOT: ProgressSnapshot = {
   dailyChallenges: {},
   xpTotal: 0,
   longestStreak: 0,
+  academyProgress: {},
+  competencyMastery: {},
+  notebookEntries: {},
 };
 
 export interface GameRunResult {
@@ -101,8 +114,8 @@ export interface ProgressRepository {
   importVerses(verses: NtVerse[]): Promise<void>;
   completeDailyChallenge(dateKey: string, seed: number, answers: boolean[], totalItems: number): Promise<{ xpAwarded: number; alreadyCompleted: boolean }>;
   savePlacement(level: 1 | 2 | 3 | 4 | 5): Promise<{ xpAwarded: number }>;
-  exportBackup(settings?: Record<string, string>): Promise<BackupPayloadV1>;
-  importBackup(backup: BackupPayloadV1, mode: BackupImportMode): Promise<{ safetySnapshot: BackupPayloadV1 }>;
+  exportBackup(settings?: Record<string, string>): Promise<BackupPayloadV2>;
+  importBackup(backup: AnyBackupPayload, mode: BackupImportMode): Promise<{ safetySnapshot: BackupPayloadV2 }>;
 }
 
 const ALL_TABLES = (target: EpignosisDB) => [
@@ -117,6 +130,11 @@ const ALL_TABLES = (target: EpignosisDB) => [
   target.dailyChallenges,
   target.dailyActivity,
   target.userStats,
+  target.academyProgress,
+  target.competencyMastery,
+  target.academyDrafts,
+  target.notebookEntries,
+  target.readerProfile,
 ];
 
 export class DexieProgressRepository implements ProgressRepository {
@@ -128,7 +146,7 @@ export class DexieProgressRepository implements ProgressRepository {
    */
   async loadSnapshot(): Promise<ProgressSnapshot> {
     return this.target.transaction('r', ALL_TABLES(this.target), async () => {
-      const [verses, lexicon, srsCards, lessons, blinds, games, mistakeRuns, activity, challenges, stats] =
+      const [verses, lexicon, srsCards, lessons, blinds, games, mistakeRuns, activity, challenges, stats, academyLessons, compMastery, notes] =
         await Promise.all([
           this.target.verses.toArray(),
           this.target.lexicon.toArray(),
@@ -145,6 +163,9 @@ export class DexieProgressRepository implements ProgressRepository {
           this.target.dailyActivity.toArray(),
           this.target.dailyChallenges.toArray(),
           this.target.userStats.get('singleton'),
+          this.target.academyProgress.toArray(),
+          this.target.competencyMastery.toArray(),
+          this.target.notebookEntries.toArray(),
         ]);
 
       verses.sort(compareVersesCanonically);
@@ -164,6 +185,9 @@ export class DexieProgressRepository implements ProgressRepository {
         longestStreak: stats?.longestStreak ?? 0,
         ...(stats?.placementLevel ? { placementLevel: stats.placementLevel } : {}),
         ...(stats?.placementCompletedAt ? { placementCompletedAt: stats.placementCompletedAt } : {}),
+        academyProgress: Object.fromEntries(academyLessons.map((r) => [r.lessonId, r])),
+        competencyMastery: Object.fromEntries(compMastery.map((c) => [c.competencyId, c])),
+        notebookEntries: Object.fromEntries(notes.map((n) => [n.entryId, n])),
       };
     });
   }
@@ -593,7 +617,7 @@ export class DexieProgressRepository implements ProgressRepository {
     });
   }
 
-  async exportBackup(settings?: Record<string, string>): Promise<BackupPayloadV1> {
+  async exportBackup(settings?: Record<string, string>): Promise<BackupPayloadV2> {
     await ensureDatabaseSeeded(this.target);
     return this.target.transaction('r', ALL_TABLES(this.target), async () => {
       const [
@@ -608,6 +632,11 @@ export class DexieProgressRepository implements ProgressRepository {
         dailyChallenges,
         dailyActivity,
         userStats,
+        academyProgress,
+        competencyMastery,
+        academyDrafts,
+        notebookEntries,
+        readerProfile,
       ] = await Promise.all([
         this.target.lexicon.toArray(),
         this.target.verses.toArray(),
@@ -620,6 +649,11 @@ export class DexieProgressRepository implements ProgressRepository {
         this.target.dailyChallenges.toArray(),
         this.target.dailyActivity.toArray(),
         this.target.userStats.toArray(),
+        this.target.academyProgress.toArray(),
+        this.target.competencyMastery.toArray(),
+        this.target.academyDrafts.toArray(),
+        this.target.notebookEntries.toArray(),
+        this.target.readerProfile.toArray(),
       ]);
       return {
         format: BACKUP_FORMAT,
@@ -638,6 +672,11 @@ export class DexieProgressRepository implements ProgressRepository {
           dailyChallenges,
           dailyActivity,
           userStats,
+          academyProgress,
+          competencyMastery,
+          academyDrafts,
+          notebookEntries,
+          readerProfile,
           ...(settings ? { settings } : {}),
         },
       };
@@ -645,12 +684,12 @@ export class DexieProgressRepository implements ProgressRepository {
   }
 
   async importBackup(
-    backup: BackupPayloadV1,
+    backup: AnyBackupPayload,
     mode: BackupImportMode,
-  ): Promise<{ safetySnapshot: BackupPayloadV1 }> {
+  ): Promise<{ safetySnapshot: BackupPayloadV2 }> {
     await ensureDatabaseSeeded(this.target);
     const safetySnapshot = await this.exportBackup();
-    const d = backup.data;
+    const d = toBackupV2(backup).data;
 
     await this.target.transaction('rw', ALL_TABLES(this.target), async () => {
       if (mode === 'replace') {
@@ -676,6 +715,11 @@ export class DexieProgressRepository implements ProgressRepository {
         if (d.gameStats.length) await this.target.gameStats.bulkPut(d.gameStats);
         if (d.dailyChallenges.length) await this.target.dailyChallenges.bulkPut(d.dailyChallenges);
         if (d.dailyActivity.length) await this.target.dailyActivity.bulkPut(d.dailyActivity);
+        if (d.academyProgress.length) await this.target.academyProgress.bulkPut(d.academyProgress);
+        if (d.competencyMastery.length) await this.target.competencyMastery.bulkPut(d.competencyMastery);
+        if (d.academyDrafts.length) await this.target.academyDrafts.bulkPut(d.academyDrafts);
+        if (d.notebookEntries.length) await this.target.notebookEntries.bulkPut(d.notebookEntries);
+        if (d.readerProfile.length) await this.target.readerProfile.bulkPut(d.readerProfile);
         if (d.userStats.length) {
           await this.target.userStats.bulkPut(d.userStats);
         } else {
@@ -784,6 +828,59 @@ export class DexieProgressRepository implements ProgressRepository {
             });
             addedXp += e.amount;
           }
+        }
+
+        // v2 · Academia: fusão não destrutiva (melhor resultado, união de blocos e checks)
+        for (const incoming of d.academyProgress) {
+          const local = await this.target.academyProgress.get(incoming.lessonId);
+          if (!local) { await this.target.academyProgress.put(incoming); continue; }
+          const newer = incoming.updatedAt >= local.updatedAt ? incoming : local;
+          const readAloud = { ...local.readAloudChecks };
+          for (const [k, v] of Object.entries(incoming.readAloudChecks)) {
+            readAloud[k] = Math.max(readAloud[k] ?? 0, v) as 1 | 2 | 3;
+          }
+          const wb = { ...local.workbookSelfScores };
+          for (const [k, v] of Object.entries(incoming.workbookSelfScores)) wb[k] = Math.max(wb[k] ?? 0, v);
+          const completedAt = local.completedAt && incoming.completedAt
+            ? Math.min(local.completedAt, incoming.completedAt)
+            : local.completedAt ?? incoming.completedAt;
+          await this.target.academyProgress.put({
+            ...newer,
+            completed: local.completed || incoming.completed,
+            mastered: local.mastered || incoming.mastered,
+            bestOverallPct: Math.max(local.bestOverallPct, incoming.bestOverallPct),
+            attempts: Math.max(local.attempts, incoming.attempts),
+            completedBlocks: [...new Set([...local.completedBlocks, ...incoming.completedBlocks])],
+            readAloudChecks: readAloud,
+            workbookSelfScores: wb,
+            remediatedCompetencies: [...new Set([...local.remediatedCompetencies, ...incoming.remediatedCompetencies])],
+            ...(completedAt ? { completedAt } : {}),
+          });
+        }
+        for (const incoming of d.competencyMastery) {
+          const local = await this.target.competencyMastery.get(incoming.competencyId);
+          if (!local) { await this.target.competencyMastery.put(incoming); continue; }
+          const moreSeen = incoming.seen > local.seen ? incoming : local;
+          const newer = incoming.updatedAt >= local.updatedAt ? incoming : local;
+          await this.target.competencyMastery.put({
+            ...newer,
+            seen: moreSeen.seen,
+            correct: moreSeen.correct,
+            masteryPct: Math.max(local.masteryPct, incoming.masteryPct),
+            lapses: Math.max(local.lapses, incoming.lapses),
+          });
+        }
+        for (const incoming of d.academyDrafts) {
+          const local = await this.target.academyDrafts.get(incoming.draftId);
+          if (!local || incoming.updatedAt >= local.updatedAt) await this.target.academyDrafts.put(incoming);
+        }
+        for (const incoming of d.notebookEntries) {
+          const local = await this.target.notebookEntries.get(incoming.entryId);
+          if (!local || incoming.updatedAt >= local.updatedAt) await this.target.notebookEntries.put(incoming);
+        }
+        for (const incoming of d.readerProfile) {
+          const local = await this.target.readerProfile.get(incoming.id);
+          if (!local || incoming.updatedAt >= local.updatedAt) await this.target.readerProfile.put(incoming);
         }
 
         const localStats = await this.getOrCreateStats(Date.now());

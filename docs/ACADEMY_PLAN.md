@@ -62,3 +62,41 @@
 3. **`v1.5.x` — 1.º Ano completo:** resto de GR102, GR201/GR202, Exame do 1.º Ano, Reader’s `<30×` e GR203 (início de 1 João).
 4. **`v2.0.x` — Sem. 3–4:** sintaxe exegética + 1 João integral + Marcos 1–16 + Fp/Gl/Rm + Reader’s `<20× → <12×` + períodos.
 5. **`v2.5 / v3.0` — Sem. 5–6:** semântica/aspeto/discurso + verificador anti-falácia; filologia, crítica textual, GR604 Tradução e GR605 Didática/Portefólio.
+
+## 8. Estado de execução — `v1.4.0` (fundação + lição-modelo GR101.1 em validação)
+
+> Gate ativo do utilizador: **unidade por unidade com 1 lição-modelo aprovada primeiro** e **«Só crie o apk quando eu te pedir»**. Por isso `v1.4.0` entrega a fundação completa + **GR101 · 1.1** para validação antes de escalar GR101 e abrir GR102 U1 — sem tag de release nem build de APK/AAB nesta etapa.
+
+### Entregue nesta etapa
+- **Shell em 5 áreas:** `Hoje · Academia · Leitura · Treino · Bancada` (`App.tsx`), mantendo as 41 lições anteriores como **Revisão Rápida**, a Arena congelada em 19 jogos, o Interlinear clássico e a Tradução às Cegas.
+- **Modelo & motor:** `src/lib/academy/{types,competencies,engine}.ts` (`schema: 'academy.v1'`, `competencyId`, `FormSourceKind` distingue NT de paradigma, EWMA 40/60 por competência, gate global ≥80% **e** cada competência ≥80% diretamente ou via check de remediação).
+- **Lição-modelo `GR101 · 1.1` (`gr101-u1-l1`):** 8 blocos completos em `src/data/academy/gr101/u1l1.ts` + player em `src/pages/AcademyLessonPage.tsx` e `src/components/academy/`:
+  1. Objetivos, rotina Regular/Intensiva e referências companheiras (Mounce · Merkle & Plummer · Kibuuka);
+  2. Exposição original em 5 secções com tabelas e 6 armadilhas com guião «Como corrigiria um estudante»;
+  3. Voz alta em 7 ecos (normal / lento 0.70× / sílabas & IPA pelo G2P próprio / autoavaliação 1–3);
+  4. 12 lemas ≥55× no NT enviados ao SM-2 de forma idempotente (sem reiniciar cartões existentes);
+  5. 12 itens de análise decomposta (morfológica e fonológico-silábica; formas SBLGNT verificadas vs. paradigmas);
+  6. Workbook: 3 GR→PT às cegas com rubrica proposicional, chave comentada e alternativas legítimas; 2 PT→GR com `GreekKeyboard` politónico e veredito `exato / diacríticos / ν móvel / incorreto`; 2 «explicar-forma» com noções exigidas e resposta-modelo;
+  7. Leitura guiada real de **Jo 1:1–4 + 1 Jo 1:5** (fora da antiga allowlist de 15 versículos), por blocos de sentido, com pré-estudo `<30×` e 3 tarefas de observação;
+  8. Avaliação de 14 itens + 8 checks `rc-*`: salta para a secção/armadilha exata, aceita conclusão por check aprovado ou por nova ronda focada, e grava XP **apenas** na economia única existente (`completeLesson`).
+- **Persistência & Backup:** Dexie **`version(8)` puramente aditiva** (`academyProgress`, `competencyMastery`, `academyDrafts`, `notebookEntries`, `readerProfile`); `AcademyRepository`; **Backup v2** (`src/lib/backup.ts`) com exportação das novas coleções, leitura/migração de v1, Merge (máximo/união) e Replace com snapshot de segurança.
+- **Leitura Contínua (`/leitura`):** trilha 1 João → Marcos → Fp · Gl · Rm + qualquer livro/capítulo dos 27; estágios `Ano 1 <30× · Sem. 3 <20× · Sem. 4 <12× · Sem. 4+ Puro` persistidos em `readerProfile`; modos `Reader seletivo / Todas as glossas / Grego puro`; Almeida sob procura; pré-estudo agregado do capítulo → SM-2; nota exegética direta no Caderno.
+  - **Camada `READER_GLOSS_PT` (`src/data/readerGlossPt.ts`):** glossas breves em PT aplicadas no fallback Web **e** no mapeamento SQLite nativo para todo o 1 João e passagens-modelo da Bancada, sem alterar a curadoria principal de 546 lemas nem deixar inglês cru nesses trechos.
+- **Bancada (`/bancada/:aba`):** `Caderno` (CRUD + pesquisa + ligação à Leitura), `Glossário EN→PT` (33 termos por domínio), `Anti-Falácias` (10 guias: alegação → diagnóstico → método → exemplo), `Períodos longos` (Ef 1:3–14; Fp 2:5–11; Rm 5:1–11; Rm 8:1–11→39; Hb 1:1–4 com esqueleto clausular e texto/Almeida lazy) e `Decisões GR602/604` (Jo 1:1c; Rm 5:1; Mc 1:41; Tt 2:13; Hb 2:9 com trade-offs e justificação própria guardada no Caderno).
+
+### Checklist de validação de GR101.1 (antes de escalar)
+1. Ritmo e extensão da exposição: dá para concluir o bloco 2 em ~15 min sem consultar Mounce?
+2. Voz alta (bloco 3): velocidade normal vs. `Lento` (0.70×) e IPA/sílabas ajudam a ler `ἦν`, `ἀρχῇ`, `ἄγγελος`, `Γαΐῳ`, `ἀγγελία`?
+3. Paradigmas vs. NT: a marcação explícita de formas de paradigma (`λύω`, `ἀνάγγελον`, `συγγενής`, `Μαΐα`) evita confusão com formas reais do SBLGNT?
+4. Léxico: 12 lemas ≥55× por lição é a carga certa para o seu ritmo Regular?
+5. Análise decomposta (bloco 5): os segmentos clicáveis bastam antes de introduzir 1.ª/2.ª declinação plena em GR102?
+6. Workbook (bloco 6): rubrica proposicional GR→PT + tolerância controlada PT→GR (base certa sem sinais → feedback de diacríticos) está exigente mas justa?
+7. Leitura guiada (bloco 7): passar de Jo 1:1–4 para 1 Jo 1:5 e depois para 1 Jo 1 inteiro em `/leitura` faz uma ponte natural?
+8. Avaliação (bloco 8): 80% global + 80% por competência com check `rc-*` e salto para a armadilha exata corrige sem frustrar?
+9. Bancada: terminologia EN→PT (`rough breathing → espírito áspero`, etc.) e casos Rm 5:1 / Mc 1:41 / Hb 2:9 refletem o nível de rigor desejado?
+10. Backup v2: exportar/importar (incluindo ficheiro v1 antigo) preserva lições, rascunhos, competências e notas?
+
+### Evidência de qualidade nesta etapa
+- `npm run verify` verde: typecheck + ESLint + `corpus:build` + **110/110 testes Node** (incl. currículo/NFC/MorphGNT, Dexie v8 aditiva, Backup v2/v1→v2, Reader PT sem inglês em 1 João/modelo e montagem DOM das 5 áreas) + build Vite.
+- Playwright Chromium (390×844 e 1366×900) sobre o preview: percurso dos 8 blocos, idempotência SM-2, workbook GR↔PT, `1 Jo 1:5`, gate 13/14 (93%) bloqueado → salto `#t2-gamma` → 14/14 (100%) com XP único e persistência após reload; percurso independente 13/14 + check `rc-gamma` aprovado; Leitura Contínua + nota; Glossário/Decisão Rm 5:1/Período Ef 1/Caderno; download de Backup v2; **0 `pageerror`**.
+- `npx cap sync android` executado localmente; **nenhum** Gradle/APK/AAB, tag ou workflow de release acionado.

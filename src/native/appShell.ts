@@ -62,6 +62,7 @@ export function useNativeAppShell(nav: ShellNavigation, dark: boolean): void {
     });
     const stateSub = App.addListener('appStateChange', ({ isActive }) => {
       if (!isActive) void ttsAdapter.stop();
+      else void ttsAdapter.refreshVoiceDiagnostics(true);
     });
     const urlSub = App.addListener('appUrlOpen', ({ url }) => {
       try {

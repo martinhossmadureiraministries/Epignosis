@@ -3,7 +3,7 @@
  * em testes Node/tsx (sem Vite define), faz fallback para a versão corrente do pacote.
  */
 export const APP_VERSION: string =
-  typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__ ? __APP_VERSION__ : '1.3.0';
+  typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__ ? __APP_VERSION__ : '1.3.1';
 
 export const APP_VERSION_LABEL = `v${APP_VERSION}`;
 
@@ -12,6 +12,7 @@ export const CURRENT_PHASE = {
   version: '1.3',
   codename: 'Synápsis & Semântica Viva',
   highlights: [
+    'v1.3.1: voz didática offline Erasmiana/Koiné audível + diagnóstico TTS Android e aviso/guias quando falta voz grega',
     '2 novos jogos semânticos: Campos Semânticos 4×4 (Synápsis) e Radar Semântico (19 jogáveis)',
     'Arena redesenhada: ecrã compacto, atalhos 1–4/Enter, áudio no feedback e rematch dos erros',
     '4 novas lições N2/N3 (41 no total) + retorno Lição → Jogo e remediação adaptativa',

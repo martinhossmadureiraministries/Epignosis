@@ -86,7 +86,7 @@ export default function GamesHubView() {
       <PageHeader
         eyebrow="Arena de Jogos · SBLGNT & Strong"
         title="Treino Grego sem Decoreba Cega"
-        subtitle={`${GAME_REGISTRY.length} jogos jogáveis na ${APP_VERSION_LABEL} + ${UPCOMING_GAMES.length} na rota v1.4–v1.5. Os seus erros alimentam o SM-2 e sugerem as lições exatas a rever.`}
+        subtitle={`${GAME_REGISTRY.length} jogos jogáveis na ${APP_VERSION_LABEL} · Arena congelada em 19 para dar prioridade à Academia (v1.4+). Os seus erros alimentam o SM-2 e sugerem as lições exatas a rever.`}
         right={<Pill tone="gold">{playsTotal} {playsTotal === 1 ? 'partida registada' : 'partidas registadas'}</Pill>}
       />
 
@@ -220,9 +220,9 @@ export default function GamesHubView() {
             <Lock className="h-5 w-5 text-burgundy dark:text-gold" />
             <div>
               <h2 className="font-display text-xl font-bold text-fg">
-                Roteiro de Expansão · +{UPCOMING_GAMES.length} jogos (v1.4 – v1.5)
+                Arquivo de ideias · {UPCOMING_GAMES.length} protótipos suspensos
               </h2>
-              <p className="text-xs text-muted">Campos Semânticos Synápsis, Radar Semântico, RPG Guardiões da Koiné e Crítico do Códice</p>
+              <p className="text-xs text-muted">Sem novos jogos planeados: v1.4+ dedica-se à Academia seminal (2 protótipos já integrados acima)</p>
             </div>
           </div>
           <span className="text-xs font-bold text-burgundy dark:text-gold shrink-0">

@@ -265,16 +265,20 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     await waitForMatch(container, /Academia de Grego Koiné/, 'Hub da Academia');
     await waitForMatch(container, /Competências de GR101 · Unidade 1/, 'Painel de competências GR101');
     await waitForMatch(container, /Competências de GR102 · Unidades 1–2/, 'Painel de competências GR102 U1–U2');
-    await waitForMatch(container, /GR101 U1 \(3 lições\) · GR102 U1 \(4 lições\) · GR102 U2 \(1 lição\)/, 'Subtítulo do trilho derivado das unidades publicadas');
-    for (const id of ['gr101-u1-l1', 'gr101-u1-l2', 'gr101-u1-l3', 'gr102-u1-l1', 'gr102-u1-l2', 'gr102-u1-l3', 'gr102-u1-l4', 'gr102-u2-l1']) {
+    await waitForMatch(container, /GR101 U1 \(3 lições\) · GR102 U1 \(4 lições\) · GR102 U2 \(4 lições\)/, 'Subtítulo do trilho derivado das unidades publicadas');
+    for (const id of ['gr101-u1-l1', 'gr101-u1-l2', 'gr101-u1-l3', 'gr102-u1-l1', 'gr102-u1-l2', 'gr102-u1-l3', 'gr102-u1-l4', 'gr102-u2-l1', 'gr102-u2-l2', 'gr102-u2-l3', 'gr102-u2-l4']) {
       assert.ok(container.querySelector(`[data-testid="academy-lesson-card-${id}"] a[href*="#/academia/${id}/"]`), `Cartão ativo ${id}`);
     }
-    assert.match(container.querySelector('[data-testid="academy-unit-GR102-2"]')?.textContent ?? '', /GR102 · 2\.1/, 'Unidade 2 aberta com 2.1');
+    for (const code of [/GR102 · 2\.1/, /GR102 · 2\.2/, /GR102 · 2\.3/, /GR102 · 2\.4/]) {
+      assert.match(container.querySelector('[data-testid="academy-unit-GR102-2"]')?.textContent ?? '', code, `Unidade 2 completa inclui ${code}`);
+    }
 
     act(() => { harness.dom.window.location.hash = '#/leitura?livro=62&cap=1'; });
     await waitForMatch(container, /Leitura Contínua/, 'Área Leitura Contínua');
     await waitForMatch(container, /1 João 1:10/, '1 João 1 completo (10 versículos) carregado lazy');
     assert.match(container.textContent ?? '', /mensagem, anúncio/, 'Glossa Reader PT de ἀγγελία sem inglês cru');
+    assert.match(container.textContent ?? '', /Ligado à Academia · 3 lições \(GR101 · 1\.1 – GR102 · 2\.4\)/, 'Callout de 1 Jo 1 agrega GR101 · 1.1/1.3 e GR102 · 2.4');
+    assert.ok(container.querySelector('[data-testid="reader-academy-link-gr102-u2-l4"][href*="#/academia/gr102-u2-l4/leitura"]'), 'Link derivado de 1 Jo 1 para GR102 · 2.4');
 
     act(() => { harness.dom.window.location.hash = '#/leitura?livro=43&cap=1'; });
     await waitForMatch(container, /João 1:51/, 'João 1 inteiro carregado até 1:51');
@@ -286,8 +290,20 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
 
     act(() => { harness.dom.window.location.hash = '#/leitura?livro=62&cap=2'; });
     await waitForMatch(container, /1 João 2:17/, '1 João 2 carregado até 2:17');
-    assert.match(container.textContent ?? '', /Ligado à Academia · GR102 · 1\.4 · GR102 · 2\.1/, 'Callout de 1 Jo 2 liga GR102 · 1.4 e 2.1');
+    assert.match(container.textContent ?? '', /Ligado à Academia · 3 lições \(GR102 · 1\.4 – GR102 · 2\.2\)/, 'Callout de 1 Jo 2 liga GR102 · 1.4, 2.1 e 2.2');
     assert.ok(container.querySelector('a[href*="#/academia/gr102-u2-l1/leitura"]'), 'Link derivado para GR102 · 2.1');
+    assert.ok(container.querySelector('[data-testid="reader-academy-link-gr102-u2-l2"][href*="#/academia/gr102-u2-l2/leitura"]'), 'Link derivado de 1 Jo 2 para GR102 · 2.2');
+
+    act(() => { harness.dom.window.location.hash = '#/leitura?livro=62&cap=4'; });
+    await waitForMatch(container, /1 João 4:21/, '1 João 4 carregado até 4:21');
+    assert.match(container.textContent ?? '', /Ligado à Academia · GR102 · 2\.3/, 'Callout de 1 Jo 4 liga GR102 · 2.3');
+    assert.match(container.querySelector('[data-testid="reader-academy-link-gr102-u2-l3"]')?.textContent ?? '', /GR102 · 2\.3 \(1Jo 4:1–6\)/, 'Link de 1 Jo 4 mostra intervalo 1Jo 4:1–6');
+    assert.ok(container.querySelector('[data-testid="reader-academy-link-gr102-u2-l3"][href*="#/academia/gr102-u2-l3/leitura"]'), 'Link derivado de 1 Jo 4 para GR102 · 2.3');
+
+    act(() => { harness.dom.window.location.hash = '#/leitura?livro=41&cap=1'; });
+    await waitForMatch(container, /Marcos 1:45/, 'Marcos 1 carregado até 1:45');
+    assert.match(container.textContent ?? '', /Ligado à Academia · GR102 · 2\.4/, 'Callout de Mc 1 liga GR102 · 2.4');
+    assert.match(container.querySelector('[data-testid="reader-academy-link-gr102-u2-l4"]')?.textContent ?? '', /GR102 · 2\.4 \(Mc 1:1–8\)/, 'Link de Mc 1 mostra intervalo Mc 1:1–8');
 
     act(() => { harness.dom.window.location.hash = '#/treino'; });
     await waitForMatch(container, /Prática transversal & referência rápida/, 'Hub Treino');

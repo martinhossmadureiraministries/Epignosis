@@ -3,6 +3,8 @@
 Application ID: **`ao.martinhossmadureira.epignosiskoine`**
 Requisitos Android: **minSdk 24 (Android 7.0)** · **compile/targetSdk 36** · **Java 21** · **AGP 8.13.0** · **Gradle 8.14.3** · **Capacitor 8.6.3**.
 
+> **Estado `1.4.0` (GR102 completo · 15 lições):** `npm run verify` (**111/111 testes**) e `npm run cap:sync` verdes; `versionCode` = `104000` (`universal`), `104001` (`armeabi-v7a`), `104002` (`arm64-v8a`), sempre com o certificado `76:07:4C:…:AB:3D`. O run `48065926866` ficou bloqueado antes dos jobs por faturação de GitHub Actions (último release público: `v1.3.1`, run `48012410135`); após regularizar o billing, basta **Re-run failed jobs** ou publicar a tag `v1.4.0` sobre `origin/main` fundido. Para validar pedagogia, exegese, gate e atualização sem perder dados locais (Dexie v8 + Backup v2), use **[`docs/GUIA_TESTE_LICOES.md`](./GUIA_TESTE_LICOES.md)**.
+
 ---
 
 ## 1. Assinatura local (uma única vez, fora do Git)

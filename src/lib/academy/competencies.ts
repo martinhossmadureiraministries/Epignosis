@@ -288,6 +288,33 @@ export const COMPETENCIES: readonly CompetencyDefinition[] = [
     masteryPct: 80,
     readerThreshold: 30,
   },
+  {
+    id: 'gr102.morph.other_possessive',
+    courseId: 'GR102',
+    semester: 1,
+    title: 'ἄλλος vs. ἕτερος em Koiné e expressão da posse (ἐμός, σός, ἡμέτερος, ὑμέτερος vs. genitivo)',
+    description: 'Usa ἄλλος e ἕτερος com nuance contextual sem falácia lexical em Koiné e distingue adjetivos possessivos em posição atributiva medial ou predicativa de genitivo pronominal, dativo de interesse, genitivo copular e artigo com valor possessivo.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+  {
+    id: 'gr102.syntax.correlatives_article',
+    courseId: 'GR102',
+    semester: 1,
+    title: 'Correlativos (ὅσος, ποῖος, πόσος, ποταπός, τοιοῦτος, τοσοῦτος) e usos especiais do artigo',
+    description: 'Relaciona interrogativos de qualidade/quantidade com correlativos demonstrativos e relativos (incluindo generalização com ἄν) e interpreta artigo em séries ὁ/οἱ/ᾧ μέν … δέ, retomada/mudança de sujeito οἱ δέ e valor monádico.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
+  {
+    id: 'gr102.syntax.nominal_synthesis',
+    courseId: 'GR102',
+    semester: 1,
+    title: 'Síntese exegética do sistema nominal de GR102',
+    description: 'Integra artigo, 1.ª–3.ª declinações por tema, posições adjetivais, pronomes pessoais/demonstrativos/relativos/reflexos/recíprocos/possessivos, numerais, comparação, preposições e grupos nominais complexos na leitura argumentada de 1 João e Marcos.',
+    masteryPct: 80,
+    readerThreshold: 30,
+  },
 ] as const;
 
 export const COMPETENCY_MAP: ReadonlyMap<string, CompetencyDefinition> = new Map(

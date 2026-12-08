@@ -20,6 +20,7 @@ import { ACADEMY_LESSONS } from '../data/academy';
 import { ALL_LESSONS, ALL_MODULES, getContinueLocation, getLessonRecord, isLessonCompleted } from '../data/curriculum';
 import { toLocalDateKey } from '../db/koineDb';
 import { useProgress } from '../hooks/useProgress';
+import { selectAcademyCurrentLesson } from '../lib/academy/curriculumProgress';
 import { buildDailySeries, calculateModuleProficiencies, calculateStreak, evaluateBadges } from '../lib/dashboardMetrics';
 import { isCardDue } from '../lib/sm2';
 import { getWordOfTheDay } from '../lib/wordOfTheDay';
@@ -85,11 +86,11 @@ export default function DashboardView() {
   const overallPct = ALL_LESSONS.length ? Math.round((lessonsDone / ALL_LESSONS.length) * 100) : 0;
 
   const continueRecord = getLessonRecord(snapshot.completedLessons, continueInfo.location.lesson);
-  const modelAcademyLesson = ACADEMY_LESSONS[0];
-  const academyRec = modelAcademyLesson ? snapshot.academyProgress[modelAcademyLesson.id] : undefined;
+  const academyCurrent = selectAcademyCurrentLesson(ACADEMY_LESSONS, snapshot.academyProgress);
+  const modelAcademyLesson = academyCurrent.lesson;
+  const academyRec = academyCurrent.record;
   const academyBlocksDone = academyRec?.completedBlocks.length ?? 0;
-  const academyBlockOrder = ['objetivos', 'exposicao', 'voz_alta', 'lexico', 'analise', 'workbook', 'leitura', 'avaliacao'] as const;
-  const academyNextBlock = academyBlockOrder.find((b) => !academyRec?.completedBlocks.includes(b)) ?? 'avaliacao';
+  const academyNextBlock = academyCurrent.nextBlock;
 
   return (
     <div className="space-y-6">
@@ -135,13 +136,23 @@ export default function DashboardView() {
               className="group block rounded-2xl border border-gold/45 bg-gradient-to-br from-[#3B0A14]/90 to-[#0D2142]/90 backdrop-blur-sm p-4 max-w-xl hover:border-gold transition-colors"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold-light">Academia · GR101.1 (lição-modelo)</span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold-light">
+                  Academia · {modelAcademyLesson?.code ?? 'GR101 · 1.1'} · {academyCurrent.completedCount}/{academyCurrent.totalCount} na trilha
+                </span>
                 <Pill tone="gold" onDark>{academyRec?.completed ? `${academyRec.bestOverallPct}% ✓` : `${academyBlocksDone}/8 blocos`}</Pill>
               </div>
-              <p className="font-display text-lg font-bold text-parchment mt-1.5 leading-snug">Som, espírito & acento no texto vivo</p>
-              <p className="text-xs text-parchment/75 mt-1">Voz alta desde ἦν · 12 lemas reais · Jo 1:1–4 &amp; 1 Jo 1:5 · avaliação por competência.</p>
+              <p className="font-display text-lg font-bold text-parchment mt-1.5 leading-snug">{modelAcademyLesson?.title ?? 'Academia de Grego Koiné'}</p>
+              <p className="text-xs text-parchment/75 mt-1">
+                {modelAcademyLesson
+                  ? `${modelAcademyLesson.blocks.lexico.items.length} lemas reais · ${modelAcademyLesson.anchorLabel ?? modelAcademyLesson.unitTitle} · ≥80% global + competências`
+                  : 'Voz alta, análise decomposta e leitura guiada no NT.'}
+              </p>
               <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-gold-light group-hover:underline">
-                {academyRec ? (academyRec.completed ? 'Rever lição-modelo' : 'Continuar na Academia') : 'Validar a lição-modelo'} <ArrowRight className="h-3.5 w-3.5" />
+                {academyRec
+                  ? academyRec.completed
+                    ? `Rever ${modelAcademyLesson?.code ?? 'lição'}`
+                    : 'Continuar na Academia'
+                  : `Começar ${modelAcademyLesson?.code ?? 'na Academia'}`} <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </Link>
             <div className="rounded-2xl border border-white/15 bg-white/[0.06] backdrop-blur-sm p-4 max-w-xl opacity-95">

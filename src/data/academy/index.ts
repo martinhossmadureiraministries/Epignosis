@@ -1,8 +1,11 @@
 import type { AcademyLesson } from '../../lib/academy/types';
 import { GR101_U1_L1 } from './gr101/u1l1';
+import { GR101_U1_L2 } from './gr101/u1l2';
+import { GR101_U1_L3 } from './gr101/u1l3';
+import { GR102_U1_L1 } from './gr102/u1l1';
 
 /** Lições da Academia publicadas/em validação. Cresce unidade a unidade após aprovação da lição-modelo. */
-export const ACADEMY_LESSONS: readonly AcademyLesson[] = [GR101_U1_L1];
+export const ACADEMY_LESSONS: readonly AcademyLesson[] = [GR101_U1_L1, GR101_U1_L2, GR101_U1_L3, GR102_U1_L1];
 
 export function getAcademyLessonById(id: string | undefined): AcademyLesson | undefined {
   if (!id) return undefined;
@@ -15,4 +18,4 @@ export function getAcademyLessonById(id: string | undefined): AcademyLesson | un
   );
 }
 
-export { GR101_U1_L1 };
+export { GR101_U1_L1, GR101_U1_L2, GR101_U1_L3, GR102_U1_L1 };

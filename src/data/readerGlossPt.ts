@@ -171,6 +171,29 @@ export const READER_GLOSS_PT: Readonly<Record<string, string>> = {
   G2909: 'superior, mais excelente, mais forte',
   G1313: 'excelente, distinto, diferente',
   G2816: 'herdar, receber por herança',
+
+  // GR101 · 1.2–1.3 e GR102 · 1.1: Jo 1:5–18, Jo 6:57, Jo 8:12, 3 Jo 1 e exemplos de clíticos
+  G2638: 'agarrar, alcançar, vencer; compreender',
+  G5461: 'iluminar, trazer à luz',
+  G4134: 'cheio, pleno',
+  G2859: 'seio, regaço; enseada',
+  G1834: 'expor, explicar, dar a conhecer',
+  G5176: 'comer, mastigar',
+  G2548: 'e esse, e aquele (crase de καὶ ἐκεῖνος)',
+  G1050: 'Gaio (nome próprio)',
+  G473: 'em vez de, em troca de, por',
+  G2106: 'agradar-se de, comprazer-se em',
+  G4652: 'escuro, cheio de trevas',
+  G2438: 'correia, tira (de sandália)',
+  G5266: 'sandália, calçado',
+  G3798: 'tarde, ao entardecer',
+  G707: 'Arimateia',
+  G5122: 'de nome, chamado (crase de τὸ ὄνομα)',
+  G3100: 'fazer discípulo; ser discípulo',
+  G1605: 'ficar assombrado, maravilhar-se',
+  G1543: 'centurião',
+  G4721: 'telhado, cobertura',
+  G3816: 'menino, servo, criado',
 };
 
 export function hasReaderGlossPt(strongs: string | undefined | null): boolean {

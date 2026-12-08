@@ -109,7 +109,7 @@ export default function TrainingPage() {
         {weakCompetencies.length === 0 ? (
           <p className="text-sm text-muted py-2">
             {Object.keys(snapshot.competencyMastery).length === 0
-              ? 'Ainda sem avaliações da Academia. Conclua o bloco 8 de GR101.1 para iniciar o acompanhamento por competência.'
+              ? 'Ainda sem avaliações da Academia. Conclua o bloco 8 de uma lição (começando em GR101 · 1.1) para iniciar o acompanhamento por competência.'
               : 'Nenhuma competência vencida ou abaixo de 80%. Mantenha a leitura em voz alta e o SM-2 em dia.'}
           </p>
         ) : (

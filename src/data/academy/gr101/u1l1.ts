@@ -17,8 +17,11 @@ export const GR101_U1_L1: AcademyLesson = {
   lessonIndex: 1,
   title: 'Primeira Leitura em Voz Alta: Vogais, Consoantes, σ/ς, Gama Nasal e Ditongos',
   subtitle: 'Do zero a ler Jo 1:1–4 e o núcleo de 1 Jo 1:5 com consciência fonológica — sem decorar listas soltas.',
-  status: 'model_for_review',
+  status: 'published',
   legacyReviewLessonId: 'm1-l1',
+  anchorLabel: 'Jo 1:1–4 · 1 Jo 1:5',
+  summaryWatchPt: 'ἦν tem espírito brando; iota subscrito não cria sílaba; γ nasal antes de γ/κ/ξ/χ',
+  readingTrackHint: { bookOrder: 62, chapter: 1, label: '1 João 1 inteiro' },
   competencies: [
     'gr101.phon.alphabet',
     'gr101.phon.vowels',
@@ -120,7 +123,7 @@ export const GR101_U1_L1: AcademyLesson = {
           id: 's4-ditongos-subscrito-dierese',
           title: '4. Ditongos próprios, iota subscrito e diérese',
           bodyPt:
-            'Um **ditongo próprio** junta duas vogais num **único núcleo silábico**: **αι, ει, οι, υι, αυ, ευ, ηυ, ου**. Quando um acento ou espírito recai sobre ditongo, escreve-se sobre a **segunda** letra (**πνεῦμα**, **οὗτος** em Jo 1:2). Em **αυ, ευ, ηυ**, a Koiné pronuncia o segundo elemento como **[f]** antes de consoante surda ou pausa e **[v]/[β]** antes de vogal ou consoante sonora (daí **εὐ-αγ-γέ-λι-ον** [ev] vs. **αὐτῷ** [af] na forma corrente; aqui αὐτ- antes de τ surda → [af]). Nos **ditongos impróprios** longos antigos αῑ, ηῑ, ωῑ, a escrita posterior coloca o iota **subscrito**: **ᾳ, ῃ, ῳ** (**ἀρχῇ**, **ζωῇ**, **αὐτῷ**, **Γαΐῳ**). O iota subscrito **não cria nova sílaba** nem se lê como ditongo [ai]/[ei]/[oi] pleno na leitura comum: **ἀρχῇ** lê-se [ar.kʰɛː]. O sinal de **diérese (¨)** faz o contrário do ditongo: separa duas vogais (**Γαΐῳ** = Γα-ΐ-ῳ; **Ἠσαΐας** = Ἠ-σα-ΐ-ας).',
+            'Um **ditongo próprio** junta duas vogais num **único núcleo silábico**: **αι, ει, οι, υι, αυ, ευ, ηυ, ου**. Quando um acento ou espírito recai sobre ditongo, escreve-se sobre a **segunda** letra (**πνεῦμα**, **οὗτος** em Jo 1:2). Em **αυ, ευ, ηυ**, a Koiné pronuncia o segundo elemento como **[f]** antes de consoante surda ou pausa e **[v]/[β]** antes de vogal ou consoante sonora (daí **εὐ-αγ-γέ-λι-ον** [ev] vs. **αὐτῷ** [af] na forma corrente; aqui αὐτ- antes de τ surda → [af]). Nos **ditongos impróprios** longos antigos αῑ, ηῑ, ωῑ, a escrita posterior coloca o iota **subscrito**: **ᾳ, ῃ, ῳ** (**ἀρχῇ**, **ζωῇ**, **αὐτῷ**, **Γαΐῳ**). O iota subscrito **não cria nova sílaba** nem se lê como ditongo [ai]/[ei]/[oi] pleno na leitura comum: **ἀρχῇ** lê-se [ar.kʰɛː]. O sinal de **diérese (¨)** faz o contrário do ditongo: separa duas vogais (**Γαΐῳ** = Γα-ΐ-ῳ; **Ἠσαΐας** = Ἠ-σα-ΐ-ας).',
           table: {
             title: 'Ditongos principais nos dois sistemas de pronúncia',
             columns: ['Grafia', 'Erasmiana (app)', 'Koiné séc. I (app)', 'Ocorrência nesta lição'],
@@ -539,7 +542,7 @@ export const GR101_U1_L1: AcademyLesson = {
       ],
       observations: [
         { id: 'o1', verseId: 'JHN.1.1', promptPt: 'Que lemas/famílias de formas terminam em ς final neste versículo (repare no acento de θεὸς em 1:1c)?', expectedTokens: ['λόγος', 'θεὸς'], feedbackPt: 'λόγος (3× no versículo, nominativo) e θεὸς (1×, nominativo anartro em 1:1c, com agudo tornado grave antes de ἦν); já θεόν termina em ν (acusativo), não em ς.', competencyId: 'gr101.phon.consonants' },
-        { id: 'o2', verseId: 'JHN.1.4', promptPt: 'Que formas apresentam ω longa com sinal de acento?', expectedTokens: ['αὐτῷ', 'ζωὴ', 'ζωὴ', 'φῶς'], feedbackPt: 'αὐτῷ (ῳ com subscrito), ζωὴ (duas vezes, ω com grave) e φῶς (ω com circunflexo).', competencyId: 'gr101.phon.vowels' },
+        { id: 'o2', verseId: 'JHN.1.4', promptPt: 'Que formas apresentam ω longa com sinal de acento?', expectedTokens: ['αὐτῷ', 'ζωὴ', 'φῶς'], feedbackPt: 'αὐτῷ (ῳ com subscrito), ζωὴ (duas vezes, ω com grave) e φῶς (ω com circunflexo).', competencyId: 'gr101.phon.vowels' },
         { id: 'o3', verseId: '1JN.1.5', promptPt: 'Que formas mostram γγ e o verbo εἰμί no presente?', expectedTokens: ['ἀναγγέλλομεν', 'ἔστιν', 'ἐστιν'], feedbackPt: 'ἀναγγέλλομεν traz γγ nasal dentro do composto; ἔστιν (início da frase) e ἐστιν (2×) são presente 3.ª sg. de εἰμί.', competencyId: 'gr101.phon.gamma_nasal' },
       ],
     },
@@ -589,7 +592,7 @@ export const GR101_U1_L1: AcademyLesson = {
           id: 'a7', competencyId: 'gr101.phon.vowels', promptPt: 'Qual par distingue vogal longa de breve na grafia grega?',
           options: ['ε e α', 'η (longa) e ε (breve)', 'ι e υ', 'ο e α'],
           correctIndex: 1, feedbackPt: 'η é longa e ε breve; da mesma forma ω é longa e ο breve. α/ι/υ têm quantidade variável.',
-          remediation: { block: 'exposicao', sectionId: 's2-vogais-e-quantidade', trapId: 't6-moderno-vs-erasmiano', actionPt: 'Reveja a tabela de vogais e ouça ἀλήθειa vs. θεός.' },
+          remediation: { block: 'exposicao', sectionId: 's2-vogais-e-quantidade', trapId: 't6-moderno-vs-erasmiano', actionPt: 'Reveja a tabela de vogais e ouça ἀλήθεια vs. θεός.' },
         },
         {
           id: 'a8', competencyId: 'gr101.phon.vowels', promptPt: 'Em φῶς (Jo 1:4; 1 Jo 1:5), a vogal tónica é…', greekPrompt: 'φῶς',

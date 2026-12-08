@@ -3,9 +3,10 @@ import { test } from 'node:test';
 import corpusJson from '../data/generated/ntCompactCorpus.json';
 import strongsJson from '../data/generated/strongsIndex.json';
 import bookCatalog from '../data/generated/bookCatalog.json';
-import { ACADEMY_LESSONS, GR101_U1_L1 } from '../data/academy';
+import { ACADEMY_LESSONS, GR101_U1_L1, GR101_U1_L3 } from '../data/academy';
 import { findLessonLocation } from '../data/curriculum';
 import { CURATED_BY_STRONGS } from '../data/curatedLexicon';
+import { hasReaderGlossPt } from '../data/readerGlossPt';
 import { COMPETENCY_MAP, ACADEMY_COURSES } from './academy/competencies';
 import {
   canCompleteAcademyLesson,
@@ -15,6 +16,13 @@ import {
   scoreAssessment,
 } from './academy/engine';
 import { analyzeGreekWord } from './greekG2P';
+import {
+  countUniqueAcademyLemmas,
+  getAcademyNextBlock,
+  getAdjacentAcademyLesson,
+  groupAcademyLessonsByUnit,
+  selectAcademyCurrentLesson,
+} from './academy/curriculumProgress';
 import type { AcademyAssessmentItem, AcademyLesson } from './academy/types';
 
 type CompactToken = [surface: string, strongsNum: number, morphCode: string];
@@ -87,8 +95,12 @@ test('Academia: mapa GR101–GR605 cobre 6 semestres com GR604 Tradução e GR60
   assert.ok(ACADEMY_COURSES.find((c) => c.id === 'GR605')!.title.includes('Didática'));
 });
 
-test('AcademyLesson GR101.1: 8 blocos obrigatórios, mínimos didáticos, NFC e competências válidas', () => {
-  assert.ok(ACADEMY_LESSONS.length >= 1);
+test('AcademyLesson (todas): 8 blocos obrigatórios, mínimos didáticos, NFC e competências válidas', () => {
+  assert.equal(new Set(ACADEMY_LESSONS.map((l) => l.id)).size, ACADEMY_LESSONS.length, 'IDs únicos');
+  assert.equal(new Set(ACADEMY_LESSONS.map((l) => l.code)).size, ACADEMY_LESSONS.length, 'Códigos únicos');
+  for (const l of ACADEMY_LESSONS) {
+    assert.ok(ACADEMY_LESSONS.filter((x) => x.courseId === l.courseId && x.unitIndex === l.unitIndex && x.lessonIndex === l.lessonIndex).length === 1, `${l.id}: posição curricular única`);
+  }
   for (const lesson of ACADEMY_LESSONS) {
     assert.equal(lesson.schema, 'academy.v1');
     assertNfc(lesson.title, `${lesson.id}.title`);
@@ -169,19 +181,40 @@ test('AcademyLesson GR101.1: 8 blocos obrigatórios, mínimos didáticos, NFC e 
       if (ex.trapId) assert.ok(trapIds.has(ex.trapId));
     }
 
-    // Leitura guiada: sem lista fechada de 15; inclui 1 Jo 1:5 (fora da antiga allowlist)
-    assert.ok(b.leitura.verseIds.includes('1JN.1.5'));
-    assert.ok(!['MAT.5.3', 'MAT.6.9', 'JHN.1.1', 'JHN.1.14', 'JHN.3.16', 'ROM.1.16', 'ROM.8.1', '1CO.13.4', 'GAL.2.20', 'EPH.2.8', 'PHP.2.5', '2TI.3.16', 'HEB.1.3', '1JN.4.8', 'REV.1.8'].includes('1JN.1.5'));
-    for (const vid of b.leitura.verseIds) assert.ok(VERSES_BY_ID.has(vid), `versículo ${vid} existe no corpus`);
+    // Leitura guiada: sem lista fechada de 15; lição-modelo 1.1 inclui 1 Jo 1:5 (fora da antiga allowlist)
+    const LEGACY_15 = ['MAT.5.3', 'MAT.6.9', 'JHN.1.1', 'JHN.1.14', 'JHN.3.16', 'ROM.1.16', 'ROM.8.1', '1CO.13.4', 'GAL.2.20', 'EPH.2.8', 'PHP.2.5', '2TI.3.16', 'HEB.1.3', '1JN.4.8', 'REV.1.8'];
+    if (lesson.id === 'gr101-u1-l1') {
+      assert.ok(b.leitura.verseIds.includes('1JN.1.5'));
+      assert.ok(!LEGACY_15.includes('1JN.1.5'));
+    }
+    assert.ok(b.leitura.verseIds.length >= 4, `${lesson.id}: leitura guiada substancial (≥4 versículos)`);
+    assert.ok(b.leitura.verseIds.some((vid) => !LEGACY_15.includes(vid)), `${lesson.id}: vai além da antiga lista de 15`);
+    for (const vid of b.leitura.verseIds) {
+      const v = VERSES_BY_ID.get(vid);
+      assert.ok(v, `versículo ${vid} existe no corpus`);
+      for (const [sf, sn] of v![4]) {
+        const g = `G${sn}`;
+        assert.ok(CURATED_BY_STRONGS.has(g) || hasReaderGlossPt(g), `${lesson.id} · ${vid} · ${sf} (${g}): sem glossa PT curada nem Reader PT`);
+      }
+    }
+    for (const ex of b.workbook.grToPt) {
+      for (const [sf, sn] of VERSES_BY_ID.get(ex.verseId)![4]) {
+        const g = `G${sn}`;
+        assert.ok(CURATED_BY_STRONGS.has(g) || hasReaderGlossPt(g), `${lesson.id} · ${ex.id} · ${sf} (${g}): glossa PT disponível ao tocar`);
+      }
+    }
     for (const ch of b.leitura.chunks) {
+      assert.ok(b.leitura.verseIds.includes(ch.verseId), `${ch.id}: chunk pertence aos verseIds carregados`);
       const v = VERSES_BY_ID.get(ch.verseId)!;
       assertNfc(ch.greek, `${ch.id}.greek`);
       assert.ok(v[3].normalize('NFC').includes(ch.greek), `${ch.id}: trecho exato de ${ch.verseId}`);
       checkCompetency(ch.competencyId, lesson, ch.id);
     }
     for (const ob of b.leitura.observations) {
+      assert.ok(b.leitura.verseIds.includes(ob.verseId), `${ob.id}: observação pertence aos verseIds carregados`);
       const v = VERSES_BY_ID.get(ob.verseId)!;
       const surfaces = v[4].map((t) => t[0].normalize('NFC'));
+      assert.equal(new Set(ob.expectedTokens).size, ob.expectedTokens.length, `${ob.id}: expectedTokens sem duplicados (avaliado como Set)`);
       for (const tok of ob.expectedTokens) {
         assertNfc(tok, `${ob.id}.${tok}`);
         assert.ok(surfaces.includes(tok), `${ob.id}: token ${tok} presente em ${ob.verseId}`);
@@ -211,16 +244,27 @@ test('AcademyLesson GR101.1: 8 blocos obrigatórios, mínimos didáticos, NFC e 
       assert.ok(findLessonLocation(undefined, undefined, lesson.legacyReviewLessonId), 'ponte com Revisão Rápida legada existe');
     }
   }
+  assert.ok(ACADEMY_LESSONS.length >= 4, 'GR101 U1 (1.1–1.3) + abertura de GR102 U1 registadas');
 });
 
 test('Motor da Academia: G2P cobre todos os itens de voz alta/parsing; PT→GR aceita formas legítimas e distingue diacríticos', () => {
   const l = GR101_U1_L1;
-  for (const r of l.blocks.voz_alta.items) {
-    for (const part of r.greek.split(' · ')) {
-      for (const w of part.split(/\s+/)) {
-        const a = analyzeGreekWord(w, 'erasmian');
-        assert.ok(a.ipa.length > 0 && a.units.length > 0, `G2P ${w}`);
+  for (const lesson of ACADEMY_LESSONS) {
+    const surfaces = [
+      ...lesson.blocks.voz_alta.items.flatMap((r) => r.greek.split(' · ')),
+      ...lesson.blocks.analise.items.map((p) => p.surface),
+    ];
+    for (const part of surfaces) {
+      for (const w of part.split(/\s+/).filter(Boolean)) {
+        for (const sys of ['erasmian', 'koine'] as const) {
+          const a = analyzeGreekWord(w, sys);
+          assert.ok(a.ipa.length > 0 && a.units.length > 0, `${lesson.id} G2P (${sys}) ${w}`);
+        }
       }
+    }
+    for (const ex of lesson.blocks.workbook.ptToGr) {
+      assert.equal(gradePtToGr(ex, ex.referenceGreek).status, 'exact', `${lesson.id}.${ex.id}: referência aceite`);
+      assert.equal(gradePtToGr(ex, '').status, 'empty');
     }
   }
   assert.equal(analyzeGreekWord('ἀρχῇ', 'erasmian').syllables.length, 2);
@@ -294,7 +338,7 @@ test('Reader PT & aliases: 1 João inteiro e passagens-modelo da Bancada não ex
 
   const verses = [];
   for (let c = 1; c <= 5; c++) verses.push(...(await getNativeChapter(62, c)));
-  for (const id of ['JHN.1.1', 'JHN.1.4', 'MRK.1.41', 'TIT.2.13', 'HEB.2.9', 'EPH.1.3', 'EPH.1.14', 'PHP.2.6', 'ROM.5.1', 'ROM.8.3', 'HEB.1.1', 'HEB.1.3']) {
+  for (const id of ['JHN.1.1', 'JHN.1.4', 'JHN.1.10', 'JHN.1.13', 'JHN.1.18', 'JHN.8.12', '3JN.1.1', 'MAT.8.9', 'LUK.3.16', 'MRK.1.41', 'TIT.2.13', 'HEB.2.9', 'EPH.1.3', 'EPH.1.14', 'PHP.2.6', 'ROM.5.1', 'ROM.8.3', 'HEB.1.1', 'HEB.1.3']) {
     const v = await getNativeVerseById(id);
     assert.ok(v, `versículo ${id}`);
     verses.push(v);
@@ -311,4 +355,98 @@ test('Reader PT & aliases: 1 João inteiro e passagens-modelo da Bancada não ex
   const v5 = ch1.find((v) => v.id === '1JN.1.5')!;
   assert.equal(v5.tokens.find((t) => t.strongs === 'G31')?.glossPt, 'mensagem, anúncio');
   assert.equal(v5.tokens.find((t) => t.strongs === 'G4653')?.glossPt, 'trevas, escuridão');
+  const v118 = await getNativeVerseById('JHN.1.18');
+  assert.match(v118?.tokens.find((t) => t.strongs === 'G2859')?.glossPt ?? '', /seio/);
+  assert.equal(v118?.tokens.find((t) => t.strongs === 'G1834')?.glossPt, 'expor, explicar, dar a conhecer');
+});
+
+test('Trilho U1 + GR102.1.1: progressão determinística, revisão espiral e gate por competência nas 4 lições', () => {
+  assert.deepEqual(
+    ACADEMY_LESSONS.map((l) => l.id),
+    ['gr101-u1-l1', 'gr101-u1-l2', 'gr101-u1-l3', 'gr102-u1-l1'],
+  );
+  assert.ok(ACADEMY_LESSONS.every((l) => l.status === 'published' && l.schema === 'academy.v1' && l.semester === 1));
+  assert.equal(new Set(ACADEMY_LESSONS.map((l) => l.id)).size, 4);
+
+  // GR101 Unidade 1 fechada (3 lições) + GR102 Unidade 1 aberta; SM-2 idempotente por Strong
+  const groups = groupAcademyLessonsByUnit(ACADEMY_LESSONS);
+  assert.deepEqual(groups.map((g) => [g.courseId, g.lessons.length]), [['GR101', 3], ['GR102', 1]]);
+  const uniqueStrongs = countUniqueAcademyLemmas(ACADEMY_LESSONS);
+  const allItems = ACADEMY_LESSONS.flatMap((l) => l.blocks.lexico.items);
+  assert.equal(uniqueStrongs, new Set(allItems.map((i) => i.strongs)).size);
+  assert.ok(uniqueStrongs >= 40 && uniqueStrongs < allItems.length, `SM-2 deduplica lemas partilhados (${uniqueStrongs} de ${allItems.length})`);
+
+  // Revisão espiral explícita em GR101 · 1.3: itens de avaliação cobrem competências de 1.1 e 1.2 + clíticos novos
+  const l3Assessed = new Set(GR101_U1_L3.blocks.avaliacao.items.map((i) => i.competencyId));
+  for (const id of ['gr101.phon.gamma_nasal', 'gr101.phon.breathings_accents', 'gr101.phon.vowels', 'gr101.phon.syllabification', 'gr101.phon.clitics']) {
+    assert.ok(l3Assessed.has(id), `revisão espiral em 1.3 avalia ${id}`);
+  }
+
+  // Gate global + por competência (direto ou rc-*) em todas as 4 lições
+  for (const lesson of ACADEMY_LESSONS) {
+    const items = lesson.blocks.avaliacao.items;
+    const allRight: Record<string, number> = Object.fromEntries(items.map((i) => [i.id, i.correctIndex]));
+    const perfect = scoreAssessment(lesson, allRight);
+    assert.equal(perfect.pct, 100, `${lesson.id}: chave perfeita dá 100%`);
+    assert.equal(canCompleteAcademyLesson(perfect, new Set()), true, `${lesson.id}: 100% conclui sem remediação`);
+
+    // Falhar apenas UM item (de uma competência com ≥2 itens) mantém global alto, mas bloqueia até rc-* passar
+    const counts = new Map<string, number>();
+    for (const it of items) counts.set(it.competencyId, (counts.get(it.competencyId) ?? 0) + 1);
+    const target = items.find((it) => (counts.get(it.competencyId) ?? 0) >= 2)!;
+    const oneMiss = { ...allRight, [target.id]: (target.correctIndex + 1) % target.options.length };
+    const r = scoreAssessment(lesson, oneMiss);
+    assert.ok(r.pct >= lesson.blocks.avaliacao.passPct, `${lesson.id}: 1 erro mantém global ≥${lesson.blocks.avaliacao.passPct}% (${r.pct}%)`);
+    assert.equal(canCompleteAcademyLesson(r, new Set()), false, `${lesson.id}: competência ${target.competencyId} <80% bloqueia`);
+    assert.ok(r.needsRemediation.some((x) => x.competencyId === target.competencyId && x.check), `${lesson.id}: check dirigido para ${target.competencyId}`);
+    assert.equal(canCompleteAcademyLesson(r, new Set([target.competencyId])), true, `${lesson.id}: desbloqueia após check`);
+
+    // Derrubar metade dos itens → global <80% nunca conclui, mesmo com todos os checks
+    const halfMiss = { ...allRight };
+    for (const it of items.slice(0, Math.ceil(items.length / 2))) halfMiss[it.id] = (it.correctIndex + 1) % it.options.length;
+    const low = scoreAssessment(lesson, halfMiss);
+    assert.equal(low.passed, false);
+    assert.equal(canCompleteAcademyLesson(low, new Set(low.needsRemediation.map((x) => x.competencyId))), false);
+  }
+
+  // Seletor Hoje/Academia: vazio → 1.1; parcial → bloco seguinte; concluída → 1.2 → 1.3 → GR102 · 1.1; todas → última p/ revisão
+  const rec = (id: string, blocks: string[], completed = false) => ({ lessonId: id, completedBlocks: blocks as never[], completed, bestOverallPct: completed ? 93 : 0 });
+  const c0 = selectAcademyCurrentLesson(ACADEMY_LESSONS, {});
+  assert.equal(c0.lesson?.id, 'gr101-u1-l1');
+  assert.equal(c0.nextBlock, 'objetivos');
+  assert.equal(c0.isFresh, true);
+
+  const c1 = selectAcademyCurrentLesson(ACADEMY_LESSONS, { 'gr101-u1-l1': rec('gr101-u1-l1', ['objetivos', 'exposicao']) });
+  assert.equal(c1.lesson?.id, 'gr101-u1-l1');
+  assert.equal(c1.nextBlock, 'voz_alta');
+  assert.equal(getAcademyNextBlock(rec('gr101-u1-l1', ['objetivos'], true)), 'objetivos');
+
+  const c2 = selectAcademyCurrentLesson(ACADEMY_LESSONS, {
+    'gr101-u1-l1': rec('gr101-u1-l1', [], true),
+    'gr101-u1-l3': rec('gr101-u1-l3', [], true), // concluir fora de ordem não salta 1.2
+  });
+  assert.equal(c2.lesson?.id, 'gr101-u1-l2');
+  assert.equal(c2.completedCount, 2);
+
+  const c3 = selectAcademyCurrentLesson(ACADEMY_LESSONS, {
+    'gr101-u1-l1': rec('gr101-u1-l1', [], true),
+    'gr101-u1-l2': rec('gr101-u1-l2', [], true),
+    'gr101-u1-l3': rec('gr101-u1-l3', [], true),
+  });
+  assert.equal(c3.lesson?.id, 'gr102-u1-l1');
+  assert.equal(c3.allCompleted, false);
+
+  const c4 = selectAcademyCurrentLesson(ACADEMY_LESSONS, {
+    'gr101-u1-l1': rec('gr101-u1-l1', [], true),
+    'gr101-u1-l2': rec('gr101-u1-l2', [], true),
+    'gr101-u1-l3': rec('gr101-u1-l3', [], true),
+    'gr102-u1-l1': rec('gr102-u1-l1', [], true),
+  });
+  assert.equal(c4.allCompleted, true);
+  assert.equal(c4.lesson?.id, 'gr102-u1-l1');
+  assert.equal(c4.nextBlock, 'objetivos');
+
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr101-u1-l3', 1)?.id, 'gr102-u1-l1');
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u1-l1', 1), undefined);
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u1-l1', -1)?.id, 'gr101-u1-l3');
 });

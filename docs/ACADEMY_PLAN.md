@@ -100,3 +100,35 @@
 - `npm run verify` verde: typecheck + ESLint + `corpus:build` + **110/110 testes Node** (incl. currículo/NFC/MorphGNT, Dexie v8 aditiva, Backup v2/v1→v2, Reader PT sem inglês em 1 João/modelo e montagem DOM das 5 áreas) + build Vite.
 - Playwright Chromium (390×844 e 1366×900) sobre o preview: percurso dos 8 blocos, idempotência SM-2, workbook GR↔PT, `1 Jo 1:5`, gate 13/14 (93%) bloqueado → salto `#t2-gamma` → 14/14 (100%) com XP único e persistência após reload; percurso independente 13/14 + check `rc-gamma` aprovado; Leitura Contínua + nota; Glossário/Decisão Rm 5:1/Período Ef 1/Caderno; download de Backup v2; **0 `pageerror`**.
 - `npx cap sync android` executado localmente; **nenhum** Gradle/APK/AAB, tag ou workflow de release acionado.
+
+## 9. Estado de execução — tramo seguinte: GR101 Unidade 1 completa + abertura de GR102 Unidade 1
+
+Após a aprovação e fusão da lição-modelo `GR101 · 1.1` (PR #13, `main` em `e0085d2`), o currículo passa de lição única para **trilho por unidades** sem desbloquear lições ainda não redigidas.
+
+### Entregue neste tramo
+- **Promoção de `GR101 · 1.1`:** `status: 'published'`, metadados de leitura (`anchorLabel`, `readingTrackHint`, `summaryWatchPt`), ponte `m1-l1` e deduplicação de `o2.expectedTokens` (avaliação por conjunto exato de superfícies NFC).
+- **10 competências novas (`src/lib/academy/competencies.ts`):**
+  - GR101: `gr101.phon.syllabification`, `gr101.phon.accent_rules`, `gr101.phon.clitics`, `gr101.lex.witness_walk`;
+  - GR102: `gr102.clause.core`, `gr102.morph.article`, `gr102.morph.decl1`, `gr102.morph.decl2`, `gr102.syntax.prep_case`, `gr102.lex.household_glory`.
+- **`GR101 · 1.2` (`gr101/u1l2.ts`, ponte `m1-l2`):** fronteiras silábicas, subscrito vs. trema, elisão (`δι’`, `μετ’`, `κατ’`) vs. crase (`κἀγώ`, `τοὔνομα`), agudo→grave em fluxo e pistas iniciais de artigo/caso em **Jo 1:5–11** (fora da antiga allowlist de 15 versículos); 13 lemas reais, 12 itens de análise, workbook GR↔PT + 2 «explicar-forma», 14 itens + 7 checks `rc-*`.
+- **`GR101 · 1.3` (`gr101/u1l3.ts`, ponte `m1-l3`):** proclíticos (`ὁ, ἡ, οἱ, αἱ, εἰς, ἐν, ἐκ, εἰ`), `οὐ / οὐκ / οὐχ`, enclíticos (`εἰμι, ἐστι(ν), μου` vs. tónico `ἐμοί` e oxítono `Ἐγώ εἰμι`), ν móvel, leitura por cola e **revisão espiral intercalada de 1.1–1.2** (γ nasal, σ/ς, consoantes duplas `ψ`, subscrito vs. trema, elisão vs. crase, espíritos e primeiras formas verbais/nominais). Leitura em **1 Jo 1:6–10 + Jo 8:12**, com apoio de Mt 8:9 e Mt 6:23; 14 lemas, 12 itens de análise, 16 itens de avaliação + 9 checks `rc-*`.
+- **`GR102 · 1.1` (`gr102/u1l1.ts`, ponte `m2-l1`):** frase fundamental e copular (ordem vs. caso; O–S–V em `θεὸν οὐδεὶς ἑώρακεν`), artigo e concordância em género/número/caso, 1.ª declinação (`η` contínua, `α` pura pós `ε, ι, ρ` — `ἡμέρα, ἐξουσία, ἁμαρτία, ἀλήθεια` — e mista `δόξα`, com masculinos em `-ης` como `προφήτης`), 2.ª declinação `-ος` e neutros `-ον` (nom./ac./voc. pl. `-α` em `τέκνα θεοῦ`, distinguindo homógrafos) e primeiras preposições por caso (`ἐκ/ἐξ` + gen.; `εἰς` + ac.), preparando 3.ª declinação (`χάρις, ὄνομα, θέλημα, αἷμα`, `σάρξ`) sem forçá-las a 1.ª/2.ª. Leitura em **Jo 1:12–14, 16–18 + 3 Jo 1:1**; 17 lemas, 12 itens de análise, 15 itens + 6 checks `rc-*`.
+- **Seletores partilhados (`src/lib/academy/curriculumProgress.ts`):**
+  - «Hoje» (`DashboardView`) e o cartão principal de `/academia` apontam para a **primeira lição publicada ainda não concluída** e para o **primeiro bloco por percorrer** (concluir fora de ordem não salta lições anteriores; com todas concluídas, apontam para revisão da última);
+  - `/academia` agrupa cartões por unidade (`GR101 · U1` 1.1–1.3 e `GR102 · U1` 1.1), separa os painéis de competências de GR101 e GR102 e mostra a contagem real de lições ativas por cadeira no mapa dos 6 semestres;
+  - o bloco 8 concluído oferece **«Próxima lição · <código>»** quando existe lição seguinte, ou «Voltar à Academia» na última; «Guardar síntese no Caderno» é genérico para qualquer lição.
+- **Leitura Contínua (`/leitura`):** parâmetro explícito `?livro=&cap=` (ou `?verso=`) passa a prevalecer mesmo quando a rota já está montada (antes `useState(initialSel)` só lia o URL no primeiro mount); `activeVerses` impede mostrar versículos do capítulo anterior sob o cabeçalho novo durante o carregamento. Callouts contextuais ligam **1 Jo 1** a GR101 · 1.1/1.3 e **Jo 1** a GR101 · 1.1–1.2 e GR102 · 1.1.
+- **Glossas Reader PT:** +21 entradas em `READER_GLOSS_PT` aplicadas no fallback Web e no mapeamento SQLite, cobrindo os tokens não curados das novas passagens sem deixar definições `[Base EN]` cruas no bloco 7.
+
+### Verificações deste tramo
+- `academyCurriculum.test.ts`:
+  - Teste 2 valida as **4 lições** (inclui `expectedTokens` únicos em NFC e `ACADEMY_LESSONS.length >= 4` no fim, após reportar erros por lição);
+  - Teste 3 corre G2P sobre todos os itens de voz alta/parsing das 4 lições;
+  - Teste 5 estende a cobertura sem inglês cru a `JHN.1.10, 1.13, 1.18`, `JHN.8.12`, `3JN.1.1`, `MAT.8.9` e `LUK.3.16`;
+  - Teste 6 verifica ordem/publicação do trilho, deduplicação Strong para SM-2 idempotente, revisão espiral avaliada em 1.3 (`gamma_nasal`, `breathings_accents`, `vowels`, `syllabification`, `clitics`), gate global + por competência + `rc-*` nas 4 lições e os seletores de progressão/adjacência.
+- `appMount.test.tsx` (passo 7): verifica painéis GR101 e GR102, cartões das 4 lições, `1 João 1:10` (`mensagem, anúncio`) e troca de query string em rota montada para **João 1:18** (`seio, regaço`).
+- **Evidência final:** `npm run verify` verde com **111/111 testes Node** + build Vite; `npx cap sync android` local concluído (sem Gradle/APK). Playwright Chromium mobile (390×844) e desktop (1366×900) percorreu os 8 blocos das **4 lições** em sequência: SM-2 idempotente em cada bloco 4, feedback de distrator no bloco 5, rubrica GR→PT + PT→GR exato/diacríticos + autosave após reload no bloco 6, todas as observações exatas e zero `[Base EN]` no bloco 7, gate bloqueado em 13/14 (1.1), 13/14 (1.2), 15/16 (1.3) e 14/15 (GR102 · 1.1) antes de `rc-*` / nova ronda 100%, avanço de «Hoje» a cada conclusão até `4/4 na trilha`, XP `40 → 100 → 140 → 200` sem duplicação ao recorrigir (`200 → 200`), troca `1 Jo 1 → Jo 1` (51 vv.) por query string sem remount, 4 sínteses no Caderno, Treino + 7 rotas antigas intactas, **0 `pageerror` e 0 erros de consola**.
+- Mantêm-se intactos: shell de 5 áreas, 41 lições N1–N5, 19 jogos da Arena, `/vocabulario/*`, `/traducao`, `/perfil`, `/definicoes`, Dexie v8 aditiva e Backup v2/v1→v2. **Sem tag `v*`, sem workflow de release e sem build de APK/AAB** até pedido explícito do utilizador.
+
+### Próximo passo (após validação deste tramo)
+Completar **GR102 Unidade 1** (`1.2` artigo/posições e concordância plena; `1.3` pronomes pessoais/demonstrativos/relativos iniciais; `1.4` revisão espiral e consolidação de frase nominal/copular + preposições por caso) e abrir a Unidade 2 (3.ª declinação por famílias de radical + adjetivos em 3 posições), mantendo 1 lição-modelo aprovada por cadeira antes de escalar.

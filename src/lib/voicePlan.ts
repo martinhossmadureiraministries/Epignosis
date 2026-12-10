@@ -22,7 +22,9 @@ export type VoiceNoticeKind =
   | 'missing_greek_voice'
   | 'no_tts_engine'
   | 'network_voice_only'
-  | 'native_error';
+  | 'native_error'
+  | 'offline_error'
+  | 'audio_unavailable';
 
 export interface SpeechPlan {
   engine: 'native' | 'offline';
@@ -100,6 +102,16 @@ export const VOICE_NOTICE_COPY: Record<VoiceNoticeKind, { title: string; detail:
     title: 'A voz nativa não iniciou áudio',
     detail: 'O motor devolveu erro, expirou ou concluiu sem produzir som. Usei a voz didática offline da app; veja o código do erro nas Definições.',
     action: 'Abrir definições TTS',
+  },
+  offline_error: {
+    title: 'A voz eSpeak B1 não iniciou',
+    detail: 'Foi usada a voz de reserva anterior. Consulte o diagnóstico para saber o motivo.',
+    action: 'Ver diagnóstico',
+  },
+  audio_unavailable: {
+    title: 'Não foi possível reproduzir áudio',
+    detail: 'Os leitores offline não responderam. Verifique as permissões de áudio e tente novamente.',
+    action: 'Ver diagnóstico',
   },
 };
 

@@ -1,6 +1,6 @@
 # Epignósis Koiné — Grego Bíblico & Exegese
 
-> **ἐπίγνωσις τῆς ἀληθείας** — Aplicação **local-first** (**Android nativo Capacitor 8**, com build web para desenvolvimento/preview) em português (pt-PT) para aprender a ler o Novo Testamento em Grego Koiné: do alfabeto politónico à sintaxe exegética e crítica textual, **100% offline**, sem conta obrigatória e sem Firebase.
+> **ἐπίγνωσις τῆς ἀληθείας** — Aplicação **local-first** (**Android nativo Capacitor 8**, com build web para desenvolvimento/preview) em português (pt-PT) para aprender a ler o Novo Testamento em Grego Koiné: do alfabeto politónico à sintaxe exegética e crítica textual, com estudo local offline e gravações humanas online opcionais, sem conta obrigatória e sem Firebase.
 
 [![CI](https://img.shields.io/badge/CI-tsc%20%C2%B7%20eslint%20%C2%B7%2087%20testes%20%C2%B7%20build-4A0D18)](#desenvolvimento)
 [![Android](https://img.shields.io/badge/Android-Capacitor%208%20%C2%B7%20API%2024%E2%80%9336-2E5B3E)](./docs/ANDROID_RELEASE.md)
@@ -8,6 +8,10 @@
 [![License](https://img.shields.io/badge/Código-Apache--2.0-06142E)](./LICENSE)
 
 ---
+
+> **Em desenvolvimento para 1.4.0:** a Leitura Contínua inclui um leitor opcional online por capítulo, com gravações de Eddy Lanz servidas pela fonte externa. A autorização foi comunicada pelo responsável do projeto; os termos concretos e os testes em Android permanecem por confirmar. A alternativa offline B1 é experimental e requer verificação de licença antes da distribuição. Consulte [áudio humano](docs/AUDIO_HUMANO_PILOTO.md) e [voz B1](docs/VOICE_B1.md).
+
+**Horizonte de aprendizagem:** leitura autónoma, tradução, exegese e ensino do NT, com extensão planeada à Septuaginta e aos Pais da Igreja. O NT é o único corpus de leitura já integrado; veja [o plano e os limites](docs/HORIZONTE_LEITURA_GREGA.md). Na Leitura Contínua, «Começar leitura sem apoio» permite tentar antes de revelar os apoios. O rascunho é temporário e deve ser copiado antes de sair ou recarregar.
 
 ## O que há de novo na v1.3.1 — «Voz sem Falhas Silenciosas» + Plano da Academia
 

@@ -1,0 +1,16 @@
+{
+  "samples": [
+    { "id": "joao", "label": "João 1:1a", "text": "Ἐν ἀρχῇ ἦν ὁ λόγος", "focus": "Clareza e ritmo de uma frase." },
+    { "id": "outro", "label": "ἄλλος e ἕτερος", "text": "ἄλλος, ἕτερος", "focus": "Palavras da lição 3.2; repare também no espírito áspero em ἕτερος." },
+    { "id": "vogais", "label": "Vogais η e ε", "text": "ἡμέρα, τέκνον", "focus": "Compare os sons das vogais; as palavras não são um par mínimo." },
+    { "id": "ditongos", "label": "Ditongos αι, οι e ευ", "text": "αἰών, οἶκος, εὐαγγέλιον", "focus": "Ouça os ditongos em palavras da leitura grega." },
+    { "id": "aspiradas", "label": "Consoantes θ, φ e χ", "text": "θεός, φίλος, χάρις", "focus": "Ouça a distinção das consoantes; há variantes na tradição erasmiana." }
+  ],
+  "variants": [
+    { "id": "base", "label": "A · original", "detail": "Voz original, 140 palavras/minuto", "voice": "grc", "speed": 140 },
+    { "id": "lenta", "label": "B · mais lenta", "detail": "Mesma voz, 110 palavras/minuto", "voice": "grc", "speed": 110 },
+    { "id": "rapida", "label": "C · mais rápida", "detail": "Mesma voz, 165 palavras/minuto", "voice": "grc", "speed": 165 },
+    { "id": "f3", "label": "D · timbre f3", "detail": "Variante f3, 140 palavras/minuto", "voice": "grc+f3", "speed": 140 },
+    { "id": "m3", "label": "E · timbre m3", "detail": "Variante m3, 140 palavras/minuto", "voice": "grc+m3", "speed": 140 }
+  ]
+}

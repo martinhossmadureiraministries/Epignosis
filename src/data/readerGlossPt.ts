@@ -301,6 +301,19 @@ export const READER_GLOSS_PT: Readonly<Record<string, string>> = {
   G1112: 'murmuração, cochicho, rumor queixoso',
   G5007: 'talento (unidade de peso e moeda de grande valor)',
   G589: 'partir em viagem, ir para fora da região, ausentar-se',
+  // GR201 · 1.9: Jo 15:14–17
+  G1781: 'mandar, ordenar, dar instruções',
+  // GR201 · 1.8: Mc 1:9–13
+  G4977: 'rasgar, abrir, dividir',
+  G5062: 'quarenta',
+  // GR201 · 1.7: Mc 1:35–38
+  G4404: 'de madrugada, cedo pela manhã',
+  G1773: 'de noite, quando ainda é noite',
+  G3029: 'muito, intensamente',
+  G2546: 'e ali, e naquele lugar',
+  G2614: 'procurar com insistência, perseguir',
+  G237: 'noutro lugar, para outro lugar',
+  G2969: 'povoação, vila',
   // GR102 · 3.4: Mc 10:42–45
   G2634: 'dominar sobre, senhorear, sujeitar ao próprio poder',
   G2715: 'exercer autoridade sobre, impor poder sobre',

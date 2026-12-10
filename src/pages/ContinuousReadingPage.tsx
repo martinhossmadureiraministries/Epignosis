@@ -18,6 +18,7 @@ import {
   type ReaderDisplayMode,
 } from '../components/academy/ReaderVerseFlow';
 import { WordStudyPanel } from '../components/study/WordStudyPanel';
+import { OnlineHumanReading } from '../components/voice/OnlineHumanReading';
 import {
   Callout,
   Card,
@@ -88,6 +89,9 @@ export default function ContinuousReadingPage() {
   const [stage, setStage] = useState<Stage>('year1');
   const [mode, setMode] = useState<ReaderDisplayMode>('reader_auto');
   const [showPt, setShowPt] = useState(false);
+  const [unassisted, setUnassisted] = useState(false);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const draft = selectionKey ? drafts[selectionKey] ?? '' : '';
   const [preStudyOpen, setPreStudyOpen] = useState(true);
   const [sentRare, setSentRare] = useState(false);
 
@@ -216,14 +220,14 @@ export default function ContinuousReadingPage() {
   };
 
   const glossedCount = useMemo(() => {
-    if (!activeVerses || mode === 'pure') return 0;
+    if (!activeVerses || unassisted || mode === 'pure') return 0;
     return activeVerses.reduce((sum, v) => sum + v.tokens.filter((t) => {
       if (mode === 'all_glosses') return true;
       const card = t.strongs ? snapshot.srsCards[t.strongs] : undefined;
       const mastered = Boolean(card?.lastReviewed && card.repetitions >= 3 && card.interval >= 7);
       return (t.freqNT > 0 && t.freqNT < thresholdFreq) || !mastered;
     }).length, 0);
-  }, [activeVerses, mode, snapshot.srsCards, thresholdFreq]);
+  }, [activeVerses, mode, unassisted, snapshot.srsCards, thresholdFreq]);
 
   const totalTokens = useMemo(() => activeVerses?.reduce((s, v) => s + v.tokens.length, 0) ?? 0, [activeVerses]);
 
@@ -324,8 +328,41 @@ export default function ContinuousReadingPage() {
         </div>
       </Card>
 
+      {selection && book && (
+        <OnlineHumanReading
+          key={selectionKey}
+          bookOrder={selection.bookOrder}
+          chapter={selection.chapter}
+          bookName={book.name}
+        />
+      )}
+
+      <Card className="p-4 sm:p-5 space-y-3" data-testid="unassisted-panel">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-xl font-bold text-fg">Prática de leitura sem apoio</h2>
+            <p className="text-xs text-muted">Leia e traduza primeiro; depois volte aos apoios para comparar. Não é uma prova nem mede domínio automaticamente.</p>
+          </div>
+          <SecondaryButton
+            className="min-h-10 text-xs"
+            aria-pressed={unassisted}
+            onClick={() => { setUnassisted((v) => !v); setSelected(null); setNoteOpen(false); }}
+          >{unassisted ? 'Terminar leitura sem apoio' : 'Começar leitura sem apoio'}</SecondaryButton>
+        </div>
+        {(unassisted || draft) && (
+          <div className="space-y-1.5">
+            <label htmlFor="unassisted-draft" className="block text-xs font-semibold text-fg">Rascunho livre · {book ? `${book.name} ${selection?.chapter}` : 'capítulo'}</label>
+            <textarea id="unassisted-draft" value={draft} onChange={(e) => { if (selectionKey) setDrafts((old) => ({ ...old, [selectionKey]: e.target.value })); }} rows={4}
+              placeholder="Escreva a sua tradução ou resumo antes de consultar os apoios."
+              className="w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg" />
+            <p className="text-xs text-muted">Rascunho temporário por capítulo: copie-o para guardar. É apagado ao sair da leitura ou recarregar a página.</p>
+          </div>
+        )}
+        {unassisted && <p role="status" className="text-xs text-muted">Sem glossas, tradução, pré-estudo ou análise ao toque. O áudio continua disponível. Termine para voltar a consultar os apoios.</p>}
+      </Card>
+
       {/* Etapa de Reader + modo de exibição */}
-      <Card className="p-4 sm:p-5 space-y-3">
+      {!unassisted && <Card className="p-4 sm:p-5 space-y-3">
         <div className="grid gap-3 lg:grid-cols-2">
           <div className="space-y-2 min-w-0">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted">Etapa do Reader</span>
@@ -362,7 +399,7 @@ export default function ContinuousReadingPage() {
             </div>
           </div>
         </div>
-      </Card>
+      </Card>}
 
       {loadError && !chapterReady && <Callout title="Não foi possível abrir este capítulo" tone="burgundy">{loadError}</Callout>}
       {!chapterReady && !loadError && (
@@ -372,7 +409,7 @@ export default function ContinuousReadingPage() {
       {chapterReady && activeVerses && book && selection && (
         <>
           {/* Pré-estudo de palavras raras do capítulo */}
-          <Card className="p-4 sm:p-5 space-y-3">
+          {!unassisted && <Card className="p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button type="button" aria-expanded={preStudyOpen} onClick={() => setPreStudyOpen((v) => !v)} className="min-h-9 flex items-center gap-2 text-left">
                 <Sparkles className="h-4 w-4 text-burgundy dark:text-gold" />
@@ -401,7 +438,7 @@ export default function ContinuousReadingPage() {
                 </div>
               )
             )}
-          </Card>
+          </Card>}
 
           {/* Fluxo de leitura */}
           <div className="space-y-3">
@@ -409,13 +446,13 @@ export default function ContinuousReadingPage() {
               <h2 className="font-display text-2xl font-bold text-fg">{book.name} {selection.chapter} <span className="text-sm font-normal text-muted">· SBLGNT · {activeVerses.length} versículos</span></h2>
               <div className="flex items-center gap-2">
                 {noteMsg && <span role="status" className="text-xs font-semibold text-success dark:text-emerald-300">{noteMsg}</span>}
-                <SecondaryButton className="min-h-9 text-xs" onClick={() => setNoteOpen((v) => !v)}>
+                {!unassisted && <SecondaryButton className="min-h-9 text-xs" onClick={() => setNoteOpen((v) => !v)}>
                   <NotebookPen className="h-4 w-4" /> Nota exegética do capítulo
-                </SecondaryButton>
+                </SecondaryButton>}
               </div>
             </div>
 
-            {noteOpen && (
+            {!unassisted && noteOpen && (
               <Card className="p-4 space-y-2.5">
                 <label className="block text-xs font-semibold text-fg">Observações de {book.name} {selection.chapter} (formas difíceis, conectivos, dúvidas de tradução)</label>
                 <textarea
@@ -441,10 +478,11 @@ export default function ContinuousReadingPage() {
                     verse={v}
                     ctx={{ thresholdFreq, srsCards: snapshot.srsCards }}
                     mode={mode}
+                    unassisted={unassisted}
                     onSelectToken={(token, verse) => setSelected({ token, ref: verse.refLabel })}
                   />
-                  {showPt && (
-                    <p className="text-xs text-muted leading-relaxed pl-3 border-l-2 border-gold/40">
+                  {!unassisted && showPt && (
+                    <p data-testid="reader-translation" className="text-xs text-muted leading-relaxed pl-3 border-l-2 border-gold/40">
                       <strong className="text-fg/80">{v.verse}.</strong> {v.almeidaPt}
                     </p>
                   )}
@@ -452,7 +490,7 @@ export default function ContinuousReadingPage() {
               ))}
             </Card>
 
-            {selected && (
+            {!unassisted && selected && (
               <div className="sticky bottom-20 md:bottom-4 z-10">
                 <WordStudyPanel token={selected.token} refLabel={selected.ref} compact onClose={() => setSelected(null)} />
               </div>

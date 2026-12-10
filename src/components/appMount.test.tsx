@@ -269,6 +269,23 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     for (const id of ['gr101-u1-l1', 'gr101-u1-l2', 'gr101-u1-l3', 'gr102-u1-l1', 'gr102-u1-l2', 'gr102-u1-l3', 'gr102-u1-l4', 'gr102-u2-l1', 'gr102-u2-l2', 'gr102-u2-l3', 'gr102-u2-l4', 'gr102-u3-l1', 'gr102-u3-l2', 'gr102-u3-l3', 'gr102-u3-l4']) {
       assert.ok(container.querySelector(`[data-testid="academy-lesson-card-${id}"] a[href*="#/academia/${id}/"]`), `Cartão ativo ${id}`);
     }
+    assert.ok(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l1"] a[href*="#/academia/gr201-u1-l1/"]'), 'Cartão do modelo GR201 disponível');
+    assert.match(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l1"]')?.textContent ?? '', /modelo em validação/i);
+    assert.ok(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l2"] a[href*="#/academia/gr201-u1-l2/"]'), 'Cartão da lição do imperfeito disponível');
+    assert.ok(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l3"] a[href*="#/academia/gr201-u1-l3/"]'), 'Cartão da lição do futuro disponível');
+    assert.match(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l3"]')?.textContent ?? '', /modelo em validação/i);
+    assert.ok(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l4"] a[href*="#/academia/gr201-u1-l4/"]'), 'Cartão da lição do aoristo disponível');
+    assert.match(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l4"]')?.textContent ?? '', /modelo em validação/i);
+    assert.ok(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l5"] a[href*="#/academia/gr201-u1-l5/"]'), 'Cartão do segundo aoristo disponível');
+    assert.match(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l5"]')?.textContent ?? '', /modelo em validação/i);
+    assert.ok(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l6"] a[href*="#/academia/gr201-u1-l6/"]'), 'Cartão do presente médio-passivo disponível');
+    assert.match(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l6"]')?.textContent ?? '', /modelo em validação/i);
+    assert.ok(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l7"] a[href*="#/academia/gr201-u1-l7/"]'), 'Cartão do imperfeito médio-passivo disponível');
+    assert.match(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l7"]')?.textContent ?? '', /modelo em validação/i);
+    assert.ok(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l8"] a[href*="#/academia/gr201-u1-l8/"]'));
+    assert.match(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l8"]')?.textContent ?? '', /modelo em validação/i);
+    assert.ok(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l9"] a[href*="#/academia/gr201-u1-l9/"]'));
+    assert.match(container.querySelector('[data-testid="academy-lesson-card-gr201-u1-l9"]')?.textContent ?? '', /modelo em validação/i);
     for (const code of [/GR102 · 2\.1/, /GR102 · 2\.2/, /GR102 · 2\.3/, /GR102 · 2\.4/]) {
       assert.match(container.querySelector('[data-testid="academy-unit-GR102-2"]')?.textContent ?? '', code, `Unidade 2 completa inclui ${code}`);
     }
@@ -280,13 +297,15 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     await waitForMatch(container, /Leitura Contínua/, 'Área Leitura Contínua');
     await waitForMatch(container, /1 João 1:10/, '1 João 1 completo (10 versículos) carregado lazy');
     assert.match(container.textContent ?? '', /mensagem, anúncio/, 'Glossa Reader PT de ἀγγελία sem inglês cru');
-    assert.match(container.textContent ?? '', /Ligado à Academia · 3 lições \(GR101 · 1\.1 – GR102 · 2\.4\)/, 'Callout de 1 Jo 1 agrega GR101 · 1.1/1.3 e GR102 · 2.4');
+    assert.match(container.textContent ?? '', /Ligado à Academia · 5 lições \(GR101 · 1\.1 – GR201 · 1\.2\)/, 'Callout de 1 Jo 1 inclui as duas lições GR201');
+    assert.ok(container.querySelector('[data-testid="reader-academy-link-gr201-u1-l1"][href*="#/academia/gr201-u1-l1/leitura"]'), 'Link para GR201 · 1.1');
+    assert.ok(container.querySelector('[data-testid="reader-academy-link-gr201-u1-l2"][href*="#/academia/gr201-u1-l2/leitura"]'), 'Link para GR201 · 1.2');
     assert.ok(container.querySelector('[data-testid="reader-academy-link-gr102-u2-l4"][href*="#/academia/gr102-u2-l4/leitura"]'), 'Link derivado de 1 Jo 1 para GR102 · 2.4');
 
     act(() => { harness.dom.window.location.hash = '#/leitura?livro=43&cap=1'; });
     await waitForMatch(container, /João 1:51/, 'João 1 inteiro carregado até 1:51');
-    assert.match(container.textContent ?? '', /Ligado à Academia · 6 lições \(GR101 · 1\.1 – GR102 · 1\.4\)/, 'Callout de Jo 1 agrega as 6 lições de GR101 · 1.1 a GR102 · 1.4');
-    for (const id of ['gr101-u1-l1', 'gr101-u1-l2', 'gr102-u1-l1', 'gr102-u1-l2', 'gr102-u1-l3', 'gr102-u1-l4']) {
+    assert.match(container.textContent ?? '', /Ligado à Academia · 7 lições \(GR101 · 1\.1 – GR201 · 1\.5\)/, 'Callout de Jo 1 agrega sete lições até GR201 · 1.5');
+    for (const id of ['gr101-u1-l1', 'gr101-u1-l2', 'gr102-u1-l1', 'gr102-u1-l2', 'gr102-u1-l3', 'gr102-u1-l4', 'gr201-u1-l5']) {
       assert.ok(container.querySelector(`[data-testid="reader-academy-link-${id}"][href*="#/academia/${id}/leitura"]`), `Link derivado de Jo 1 para ${id}`);
     }
     assert.match(container.textContent ?? '', /seio, regaço/, 'Glossa Reader PT de κόλπος sem inglês cru');
@@ -302,16 +321,30 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     assert.match(container.textContent ?? '', /Ligado à Academia · GR102 · 2\.3/, 'Callout de 1 Jo 4 liga GR102 · 2.3');
     assert.match(container.querySelector('[data-testid="reader-academy-link-gr102-u2-l3"]')?.textContent ?? '', /GR102 · 2\.3 \(1Jo 4:1–6\)/, 'Link de 1 Jo 4 mostra intervalo 1Jo 4:1–6');
     assert.ok(container.querySelector('[data-testid="reader-academy-link-gr102-u2-l3"][href*="#/academia/gr102-u2-l3/leitura"]'), 'Link derivado de 1 Jo 4 para GR102 · 2.3');
+    assert.match(container.querySelector('[data-testid="reader-academy-link-gr201-u1-l4"]')?.textContent ?? '', /GR201 · 1\.4 \(1Jo 4:8–11\)/, 'Link de 1 Jo 4 para aoristo');
+    assert.ok(container.querySelector('[data-testid="reader-academy-link-gr201-u1-l4"][href*="#/academia/gr201-u1-l4/leitura"]'));
+
 
     act(() => { harness.dom.window.location.hash = '#/leitura?livro=41&cap=1'; });
     await waitForMatch(container, /Marcos 1:45/, 'Marcos 1 carregado até 1:45');
-    assert.match(container.textContent ?? '', /Ligado à Academia · GR102 · 2\.4/, 'Callout de Mc 1 liga GR102 · 2.4');
+    assert.match(container.textContent ?? '', /Ligado à Academia · 3 lições \(GR102 · 2\.4 – GR201 · 1\.8\)/, 'Callout de Mc 1 inclui GR201 · 1.8');
     assert.match(container.querySelector('[data-testid="reader-academy-link-gr102-u2-l4"]')?.textContent ?? '', /GR102 · 2\.4 \(Mc 1:1–8\)/, 'Link de Mc 1 mostra intervalo Mc 1:1–8');
+    assert.match(container.querySelector('[data-testid="reader-academy-link-gr201-u1-l7"]')?.textContent ?? '', /GR201 · 1\.7 \(Mc 1:35–38\)/);
+    assert.match(container.querySelector('[data-testid="reader-academy-link-gr201-u1-l8"]')?.textContent ?? '', /GR201 · 1\.8 \(Mc 1:9–13\)/);
+    assert.ok(container.querySelector('[data-testid="reader-academy-link-gr201-u1-l8"][href*="#/academia/gr201-u1-l8/leitura"]'));
+
+    act(() => { harness.dom.window.location.hash = '#/leitura?livro=43&cap=15'; });
+    await waitForMatch(container, /João 15:27/, 'João 15 carregado até ao fim');
+    assert.match(container.querySelector('[data-testid="reader-academy-link-gr201-u1-l9"]')?.textContent ?? '', /GR201 · 1\.9 \(Jo 15:14–17\)/);
+    assert.ok(container.querySelector('[data-testid="reader-academy-link-gr201-u1-l9"][href*="#/academia/gr201-u1-l9/leitura"]'));
 
     act(() => { harness.dom.window.location.hash = '#/leitura?livro=41&cap=2'; });
     await waitForMatch(container, /Marcos 2:28/, 'Marcos 2 carregado até 2:28');
     assert.match(container.textContent ?? '', /Ligado à Academia · GR102 · 3\.1/, 'Callout de Mc 2 liga GR102 · 3.1');
     assert.match(container.querySelector('[data-testid="reader-academy-link-gr102-u3-l1"]')?.textContent ?? '', /GR102 · 3\.1 \(Mc 2:3–11\)/, 'Link de Mc 2 mostra intervalo Mc 2:3–11');
+    assert.match(container.querySelector('[data-testid="reader-academy-link-gr201-u1-l6"]')?.textContent ?? '', /GR201 · 1\.6 \(Mc 2:3–8\)/, 'Link de Mc 2 para presente médio-passivo');
+    assert.ok(container.querySelector('[data-testid="reader-academy-link-gr201-u1-l6"][href*="#/academia/gr201-u1-l6/leitura"]'));
+
     assert.match(container.textContent ?? '', /paralítico/, 'Glossa Reader PT de παραλυτικός em Mc 2');
 
     act(() => { harness.dom.window.location.hash = '#/leitura?livro=62&cap=5'; });
@@ -330,6 +363,26 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     act(() => { harness.dom.window.location.hash = '#/leitura?livro=62&cap=3'; });
     await waitForMatch(container, /1 João 3:24/, '1 João 3 carregado até 3:24');
     assert.match(container.querySelector('[data-testid="reader-academy-link-gr102-u3-l4"]')?.textContent ?? '', /GR102 · 3\.4 \(1Jo 3:1–10\)/, 'Link de 1 Jo 3 mostra intervalo 1Jo 3:1–10');
+
+    assert.match(container.querySelector('[data-testid="reader-academy-link-gr201-u1-l3"]')?.textContent ?? '', /GR201 · 1\.3 \(1Jo 3:1–4\)/, 'Link de 1 Jo 3 para futuro');
+    assert.ok(container.querySelector('[data-testid="reader-academy-link-gr201-u1-l3"][href*="#/academia/gr201-u1-l3/leitura"]'));
+
+    const ptToggle = [...container.querySelectorAll('label')].find((label) => label.textContent?.includes('Mostrar Almeida'))?.querySelector('input');
+    assert.ok(ptToggle);
+    act(() => { ptToggle.click(); });
+    assert.ok(container.querySelector('[data-testid="reader-translation"]'), 'Tradução pode estar visível antes da prática');
+    clickButton(container.querySelector('[data-testid="reader-greek-token"]'), 'Inspecionar forma antes da prática');
+    clickButton(findButtonByText(container, 'Começar leitura sem apoio'), 'Começar sem apoio');
+    assert.equal(container.querySelectorAll('[data-testid="unassisted-greek"]').length, 24);
+    assert.equal(container.querySelectorAll('[data-testid="reader-greek-token"]').length, 0, 'Sem acesso às análises ou etiquetas por toque');
+    assert.equal(container.querySelectorAll('[data-testid="reader-translation"]').length, 0, 'Sem tradução mesmo se ligada antes');
+    assert.equal(container.querySelector('input[type="checkbox"]'), null, 'Controlos de apoio ocultos');
+    assert.equal(findButtonByText(container, 'Pré-estudo'), undefined, 'Pré-estudo oculto');
+    assert.ok(container.querySelector('#unassisted-draft'), 'Rascunho disponível');
+    clickButton(findButtonByText(container, 'Terminar leitura sem apoio'), 'Terminar sem apoio');
+    assert.ok(container.querySelector('[data-testid="reader-greek-token"]'), 'Inspeção restaurada');
+    assert.ok(container.querySelector('[data-testid="reader-translation"]'), 'Preferência anterior de tradução restaurada');
+    assert.ok(findButtonByText(container, 'Pré-estudo'), 'Pré-estudo restaurado');
 
     act(() => { harness.dom.window.location.hash = '#/leitura?livro=41&cap=10'; });
     await waitForMatch(container, /Marcos 10:52/, 'Marcos 10 carregado até 10:52');

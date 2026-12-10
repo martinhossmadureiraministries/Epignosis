@@ -3,12 +3,16 @@
 Application ID: **`ao.martinhossmadureira.epignosiskoine`**
 Requisitos Android: **minSdk 24 (Android 7.0)** · **compile/targetSdk 36** · **Java 21** · **AGP 8.13.0** · **Gradle 8.14.3** · **Capacitor 8.6.3**.
 
-> **Estado `1.4.0` (GR102 completo · 15 lições):** `npm run verify` (**111/111 testes**) e `npm run cap:sync` verdes; `versionCode` = `104000` (`universal`), `104001` (`armeabi-v7a`), `104002` (`arm64-v8a`), sempre com o certificado `76:07:4C:…:AB:3D`. O run `48065926866` ficou bloqueado antes dos jobs por faturação de GitHub Actions (último release público: `v1.3.1`, run `48012410135`); após regularizar o billing, basta **Re-run failed jobs** ou publicar a tag `v1.4.0` sobre `origin/main` fundido. Para validar pedagogia, exegese, gate e atualização sem perder dados locais (Dexie v8 + Backup v2), use **[`docs/GUIA_TESTE_LICOES.md`](./GUIA_TESTE_LICOES.md)**.
+> **Estado de preparação `1.4.0`:** GR102 está completo; o leitor humano online e a voz B1 experimental estão nas alterações locais em desenvolvimento. O último release público é `v1.3.1`. A verificação local e o sync Capacitor não equivalem a um APK compilado nem a testes em Android. Os versionCodes previstos são `104000` (universal), `104001` (armeabi-v7a) e `104002` (arm64-v8a); qualquer atualização tem de usar o certificado `76:07:4C:…:AB:3D`.
+>
+> **Bloqueios:** confirmar a fonte correspondente ao WASM GPL e as obrigações aplicáveis à voz B1 (`docs/VOICE_B1.md`); confirmar o âmbito da autorização e condições do áudio humano (`docs/AUDIO_HUMANO_PILOTO.md`); testar em dispositivos reais; desbloquear a faturação do GitHub Actions. O run `48065926866` é um **CI antigo**, não uma release do estado atual: voltar a executá-lo não compilaria as alterações locais. Não publicar tag nem release antes de concluir estas verificações e integrar o código aprovado. Ver também [`docs/GUIA_TESTE_LICOES.md`](./GUIA_TESTE_LICOES.md) e [`docs/TESTE_ANDROID_1_4.md`](./TESTE_ANDROID_1_4.md).
 
 ---
 
 ## 1. Assinatura local (uma única vez, fora do Git)
 
+> **Atualizações da app existente:** não execute `signing:setup` para gerar uma chave nova. Use o keystore original, verifique o certificado e preserve cópias seguras; uma chave nova impede atualização por cima da 1.3.1.
+>
 > **Regra de ouro:** a chave de release **nunca** entra no Git, em PRs ou em artefactos públicos.
 > Se perder a chave, os utilizadores que instalaram o APK não conseguirão atualizar por cima — teriam de desinstalar (perdendo dados locais sem backup).
 
@@ -54,8 +58,7 @@ Se não tiver acesso a um terminal, pode adicionar **um único Secret** chamado 
 2. `storePassword` (= `keyPassword`);
 3. `epignosis-upload` (o `keyAlias`).
 
-Se o workflow já tiver corrido e parado por falta de secrets, basta abrir o run em **Actions** e tocar em
-**Re-run failed jobs** — os secrets são lidos novamente no re-run, sem precisar de nova tag.
+Se um workflow de teste tiver corrido e parado por falta de secrets, o re-run usa novamente o **mesmo commit** desse run. Isso só serve para testar esse commit, nunca inclui alterações locais posteriores. Não disparar a publicação até os bloqueios descritos acima estarem resolvidos.
 Para reconstituir os ficheiros locais a partir desse bloco de 3 linhas (num futuro PC):
 ```bash
 mkdir -p signing && chmod 700 signing
@@ -121,7 +124,7 @@ Pipeline:
    *(Nota: `src/data/generated/*` é versionado no Git pelo `corpus:import`, pelo que o CI compila o SQLite v2 deterministicamente a partir deles sem precisar de rede externa.)*
 4. Validação da presença dos 4 Secrets;
 5. `./gradlew :app:assembleRelease :app:bundleRelease` assinado com keystore em `$RUNNER_TEMP`;
-6. **Verificação obrigatória de assinatura** (`apksigner verify --verbose --print-certs` em cada APK + `jarsigner -verify` no AAB — falha se algum estiver `unsigned`);
+6. **Verificação obrigatória de assinatura** (`apksigner verify --verbose --print-certs` em cada APK, `jarsigner -verify` e `keytool -printcert` no AAB): falha se estiver por assinar ou se o certificado não corresponder ao SHA-256 da 1.3.1;
 7. Geração de `SHA256SUMS.txt`;
 8. Publicação direta no **GitHub Release** da tag com notas de instalação e os 5 ficheiros.
 

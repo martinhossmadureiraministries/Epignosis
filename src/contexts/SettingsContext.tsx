@@ -20,6 +20,8 @@ export interface AppSettings {
   keepAwakeInLab: boolean;
   dailyReminderEnabled: boolean;
   dailyReminderTime: string; // "HH:mm"
+  wordReminderEnabled: boolean;
+  wordReminderTime: string;
   displayName: string;
   /** Escala tipográfica do texto grego na Bancada de Estudo e lições. */
   readerFontScale: ReaderFontScale;
@@ -36,6 +38,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   keepAwakeInLab: false,
   dailyReminderEnabled: false,
   dailyReminderTime: '19:30',
+  wordReminderEnabled: false,
+  wordReminderTime: '08:00',
   displayName: 'Escriba',
   readerFontScale: 'normal',
 };
@@ -63,6 +67,8 @@ function hydrateFromStorage(raw: StoredPreferences = readLocalPreferencesSync())
     dailyReminderTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.dailyReminderTime ?? '')
       ? raw.dailyReminderTime!
       : DEFAULT_SETTINGS.dailyReminderTime,
+    wordReminderEnabled: bool(raw.wordReminderEnabled, DEFAULT_SETTINGS.wordReminderEnabled),
+    wordReminderTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.wordReminderTime ?? '') ? raw.wordReminderTime! : DEFAULT_SETTINGS.wordReminderTime,
     displayName: (raw.displayName || DEFAULT_SETTINGS.displayName).slice(0, 32),
     readerFontScale: READER_SCALES.includes(raw.readerFontScale as ReaderFontScale)
       ? (raw.readerFontScale as ReaderFontScale)

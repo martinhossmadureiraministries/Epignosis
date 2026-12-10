@@ -21,7 +21,7 @@ export function BrandMark({
   return (
     <Link
       to="/"
-      className="inline-flex items-center gap-2.5 shrink-0 group rounded-lg"
+      className="inline-flex min-w-0 items-center gap-2.5 group rounded-lg"
       aria-label="Epignósis Koiné — Início"
     >
       <span className="relative shrink-0">

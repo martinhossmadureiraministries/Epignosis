@@ -1,5 +1,5 @@
 import type { PronunciationSystem } from './greekPhonetics';
-import { speakOfflineGreek, stopOfflineGreek } from '../native/offlineGreekVoice';
+import { ttsAdapter } from '../native/tts';
 
 let sharedAudioCtx: AudioContext | null = null;
 
@@ -17,15 +17,15 @@ function getAudioContext(): AudioContext | null {
 }
 
 /**
- * Guia de pronúncia offline (compatibilidade): usa o motor G2P politónico + formantes/consoantes
- * da Camada A em src/native/offlineGreekVoice.ts, sem o antigo corte de 6 palavras / 14 fonemas.
+ * Guia de pronúncia (compatibilidade): usa o mesmo encaminhamento das lições,
+ * incluindo eSpeak B1 offline experimental e a voz de reserva.
  */
 export function speakGreek(text: string, system: PronunciationSystem = 'erasmian'): void {
-  void speakOfflineGreek(text, system);
+  void ttsAdapter.speak({ text, lang: 'el-GR', system });
 }
 
 export function stopGreekAudio(): void {
-  stopOfflineGreek();
+  void ttsAdapter.stop();
 }
 
 export function playGameSfx(type: 'hit' | 'miss' | 'win'): void {

@@ -36,6 +36,7 @@
       #boot-splash.hidden { opacity: 0; pointer-events: none; visibility: hidden; }
       #boot-splash img { width: 108px; height: 108px; border-radius: 26px; box-shadow: 0 12px 36px rgba(0,0,0,.4); }
       #boot-splash .boot-title { letter-spacing: .06em; font-size: 1.15rem; color: #E6C16A; }
+      #boot-splash .boot-loading { max-width: 360px; font: 13px/1.5 system-ui, sans-serif; color: #F5EAD2; }
       #boot-splash .boot-error-box { max-width: 520px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
       #boot-splash .boot-error-detail {
         font-family: monospace; font-size: 11px; line-height: 1.45; color: #F5EAD2;
@@ -49,9 +50,10 @@
     </style>
   </head>
   <body>
-    <div id="boot-splash" aria-hidden="true">
+    <div id="boot-splash" role="status" aria-live="polite" aria-hidden="false">
       <img src="/brand/epignosis-mark.webp" alt="" />
       <span class="boot-title">Epignósis Koiné</span>
+      <span id="boot-loading" class="boot-loading">A iniciar a aplicação…</span>
     </div>
     <div id="root"></div>
     <script id="ek-boot-watchdog">
@@ -104,6 +106,7 @@
           if (!splash || document.getElementById('boot-retry')) return;
           splash.className = '';
           splash.setAttribute('aria-hidden', 'false');
+          splash.setAttribute('role', 'alert');
 
           var box = document.createElement('div');
           box.className = 'boot-error-box';
@@ -117,7 +120,7 @@
           hint.style.fontSize = '13px';
           hint.style.lineHeight = '1.5';
           hint.textContent =
-            'Toque em "Tentar novamente". Se continuar, atualize o "Android System WebView" e o Google Chrome na Play Store e volte a abrir a app.';
+            'Toque em "Tentar novamente" e verifique a ligação. Na app Android, se o problema persistir, verifique também as atualizações do WebView e do Chrome.';
           box.appendChild(hint);
 
           if (window.__EK_BOOT_ERRORS__.length > 0) {
@@ -141,13 +144,18 @@
         }
 
         window.__EK_SHOW_BOOT_FAILURE__ = renderBootFailure;
+        window.__EK_REPORT_BOOT_FAILURE__ = function (err) {
+          if (window.__EK_BOOTED__) return;
+          recordBootError('Não foi possível carregar a aplicação: ' + (describeError(err) || 'erro desconhecido'));
+          renderBootFailure();
+        };
 
         window.addEventListener(
           'error',
           function (ev) {
             if (window.__EK_BOOTED__) return;
             var target = ev.target;
-            if (target && target !== window && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
+            if (target && target !== window && (target.tagName === 'SCRIPT' || (target.tagName === 'LINK' && target.rel === 'stylesheet'))) {
               var src = target.src || target.href || 'recurso local';
               recordBootError('Falha ao carregar ' + src);
               renderBootFailure();
@@ -169,15 +177,23 @@
           recordBootError('Promise rejeitada: ' + describeError(ev.reason));
         });
 
+        // Uma ligação lenta ou a primeira compilação do preview pode demorar mais de 5s.
+        // Informar primeiro; só mostrar falha após um prazo maior, sem ocultar erros reais.
         window.setTimeout(function () {
           forceNativeSplashHide();
+          if (window.__EK_BOOTED__ || document.getElementById('boot-retry')) return;
+          var loading = document.getElementById('boot-loading');
+          if (loading) loading.textContent = 'Ainda a carregar. A primeira abertura pode demorar; aguarde mais um pouco.';
+        }, 5000);
+
+        window.setTimeout(function () {
           if (!window.__EK_BOOTED__) {
-            recordBootError('Tempo limite de arranque excedido (bundle não sinalizou __EK_BOOTED__).');
+            recordBootError('O arranque demorou mais de 60 segundos. A aplicação ainda não confirmou que iniciou.');
             renderBootFailure();
           }
-        }, 5000);
+        }, 60000);
       })();
     </script>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/boot.ts"></script>
   </body>
 </html>

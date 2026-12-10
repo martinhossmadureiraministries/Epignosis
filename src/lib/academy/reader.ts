@@ -79,7 +79,7 @@ export function collectChapterRareWords(
 
 /** Trilha contínua recomendada: 1 João → Marcos → Fp/Gl/Rm → períodos longos. */
 export const READING_TRACK: ReadonlyArray<{
-  id: '1jn' | 'mark' | 'pauline' | 'periods';
+  id: '1jn' | 'john' | 'mark' | 'pauline' | 'periods';
   label: string;
   bookOrder: number;
   chapters: number;
@@ -87,6 +87,7 @@ export const READING_TRACK: ReadonlyArray<{
   note: string;
 }> = [
   { id: '1jn', label: '1 João', bookOrder: 62, chapters: 5, fromSemester: 2, note: 'Sintaxe transparente, vocabulário recorrente; trechos guiados já em GR101.' },
+  { id: 'john', label: 'João', bookOrder: 43, chapters: 21, fromSemester: 2, note: 'Evangelho com vocabulário recorrente e contrastes no discurso.' },
   { id: 'mark', label: 'Marcos', bookOrder: 41, chapters: 16, fromSemester: 2, note: 'Narrativa viva, καί e εὐθύς, discurso direto; Mc 1–8 no Sem. 3 e 9–16 no Sem. 4.' },
   { id: 'pauline', label: 'Fp · Gl · Rm', bookOrder: 50, chapters: 4, fromSemester: 4, note: 'Argumentação densa, particípios e períodos; Reader <20×→<12×.' },
   { id: 'periods', label: 'Períodos longos', bookOrder: 49, chapters: 6, fromSemester: 4, note: 'Ef 1:3–14; Fp 2:5–11; Rm 5:1–11; 8:1–39; Hb 1:1–4 com mapa proposicional.' },

@@ -81,23 +81,27 @@ export default function AcademyPage() {
       : `Começar ${model.code}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 break-words">
       <PageHeader
         eyebrow="Currículo por semestres · 6 semestres · 19 cursos"
         title="Academia de Grego Koiné"
-        subtitle="Aprendizagem intencional sem gamificação de regras: ler em voz alta desde o dia 1, decompor formas reais do NT, produzir sentido e validar domínio por competência — tudo 100% offline."
+        subtitle="Aprendizagem intencional sem gamificação de regras: ler em voz alta desde o dia 1, decompor formas reais do NT, produzir sentido e validar domínio por competência — com estudo local e apoios opcionais online."
         right={<Pill tone="gold"><Sparkles className="h-3 w-3" /> {current.completedCount}/{current.totalCount} lições · {countUniqueAcademyLemmas(ACADEMY_LESSONS)} lemas</Pill>}
       />
+
+      <Callout title="Horizonte: NT, Septuaginta e Pais da Igreja" icon={BookOpenCheck}>
+        O objetivo é desenvolver leitura autónoma, tradução, exegese e ensino com prática e revisão. Hoje o corpus de leitura é do NT; Septuaginta e textos patrísticos são etapas planeadas, ainda não disponíveis como corpus integral. Na Leitura Contínua pode praticar primeiro sem apoios e depois comparar.
+      </Callout>
 
       {/* Próxima lição da trilha (primeira ainda não concluída; última quando todas concluídas) */}
       <Card className="overflow-hidden">
         <div className="bg-navy text-parchment p-5 sm:p-7 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Pill tone="gold" onDark>{model.courseId} · {model.unitTitle}</Pill>
+            <Pill tone="gold" onDark className="max-w-full !whitespace-normal">{model.courseId} · {model.unitTitle}</Pill>
             <Pill tone="neutral" onDark>{model.code} · {model.id === 'gr101-u1-l1' ? 'modelo aprovado' : current.allCompleted ? 'trilho atual revisto' : 'próxima na trilha'}</Pill>
             {rec?.completed && <Pill tone="success" onDark><CheckCircle2 className="h-3 w-3" /> Concluída · {rec.bestOverallPct}%</Pill>}
           </div>
-          <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr] lg:items-end">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-end">
             <div className="space-y-2">
               <h2 className="font-display text-2xl sm:text-3xl font-bold leading-tight">{model.title}</h2>
               <p className="text-sm text-on-dark-muted max-w-2xl leading-relaxed">{model.subtitle}</p>
@@ -151,12 +155,12 @@ export default function AcademyPage() {
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="font-display text-2xl font-bold text-fg">Trilho publicado · Semestre 1</h2>
+            <h2 className="font-display text-2xl font-bold text-fg">Trilho da Academia · Semestres 1–2</h2>
             <p className="text-xs text-muted mt-0.5">{unitGroups.map((g) => `${g.courseId} U${g.unitIndex} (${g.lessons.length} ${g.lessons.length === 1 ? 'lição' : 'lições'})`).join(' · ')} — apenas lições redigidas e verificadas no corpus entram no trilho.</p>
           </div>
           <Pill tone="neutral">{countUniqueAcademyLemmas(ACADEMY_LESSONS)} lemas Strong distintos · SM-2 idempotente</Pill>
         </div>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {unitGroups.map((g) => {
             const doneInGroup = g.lessons.filter((l) => snapshot.academyProgress[l.id]?.completed).length;
             return (
@@ -181,7 +185,7 @@ export default function AcademyPage() {
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-[11px] font-mono font-bold text-burgundy dark:text-gold">{l.code}{l.legacyReviewLessonId ? ' · rev. rápida ligada' : ''}</p>
+                            <p className="text-[11px] font-mono font-bold text-burgundy dark:text-gold">{l.code}{l.status === 'model_for_review' ? ' · modelo em validação' : ''}{l.legacyReviewLessonId ? ' · rev. rápida ligada' : ''}</p>
                             <p className="text-sm font-bold text-fg leading-snug mt-0.5">{l.title}</p>
                           </div>
                           <Pill tone={r?.completed ? 'success' : r ? 'gold' : 'neutral'}>
@@ -213,9 +217,9 @@ export default function AcademyPage() {
         </div>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         {/* Painéis de competências das cadeiras ativas */}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {activeCourseIds.map((courseId) => {
             const comps = COMPETENCIES.filter((c) => c.courseId === courseId);
             const courseUnits = unitGroups.filter((g) => g.courseId === courseId);
@@ -233,7 +237,7 @@ export default function AcademyPage() {
                   </div>
                   <Pill tone="neutral">{comps.length} competências</Pill>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {comps.map((c) => {
                     const m = snapshot.competencyMastery[c.id];
                     const pct = m?.masteryPct ?? 0;
@@ -261,7 +265,7 @@ export default function AcademyPage() {
         </div>
 
         {/* Método + Revisão Rápida preservada */}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card className="p-5 space-y-3">
             <h2 className="font-display text-lg font-bold text-fg flex items-center gap-2"><Layers3 className="h-5 w-5 text-burgundy dark:text-gold" /> Quatro fios em cada lição (Nation)</h2>
             <ul className="space-y-2 text-xs leading-relaxed">
@@ -292,8 +296,8 @@ export default function AcademyPage() {
         </div>
       </div>
 
-      <Callout title="GR102 concluído · ponte para GR201" icon={GraduationCap}>
-        Com <strong>GR101 Unidade 1</strong> e <strong>GR102 Unidades 1–3 concluídas</strong> — U1: frase nuclear e copular, artigo, 1.ª/2.ª declinações, adjetivos e três posições, pronomes/relativos, preposições de 1–3 casos; U2: <strong>2.1–2.2</strong> 3.ª declinação I–II e τίς/τις, <strong>2.3</strong> πᾶς, πολύς/μέγας e graus de comparação, <strong>2.4</strong> grupos nominais complexos, aposição e ἥτις; U3: <strong>3.1</strong> numerais εἷς–τέσσαρες, οὐδείς/μηδείς, reflexos e ἀλλήλων, <strong>3.2</strong> ἄλλος/ἕτερος e possessivos (Jo 14:15–21; Mc 3:31–35), <strong>3.3</strong> correlativos e usos especiais do artigo (Mc 12:28–34; Mt 16:13–17) e <strong>3.4</strong> síntese exegética cumulativa (1 Jo 3:1–10; Mc 10:42–45) — o trilho reúne <strong>15 lições</strong> em Semestre 1 (GR102 completo com 12 lições). Próximo passo: validação em estudo e <strong>GR201</strong>, onde o sistema verbal sistemático entra unidade a unidade. Companheiros: Mounce · Merkle &amp; Plummer · Kibuuka. Nenhuma lição futura entra antes de redigida e verificada no corpus.
+      <Callout title="GR102 concluído · GR201 em validação" icon={GraduationCap}>
+        Com <strong>GR101 Unidade 1</strong> e <strong>GR102 Unidades 1–3 concluídas</strong> — U1: frase nuclear e copular, artigo, 1.ª/2.ª declinações, adjetivos e três posições, pronomes/relativos, preposições de 1–3 casos; U2: <strong>2.1–2.2</strong> 3.ª declinação I–II e τίς/τις, <strong>2.3</strong> πᾶς, πολύς/μέγας e graus de comparação, <strong>2.4</strong> grupos nominais complexos, aposição e ἥτις; U3: <strong>3.1</strong> numerais εἷς–τέσσαρες, οὐδείς/μηδείς, reflexos e ἀλλήλων, <strong>3.2</strong> ἄλλος/ἕτερος e possessivos (Jo 14:15–21; Mc 3:31–35), <strong>3.3</strong> correlativos e usos especiais do artigo (Mc 12:28–34; Mt 16:13–17) e <strong>3.4</strong> síntese exegética cumulativa (1 Jo 3:1–10; Mc 10:42–45) — o trilho reúne <strong>15 lições</strong> em Semestre 1 (GR102 completo com 12 lições). As lições <strong>GR201 · 1.1–1.9</strong> estão disponíveis para validação: presente, imperfeito, futuro, primeiro e segundo aoristo ativo e introdução ao presente e imperfeito médio-passivos e aos aoristos passivo e médio, em 1 João, Marcos e João. O restante sistema verbal entra progressivamente após revisão. Companheiros: Mounce · Merkle &amp; Plummer · Kibuuka. Nenhuma lição futura entra antes de redigida e verificada no corpus.
       </Callout>
 
       {/* Mapa dos 6 semestres */}
@@ -314,7 +318,7 @@ export default function AcademyPage() {
           />
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {semesters.filter(([s]) => semFilter === 'all' || s === 1).map(([sem, courses]) => (
             <Card key={sem} className="p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">

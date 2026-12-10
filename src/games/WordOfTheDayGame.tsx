@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Volume2 } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import { WordSocialCard } from '../components/WordSocialCard';
+import { isDateKey } from '../lib/wordNotifications';
 import { GreekRichText } from '../components/GreekRichText';
 import { playAnswerFeedback, useGreekScaleMultiplier } from '../components/game/GameUi';
 import { Card, Pill, PrimaryButton, SecondaryButton } from '../components/ui/primitives';
@@ -21,7 +23,9 @@ function shiftDateKey(dateKey: string, deltaDays: string | number): string {
 
 export default function WordOfTheDayGame() {
   const todayKey = useMemo(() => toLocalDateKey(), []);
-  const [dateKey, setDateKey] = useState(todayKey);
+  const [params] = useSearchParams();
+  const linkedDate = params.get('data');
+  const [dateKey, setDateKey] = useState(() => linkedDate && isDateKey(linkedDate) ? linkedDate : todayKey);
   const { entry, verse } = useMemo(() => getWordOfTheDay(dateKey), [dateKey]);
   const { snapshot, repo } = useProgress();
   const { settings } = useSettings();
@@ -189,6 +193,7 @@ export default function WordOfTheDayGame() {
           </div>
         </div>
       </Card>
+      <WordSocialCard key={dateKey} entry={entry} date={dateKey} />
     </div>
   );
 }

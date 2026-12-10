@@ -132,6 +132,7 @@ export default function TrainingPage() {
         <h2 className="font-display text-xl font-bold text-fg">Prática transversal & referência rápida</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
+            { to: '/treino/declinacoes', icon: Languages, title: 'Oficina de Declinações', desc: 'Treine paradigmas e consulte formas nominais atestadas no NT por lema, forma ou Strong.', badge: 'Oficina' },
             { to: '/jogos', icon: Gamepad2, title: 'Arena · 19 jogos', desc: 'Treino lúdico congelado em 19 jogos; erros recomendam lições de Revisão Rápida.', badge: '19 jogos' },
             { to: '/jogos/palavra-do-dia', icon: Sun, title: 'Palavra do Dia', desc: 'Um lema curado em PT com nota exegética, ocorrências reais e voz.', badge: 'Diário' },
             { to: '/licoes', icon: BookOpen, title: 'Revisão Rápida N1–N5', desc: `${lessonsDone}/${ALL_LESSONS.length} lições anteriores concluídas · consulta modular e salto de fase.`, badge: `${lessonsDone}/${ALL_LESSONS.length}` },

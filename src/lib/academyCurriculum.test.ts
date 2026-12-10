@@ -391,8 +391,9 @@ test('Reader PT & aliases: 1 João inteiro e passagens-modelo da Bancada não ex
 });
 
 test('Trilho GR101 U1 + GR102 U1–U3 completas: progressão determinística, revisão espiral, ligações por capítulo e gate nas 15 lições', () => {
+  const SEMESTER_ONE_LESSONS = ACADEMY_LESSONS.filter((lesson) => lesson.semester === 1);
   assert.deepEqual(
-    ACADEMY_LESSONS.map((l) => l.id),
+    SEMESTER_ONE_LESSONS.map((l) => l.id),
     [
       'gr101-u1-l1', 'gr101-u1-l2', 'gr101-u1-l3',
       'gr102-u1-l1', 'gr102-u1-l2', 'gr102-u1-l3', 'gr102-u1-l4',
@@ -400,12 +401,12 @@ test('Trilho GR101 U1 + GR102 U1–U3 completas: progressão determinística, re
       'gr102-u3-l1', 'gr102-u3-l2', 'gr102-u3-l3', 'gr102-u3-l4',
     ],
   );
-  assert.ok(ACADEMY_LESSONS.every((l) => l.status === 'published' && l.schema === 'academy.v1' && l.semester === 1));
-  assert.equal(new Set(ACADEMY_LESSONS.map((l) => l.id)).size, 15);
-  assert.equal(ACADEMY_LESSONS.filter((l) => l.summaryWatchPt && l.anchorLabel && l.readingTrackHint).length, 15);
+  assert.ok(SEMESTER_ONE_LESSONS.every((l) => l.status === 'published' && l.schema === 'academy.v1' && l.semester === 1));
+  assert.equal(new Set(SEMESTER_ONE_LESSONS.map((l) => l.id)).size, 15);
+  assert.equal(SEMESTER_ONE_LESSONS.filter((l) => l.summaryWatchPt && l.anchorLabel && l.readingTrackHint).length, 15);
 
   // GR101 U1 fechada (3) + GR102 U1 (4) + GR102 U2 (4) + GR102 U3 fechada (4); resumo de unidade derivado de dados
-  const groups = groupAcademyLessonsByUnit(ACADEMY_LESSONS);
+  const groups = groupAcademyLessonsByUnit(SEMESTER_ONE_LESSONS);
   assert.deepEqual(
     groups.map((g) => [g.courseId, g.unitIndex, g.lessons.length]),
     [['GR101', 1, 3], ['GR102', 1, 4], ['GR102', 2, 4], ['GR102', 3, 4]],
@@ -415,8 +416,8 @@ test('Trilho GR101 U1 + GR102 U1–U3 completas: progressão determinística, re
   assert.match(GR102_U3_L1.unitSummaryPt ?? '', /numerais|reflexos/i);
 
   // SM-2 idempotente por Strong entre as 15 lições
-  const uniqueStrongs = countUniqueAcademyLemmas(ACADEMY_LESSONS);
-  const allItems = ACADEMY_LESSONS.flatMap((l) => l.blocks.lexico.items);
+  const uniqueStrongs = countUniqueAcademyLemmas(SEMESTER_ONE_LESSONS);
+  const allItems = SEMESTER_ONE_LESSONS.flatMap((l) => l.blocks.lexico.items);
   assert.equal(uniqueStrongs, new Set(allItems.map((i) => i.strongs)).size);
   assert.ok(uniqueStrongs >= 80 && uniqueStrongs < allItems.length, `SM-2 deduplica lemas partilhados (${uniqueStrongs} de ${allItems.length})`);
 
@@ -458,7 +459,7 @@ test('Trilho GR101 U1 + GR102 U1–U3 completas: progressão determinística, re
   assert.equal(GR102_U3_L4.legacyReviewLessonId, 'm2-l3');
 
   // Índice capítulo → lições da Academia (sem hardcodes na Leitura Contínua)
-  const jo1 = getAcademyLessonsForChapter(ACADEMY_LESSONS, 43, 1);
+  const jo1 = getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 43, 1);
   assert.deepEqual(jo1.map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr101-u1-l1', 'Jo 1:1–4'],
     ['gr101-u1-l2', 'Jo 1:5–11'],
@@ -467,65 +468,65 @@ test('Trilho GR101 U1 + GR102 U1–U3 completas: progressão determinística, re
     ['gr102-u1-l3', 'Jo 1:9, 29–42'],
     ['gr102-u1-l4', 'Jo 1:43–51'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 62, 1).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 62, 1).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr101-u1-l1', '1Jo 1:5'],
     ['gr101-u1-l3', '1Jo 1:6–10'],
     ['gr102-u2-l4', '1Jo 1:1–4'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 62, 2).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 62, 2).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u1-l4', '1Jo 2:1–6'],
     ['gr102-u2-l1', '1Jo 2:15–17'],
     ['gr102-u2-l2', '1Jo 2:7–14'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 62, 4).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 62, 4).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u2-l3', '1Jo 4:1–6'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 43, 4).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 43, 4).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u2-l2', 'Jo 4:19–24'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 43, 15).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 43, 15).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u2-l3', 'Jo 15:13'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 41, 1).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 41, 1).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u2-l4', 'Mc 1:1–8'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 41, 4).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 41, 4).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u2-l3', 'Mc 4:30–32'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 40, 6).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 40, 6).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u2-l1', 'Mt 6:9–13'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 41, 2).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 41, 2).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u3-l1', 'Mc 2:3–11'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 62, 5).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 62, 5).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u3-l1', '1Jo 5:6–9'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 43, 14).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 43, 14).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u3-l2', 'Jo 14:15–21'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 41, 3).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 41, 3).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u3-l2', 'Mc 3:31–35'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 41, 12).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 41, 12).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u3-l3', 'Mc 12:28–34'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 40, 16).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 40, 16).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u3-l3', 'Mt 16:13–17'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 62, 3).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 62, 3).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u3-l4', '1Jo 3:1–10'],
   ]);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 41, 10).map((x) => [x.lesson.id, x.spanLabel]), [
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 41, 10).map((x) => [x.lesson.id, x.spanLabel]), [
     ['gr102-u1-l2', 'Mc 10:18'],
     ['gr102-u3-l4', 'Mc 10:42–45'],
   ]);
   // grToPt (1 Jo 4:7; Mt 18:20; Rm 8:9) alimenta cobertura Reader PT, não o índice de leitura contínua
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 40, 18), []);
-  assert.deepEqual(getAcademyLessonsForChapter(ACADEMY_LESSONS, 45, 1), []);
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 40, 18), []);
+  assert.deepEqual(getAcademyLessonsForChapter(SEMESTER_ONE_LESSONS, 45, 1), []);
 
   // Gate global + por competência (direto ou rc-*) em todas as 15 lições + distribuição da chave
-  for (const lesson of ACADEMY_LESSONS) {
+  for (const lesson of SEMESTER_ONE_LESSONS) {
     const items = lesson.blocks.avaliacao.items;
     const keyPositions = new Set(items.map((i) => i.correctIndex));
     assert.ok(keyPositions.size >= 2, `${lesson.id}: chave não está toda numa só posição`);
@@ -562,104 +563,376 @@ test('Trilho GR101 U1 + GR102 U1–U3 completas: progressão determinística, re
   const rec = (id: string, blocks: string[], completed = false) => ({ lessonId: id, completedBlocks: blocks as never[], completed, bestOverallPct: completed ? 93 : 0 });
   const doneUpTo = (lastId: string) => {
     const out: Record<string, ReturnType<typeof rec>> = {};
-    for (const l of ACADEMY_LESSONS) {
+    for (const l of SEMESTER_ONE_LESSONS) {
       out[l.id] = rec(l.id, [], true);
       if (l.id === lastId) break;
     }
     return out;
   };
 
-  const c0 = selectAcademyCurrentLesson(ACADEMY_LESSONS, {});
+  const c0 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, {});
   assert.equal(c0.lesson?.id, 'gr101-u1-l1');
   assert.equal(c0.nextBlock, 'objetivos');
   assert.equal(c0.isFresh, true);
   assert.equal(c0.totalCount, 15);
 
-  const c1 = selectAcademyCurrentLesson(ACADEMY_LESSONS, { 'gr101-u1-l1': rec('gr101-u1-l1', ['objetivos', 'exposicao']) });
+  const c1 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, { 'gr101-u1-l1': rec('gr101-u1-l1', ['objetivos', 'exposicao']) });
   assert.equal(c1.lesson?.id, 'gr101-u1-l1');
   assert.equal(c1.nextBlock, 'voz_alta');
   assert.equal(getAcademyNextBlock(rec('gr101-u1-l1', ['objetivos'], true)), 'objetivos');
 
-  const c2 = selectAcademyCurrentLesson(ACADEMY_LESSONS, {
+  const c2 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, {
     ...doneUpTo('gr102-u1-l4'),
     'gr101-u1-l2': undefined as never, // lacuna em GR101 · 1.2 impede saltar mesmo com GR102 concluída
   });
   assert.equal(c2.lesson?.id, 'gr101-u1-l2');
   assert.equal(c2.completedCount, 6);
 
-  const c3 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr101-u1-l3'));
+  const c3 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, doneUpTo('gr101-u1-l3'));
   assert.equal(c3.lesson?.id, 'gr102-u1-l1');
   assert.equal(c3.allCompleted, false);
 
-  const c4 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u1-l1'));
+  const c4 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, doneUpTo('gr102-u1-l1'));
   assert.equal(c4.lesson?.id, 'gr102-u1-l2');
   assert.equal(c4.completedCount, 4);
 
-  const c7 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u1-l4'));
+  const c7 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, doneUpTo('gr102-u1-l4'));
   assert.equal(c7.lesson?.id, 'gr102-u2-l1');
   assert.equal(c7.completedCount, 7);
   assert.equal(c7.allCompleted, false);
 
-  const c8 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u2-l1'));
+  const c8 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, doneUpTo('gr102-u2-l1'));
   assert.equal(c8.lesson?.id, 'gr102-u2-l2');
   assert.equal(c8.completedCount, 8);
   assert.equal(c8.allCompleted, false);
 
-  const c9 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u2-l2'));
+  const c9 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, doneUpTo('gr102-u2-l2'));
   assert.equal(c9.lesson?.id, 'gr102-u2-l3');
   assert.equal(c9.completedCount, 9);
   assert.equal(c9.allCompleted, false);
 
-  const c10 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u2-l3'));
+  const c10 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, doneUpTo('gr102-u2-l3'));
   assert.equal(c10.lesson?.id, 'gr102-u2-l4');
   assert.equal(c10.completedCount, 10);
   assert.equal(c10.allCompleted, false);
 
-  const c11 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u2-l4'));
+  const c11 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, doneUpTo('gr102-u2-l4'));
   assert.equal(c11.allCompleted, false);
   assert.equal(c11.completedCount, 11);
   assert.equal(c11.lesson?.id, 'gr102-u3-l1');
   assert.equal(c11.nextBlock, 'objetivos');
 
-  const c12 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u3-l1'));
+  const c12 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, doneUpTo('gr102-u3-l1'));
   assert.equal(c12.allCompleted, false);
   assert.equal(c12.completedCount, 12);
   assert.equal(c12.lesson?.id, 'gr102-u3-l2');
   assert.equal(c12.nextBlock, 'objetivos');
 
-  const c13 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u3-l2'));
+  const c13 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, doneUpTo('gr102-u3-l2'));
   assert.equal(c13.allCompleted, false);
   assert.equal(c13.completedCount, 13);
   assert.equal(c13.lesson?.id, 'gr102-u3-l3');
   assert.equal(c13.nextBlock, 'objetivos');
 
-  const c14 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u3-l3'));
+  const c14 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, doneUpTo('gr102-u3-l3'));
   assert.equal(c14.allCompleted, false);
   assert.equal(c14.completedCount, 14);
   assert.equal(c14.lesson?.id, 'gr102-u3-l4');
   assert.equal(c14.nextBlock, 'objetivos');
 
-  const c15 = selectAcademyCurrentLesson(ACADEMY_LESSONS, doneUpTo('gr102-u3-l4'));
+  const c15 = selectAcademyCurrentLesson(SEMESTER_ONE_LESSONS, doneUpTo('gr102-u3-l4'));
   assert.equal(c15.allCompleted, true);
   assert.equal(c15.completedCount, 15);
   assert.equal(c15.lesson?.id, 'gr102-u3-l4');
   assert.equal(c15.nextBlock, 'objetivos');
 
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr101-u1-l3', 1)?.id, 'gr102-u1-l1');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u1-l1', 1)?.id, 'gr102-u1-l2');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u1-l4', 1)?.id, 'gr102-u2-l1');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l1', 1)?.id, 'gr102-u2-l2');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l1', -1)?.id, 'gr102-u1-l4');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l2', 1)?.id, 'gr102-u2-l3');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l3', 1)?.id, 'gr102-u2-l4');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l4', 1)?.id, 'gr102-u3-l1');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u2-l4', -1)?.id, 'gr102-u2-l3');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u3-l1', 1)?.id, 'gr102-u3-l2');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u3-l1', -1)?.id, 'gr102-u2-l4');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u3-l2', 1)?.id, 'gr102-u3-l3');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u3-l2', -1)?.id, 'gr102-u3-l1');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u3-l3', 1)?.id, 'gr102-u3-l4');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u3-l3', -1)?.id, 'gr102-u3-l2');
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u3-l4', 1), undefined);
-  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u3-l4', -1)?.id, 'gr102-u3-l3');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr101-u1-l3', 1)?.id, 'gr102-u1-l1');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u1-l1', 1)?.id, 'gr102-u1-l2');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u1-l4', 1)?.id, 'gr102-u2-l1');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u2-l1', 1)?.id, 'gr102-u2-l2');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u2-l1', -1)?.id, 'gr102-u1-l4');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u2-l2', 1)?.id, 'gr102-u2-l3');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u2-l3', 1)?.id, 'gr102-u2-l4');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u2-l4', 1)?.id, 'gr102-u3-l1');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u2-l4', -1)?.id, 'gr102-u2-l3');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u3-l1', 1)?.id, 'gr102-u3-l2');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u3-l1', -1)?.id, 'gr102-u2-l4');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u3-l2', 1)?.id, 'gr102-u3-l3');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u3-l2', -1)?.id, 'gr102-u3-l1');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u3-l3', 1)?.id, 'gr102-u3-l4');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u3-l3', -1)?.id, 'gr102-u3-l2');
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u3-l4', 1), undefined);
+  assert.equal(getAdjacentAcademyLesson(SEMESTER_ONE_LESSONS, 'gr102-u3-l4', -1)?.id, 'gr102-u3-l3');
+});
+
+test('GR201 · 1.1: modelo abre após GR102, mantém ligações e gate por competência', () => {
+  const lesson = ACADEMY_LESSONS.find((l) => l.id === 'gr201-u1-l1')!;
+  assert.equal(lesson.status, 'model_for_review');
+  assert.equal(lesson.semester, 2);
+  assert.equal(ACADEMY_LESSONS.length, 24);
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr102-u3-l4', 1)?.id, lesson.id);
+  const completed = Object.fromEntries(ACADEMY_LESSONS.slice(0, 15).map((l) => [l.id, { lessonId: l.id, completed: true, completedBlocks: [], bestOverallPct: 100 }]));
+  const next = selectAcademyCurrentLesson(ACADEMY_LESSONS, completed);
+  assert.equal(next.lesson?.id, lesson.id);
+  assert.equal(next.allCompleted, false);
+  assert.ok(getAcademyLessonsForChapter(ACADEMY_LESSONS, 62, 1).some((link) => link.lesson.id === lesson.id && link.spanLabel === '1Jo 1:5–8'));
+  const items = lesson.blocks.avaliacao.items;
+  const answers = Object.fromEntries(items.map((i) => [i.id, i.correctIndex]));
+  const result = scoreAssessment(lesson, answers);
+  assert.equal(canCompleteAcademyLesson(result, new Set()), true);
+  const bad = { ...answers };
+  const first = items.find((i) => i.competencyId === 'gr201.verb.eimi')!;
+  bad[first.id] = (first.correctIndex + 1) % first.options.length;
+  const partial = scoreAssessment(lesson, bad);
+  assert.equal(partial.passed, true);
+  assert.ok(partial.needsRemediation.some((x) => x.competencyId === 'gr201.verb.eimi'));
+  assert.equal(canCompleteAcademyLesson(partial, new Set()), false);
+  assert.equal(canCompleteAcademyLesson(partial, new Set(['gr201.verb.eimi'])), true);
+});
+
+test('GR201 · 1.2: espiral, citações lexicais e gate do imperfeito', () => {
+  const lesson = ACADEMY_LESSONS.find((l) => l.id === 'gr201-u1-l2')!;
+  assert.equal(lesson.status, 'model_for_review');
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr201-u1-l1', 1)?.id, lesson.id);
+  const done = Object.fromEntries(ACADEMY_LESSONS.slice(0, 16).map((l) => [l.id, { lessonId: l.id, completed: true, completedBlocks: [], bestOverallPct: 100 }]));
+  assert.equal(selectAcademyCurrentLesson(ACADEMY_LESSONS, done).lesson?.id, lesson.id);
+  assert.ok(getAcademyLessonsForChapter(ACADEMY_LESSONS, 62, 1).some((l) => l.lesson.id === lesson.id && l.spanLabel === '1Jo 1:1–4'));
+  const ids = ['1JN.1.1','1JN.1.2','1JN.1.1','1JN.1.2','1JN.1.7','MRK.1.37','1JN.2.3','1JN.1.4','MRK.1.21','MRK.1.32'];
+  for (const [i, item] of lesson.blocks.lexico.items.entries()) {
+    const verse = VERSES_BY_ID.get(ids[i]!)!;
+    assert.ok(verse[3].normalize('NFC').includes(item.exampleGreek), `${item.strongs}: exemplo citado em ${ids[i]}`);
+    assert.ok(verse[4].some(([, strongs]) => `G${strongs}` === item.strongs), `${item.strongs}: Strong na referência`);
+  }
+  const items = lesson.blocks.avaliacao.items;
+  const perfect = Object.fromEntries(items.map((i) => [i.id, i.correctIndex]));
+  assert.equal(canCompleteAcademyLesson(scoreAssessment(lesson, perfect), new Set()), true);
+  const target = items.find((i) => i.competencyId === 'gr201.verb.imperfect_active')!;
+  const wrong = { ...perfect, [target.id]: (target.correctIndex + 1) % target.options.length };
+  const result = scoreAssessment(lesson, wrong);
+  assert.equal(result.passed, true);
+  assert.equal(canCompleteAcademyLesson(result, new Set()), false);
+  assert.equal(canCompleteAcademyLesson(result, new Set(['gr201.verb.imperfect_active'])), true);
+});
+
+test('GR201 · 1.3: futuro, corpus, progressão e remediação', () => {
+  const lesson = ACADEMY_LESSONS.find((l) => l.id === 'gr201-u1-l3')!;
+  assert.equal(lesson.status, 'model_for_review');
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr201-u1-l2', 1)?.id, lesson.id);
+  const done = Object.fromEntries(ACADEMY_LESSONS.slice(0, 17).map((l) => [l.id, { lessonId: l.id, completed: true, completedBlocks: [], bestOverallPct: 100 }]));
+  assert.equal(selectAcademyCurrentLesson(ACADEMY_LESSONS, done).lesson?.id, lesson.id);
+  assert.ok(getAcademyLessonsForChapter(ACADEMY_LESSONS, 62, 3).some((l) => l.lesson.id === lesson.id && l.spanLabel === '1Jo 3:1–4'));
+  const ids = ['1JN.3.2','1JN.3.2','JHN.14.21','JHN.14.15','JHN.14.16','JHN.14.16','JHN.14.17','1JN.3.2','JHN.14.16','1JN.3.2'];
+  for (const [i, item] of lesson.blocks.lexico.items.entries()) {
+    const verse = VERSES_BY_ID.get(ids[i]!)!;
+    assert.ok(verse[3].normalize('NFC').includes(item.exampleGreek), `${item.strongs}: exemplo em ${ids[i]}`);
+    assert.ok(verse[4].some(([, strongs]) => `G${strongs}` === item.strongs));
+  }
+  for (const [id, word, strongs, morph] of [
+    ['JHN.14.15','τηρήσετε',5083,'V-FAI-2P'], ['JHN.14.16','ἐρωτήσω',2065,'V-FAI-1S'],
+    ['JHN.14.16','δώσει',1325,'V-FAI-3S'], ['JHN.14.17','ἔσται',1510,'V-FMI-3S'],
+    ['1JN.3.2','ἐσόμεθα',1510,'V-FMI-1P'], ['1JN.3.2','ὀψόμεθα',3708,'V-FMI-1P'],
+  ] as const) assert.ok(VERSES_BY_ID.get(id)![4].some(([sf, s, m]) => sf === word && s === strongs && m === morph), `${id}: ${word}`);
+  const items = lesson.blocks.avaliacao.items;
+  const perfect = Object.fromEntries(items.map((i) => [i.id, i.correctIndex]));
+  assert.equal(canCompleteAcademyLesson(scoreAssessment(lesson, perfect), new Set()), true);
+  for (const competency of lesson.competencies) {
+    const target = items.find((i) => i.competencyId === competency)!;
+    const result = scoreAssessment(lesson, { ...perfect, [target.id]: (target.correctIndex + 1) % target.options.length });
+    assert.equal(result.passed, true);
+    assert.equal(canCompleteAcademyLesson(result, new Set()), false);
+    assert.equal(canCompleteAcademyLesson(result, new Set([competency])), true);
+    assert.ok(lesson.blocks.avaliacao.remediationChecks.some((q) => q.competencyId === competency));
+  }
+});
+
+test('GR201 · 1.4: aoristo no corpus, progressão e remediação por competência', () => {
+  const lesson = ACADEMY_LESSONS.find((l) => l.id === 'gr201-u1-l4')!;
+  assert.equal(lesson.status, 'model_for_review');
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr201-u1-l3', 1)?.id, lesson.id);
+  const done = Object.fromEntries(ACADEMY_LESSONS.slice(0, 18).map((l) => [l.id, { lessonId: l.id, completed: true, completedBlocks: [], bestOverallPct: 100 }]));
+  assert.equal(selectAcademyCurrentLesson(ACADEMY_LESSONS, done).lesson?.id, lesson.id);
+  assert.ok(getAcademyLessonsForChapter(ACADEMY_LESSONS, 62, 4).some((l) => l.lesson.id === lesson.id && l.spanLabel === '1Jo 4:8–11'));
+  const ids = ['1JN.4.10', '1JN.4.10', '1JN.4.10', '1JN.4.10', '1JN.4.10', '1JN.4.10', 'MRK.1.18', 'MRK.1.20', 'MRK.1.21', 'MRK.1.17', 'MRK.1.19', '1JN.4.10'];
+  for (const [i, item] of lesson.blocks.lexico.items.entries()) {
+    const verse = VERSES_BY_ID.get(ids[i]!)!;
+    assert.ok(verse[3].normalize('NFC').includes(item.exampleGreek), `${item.strongs}: exemplo em ${ids[i]}`);
+    assert.ok(verse[4].some(([, strongs]) => `G${strongs}` === item.strongs));
+  }
+  for (const [id, word, strongs, morph] of [
+    ['1JN.4.10', 'ἠγάπησεν', 25, 'V-AAI-3S'], ['1JN.4.10', 'ἀπέστειλεν', 649, 'V-AAI-3S'],
+    ['1JN.4.9', 'ἀπέσταλκεν', 649, 'V-XAI-3S'], ['MRK.1.18', 'ἠκολούθησαν', 190, 'V-AAI-3P'],
+    ['MRK.1.20', 'ἐκάλεσεν', 2564, 'V-AAI-3S'], ['MRK.1.21', 'ἐδίδασκεν', 1321, 'V-IAI-3S'],
+    ['JHN.14.21', 'ἀγαπήσω', 25, 'V-FAI-1S'],
+  ] as const) assert.ok(VERSES_BY_ID.get(id)![4].some(([sf, s, m]) => sf === word && s === strongs && m === morph), `${id}: ${word}`);
+  const items = lesson.blocks.avaliacao.items;
+  const perfect = Object.fromEntries(items.map((i) => [i.id, i.correctIndex]));
+  assert.equal(canCompleteAcademyLesson(scoreAssessment(lesson, perfect), new Set()), true);
+  for (const competency of lesson.competencies) {
+    const target = items.find((i) => i.competencyId === competency)!;
+    const result = scoreAssessment(lesson, { ...perfect, [target.id]: (target.correctIndex + 1) % target.options.length });
+    assert.equal(result.passed, true);
+    assert.equal(canCompleteAcademyLesson(result, new Set()), false);
+    assert.equal(canCompleteAcademyLesson(result, new Set([competency])), true);
+    assert.ok(lesson.blocks.avaliacao.remediationChecks.some((q) => q.competencyId === competency));
+  }
+});
+
+test('GR201 · 1.5: segundo aoristo no corpus, progressão e remediação', () => {
+  const lesson = ACADEMY_LESSONS.find((l) => l.id === 'gr201-u1-l5')!;
+  assert.equal(lesson.status, 'model_for_review');
+  assert.equal(lesson.blocks.leitura.track, 'john');
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr201-u1-l4', 1)?.id, lesson.id);
+  const done = Object.fromEntries(ACADEMY_LESSONS.slice(0, 19).map((l) => [l.id, { lessonId: l.id, completed: true, completedBlocks: [], bestOverallPct: 100 }]));
+  assert.equal(selectAcademyCurrentLesson(ACADEMY_LESSONS, done).lesson?.id, lesson.id);
+  assert.ok(getAcademyLessonsForChapter(ACADEMY_LESSONS, 43, 1).some((l) => l.lesson.id === lesson.id && l.spanLabel === 'Jo 1:9–12'));
+  const ids = ['JHN.1.12', 'JHN.1.11', 'MRK.1.16', 'JHN.1.11', 'JHN.1.10', 'JHN.1.10', 'JHN.1.10', 'JHN.1.9', 'JHN.1.12', 'JHN.1.12', 'JHN.1.12', 'MRK.1.20'];
+  for (const [i, item] of lesson.blocks.lexico.items.entries()) {
+    const verse = VERSES_BY_ID.get(ids[i]!)!;
+    assert.ok(verse[3].normalize('NFC').includes(item.exampleGreek), `${item.strongs}: exemplo em ${ids[i]}`);
+    assert.ok(verse[4].some(([, strongs]) => `G${strongs}` === item.strongs));
+  }
+  for (const [id, word, strongs, morph] of [
+    ['JHN.1.12', 'ἔλαβον', 2983, 'V-AAI-3P'], ['JHN.1.16', 'ἐλάβομεν', 2983, 'V-AAI-1P'],
+    ['JHN.1.11', 'παρέλαβον', 3880, 'V-AAI-3P'], ['JHN.1.11', 'ἦλθεν', 2064, 'V-AAI-3S'],
+    ['MRK.1.16', 'εἶδεν', 3708, 'V-AAI-3S'], ['JHN.1.10', 'ἐγένετο', 1096, 'V-AMI-3S'],
+    ['JHN.1.15', 'εἶπον', 3004, 'V-AAI-1S'], ['JHN.1.39', 'ἦλθαν', 2064, 'V-AAI-3P'],
+  ] as const) assert.ok(VERSES_BY_ID.get(id)![4].some(([sf, s, m]) => sf === word && s === strongs && m === morph), `${id}: ${word}`);
+  const items = lesson.blocks.avaliacao.items;
+  const perfect = Object.fromEntries(items.map((i) => [i.id, i.correctIndex]));
+  assert.equal(canCompleteAcademyLesson(scoreAssessment(lesson, perfect), new Set()), true);
+  for (const competency of lesson.competencies) {
+    const target = items.find((i) => i.competencyId === competency)!;
+    const result = scoreAssessment(lesson, { ...perfect, [target.id]: (target.correctIndex + 1) % target.options.length });
+    assert.equal(result.passed, true);
+    assert.equal(canCompleteAcademyLesson(result, new Set()), false);
+    assert.equal(canCompleteAcademyLesson(result, new Set([competency])), true);
+    assert.ok(lesson.blocks.avaliacao.remediationChecks.some((q) => q.competencyId === competency));
+  }
+});
+
+test('GR201 · 1.6: presente médio-passivo no corpus, progressão e gates', () => {
+  const lesson = ACADEMY_LESSONS.find((l) => l.id === 'gr201-u1-l6')!;
+  assert.equal(lesson.status, 'model_for_review');
+  assert.equal(lesson.blocks.leitura.track, 'mark');
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr201-u1-l5', 1)?.id, lesson.id);
+  const done = Object.fromEntries(ACADEMY_LESSONS.slice(0, 20).map((l) => [l.id, { lessonId: l.id, completed: true, completedBlocks: [], bestOverallPct: 100 }]));
+  assert.equal(selectAcademyCurrentLesson(ACADEMY_LESSONS, done).lesson?.id, lesson.id);
+  assert.ok(getAcademyLessonsForChapter(ACADEMY_LESSONS, 41, 2).some((l) => l.lesson.id === lesson.id && l.spanLabel === 'Mc 2:3–8'));
+  const ids = ['MRK.2.3', 'MRK.2.5', 'MRK.2.5', 'MRK.2.5', 'MRK.2.8', 'MRK.2.7', 'MRK.2.5', 'MRK.2.10', 'MRK.2.7', 'JHN.1.12', 'MRK.1.16', '1JN.4.10'];
+  for (const [i, item] of lesson.blocks.lexico.items.entries()) {
+    const verse = VERSES_BY_ID.get(ids[i]!)!;
+    assert.ok(verse[3].normalize('NFC').includes(item.exampleGreek), `${item.strongs}: exemplo em ${ids[i]}`);
+    assert.ok(verse[4].some(([sf, strongs]) => `G${strongs}` === item.strongs && sf === item.exampleGreek), `${item.strongs}: forma no verso`);
+  }
+  for (const [id, word, strongs, morph] of [
+    ['MRK.2.3', 'ἔρχονται', 2064, 'V-PMI-3P'], ['MRK.2.5', 'ἀφίενταί', 863, 'V-PPI-3P'],
+    ['MRK.2.8', 'διαλογίζεσθε', 1260, 'V-PMI-2P'], ['MRK.2.8', 'διαλογίζονται', 1260, 'V-PMI-3P'],
+    ['JHN.1.38', 'λέγεται', 3004, 'V-PPI-3S'], ['JHN.1.11', 'ἦλθεν', 2064, 'V-AAI-3S'],
+    ['1JN.4.10', 'ἠγάπησεν', 25, 'V-AAI-3S'],
+  ] as const) assert.ok(VERSES_BY_ID.get(id)![4].some(([sf, s, m]) => sf === word && s === strongs && m === morph), `${id}: ${word}`);
+  const items = lesson.blocks.avaliacao.items;
+  const perfect = Object.fromEntries(items.map((i) => [i.id, i.correctIndex]));
+  assert.equal(canCompleteAcademyLesson(scoreAssessment(lesson, perfect), new Set()), true);
+  for (const competency of lesson.competencies) {
+    const target = items.find((i) => i.competencyId === competency)!;
+    const result = scoreAssessment(lesson, { ...perfect, [target.id]: (target.correctIndex + 1) % target.options.length });
+    assert.equal(result.passed, true);
+    assert.equal(canCompleteAcademyLesson(result, new Set()), false);
+    assert.equal(canCompleteAcademyLesson(result, new Set([competency])), true);
+    assert.ok(lesson.blocks.avaliacao.remediationChecks.some((q) => q.competencyId === competency));
+  }
+});
+
+test('GR201 · 1.7: imperfeito médio-passivo, corpus, progressão e remediação', () => {
+  const lesson = ACADEMY_LESSONS.find((l) => l.id === 'gr201-u1-l7')!;
+  assert.equal(lesson.status, 'model_for_review');
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr201-u1-l6', 1)?.id, lesson.id);
+  const done = Object.fromEntries(ACADEMY_LESSONS.slice(0, 21).map((l) => [l.id, { lessonId: l.id, completed: true, completedBlocks: [], bestOverallPct: 100 }]));
+  assert.equal(selectAcademyCurrentLesson(ACADEMY_LESSONS, done).lesson?.id, lesson.id);
+  assert.ok(getAcademyLessonsForChapter(ACADEMY_LESSONS, 41, 1).some((l) => l.lesson.id === lesson.id && l.spanLabel === 'Mc 1:35–38'));
+  const ids = ['MRK.1.35', 'MRK.1.35', 'MRK.1.35', 'MRK.1.35', 'MRK.1.35', 'MRK.1.37', 'MRK.1.37', 'MRK.1.37', 'MRK.1.38', 'MRK.1.38', 'MRK.1.38', 'MRK.1.35'];
+  for (const [i, item] of lesson.blocks.lexico.items.entries()) {
+    const verse = VERSES_BY_ID.get(ids[i]!)!;
+    assert.ok(verse[4].some(([sf, strongs]) => `G${strongs}` === item.strongs && sf === item.exampleGreek), `${item.strongs}: forma no verso`);
+  }
+  for (const [id, word, strongs, morph] of [
+    ['MRK.1.35', 'προσηύχετο', 4336, 'V-IMI-3S'], ['MRK.1.35', 'ἐξῆλθεν', 1831, 'V-AAI-3S'],
+    ['MRK.1.35', 'ἀπῆλθεν', 565, 'V-AAI-3S'], ['MRK.1.22', 'ἐξεπλήσσοντο', 1605, 'V-IPI-3P'],
+    ['MRK.1.37', 'εὗρον', 2147, 'V-AAI-3P'], ['MRK.1.37', 'λέγουσιν', 3004, 'V-PAI-3P'],
+  ] as const) assert.ok(VERSES_BY_ID.get(id)![4].some(([sf, s, m]) => sf === word && s === strongs && m === morph), `${id}: ${word}`);
+  const items = lesson.blocks.avaliacao.items;
+  const perfect = Object.fromEntries(items.map((i) => [i.id, i.correctIndex]));
+  assert.equal(canCompleteAcademyLesson(scoreAssessment(lesson, perfect), new Set()), true);
+  for (const competency of lesson.competencies) {
+    const target = items.find((i) => i.competencyId === competency)!;
+    const result = scoreAssessment(lesson, { ...perfect, [target.id]: (target.correctIndex + 1) % target.options.length });
+    assert.equal(result.passed, true);
+    assert.equal(canCompleteAcademyLesson(result, new Set()), false);
+    assert.equal(canCompleteAcademyLesson(result, new Set([competency])), true);
+    assert.ok(lesson.blocks.avaliacao.remediationChecks.some((item) => item.competencyId === competency));
+  }
+});
+
+test('GR201 · 1.8: aoristo passivo, participantes, corpus e remediação', () => {
+  const lesson = ACADEMY_LESSONS.find((l) => l.id === 'gr201-u1-l8')!;
+  assert.equal(lesson.status, 'model_for_review');
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr201-u1-l7', 1)?.id, lesson.id);
+  const done = Object.fromEntries(ACADEMY_LESSONS.slice(0, 22).map((l) => [l.id, { lessonId: l.id, completed: true, completedBlocks: [], bestOverallPct: 100 }]));
+  assert.equal(selectAcademyCurrentLesson(ACADEMY_LESSONS, done).lesson?.id, lesson.id);
+  assert.ok(getAcademyLessonsForChapter(ACADEMY_LESSONS, 41, 1).some((l) => l.lesson.id === lesson.id && l.spanLabel === 'Mc 1:9–13'));
+  const ids = ['MRK.1.9', 'MRK.1.9', 'MRK.1.11', 'MRK.1.9', 'MRK.1.9', 'MRK.1.10', 'MRK.1.10', 'MRK.1.10', 'MRK.1.11', 'MRK.1.11', 'MRK.4.41', 'MRK.1.35'];
+  for (const [i, item] of lesson.blocks.lexico.items.entries()) {
+    const verse = VERSES_BY_ID.get(ids[i]!)!;
+    assert.ok(verse[4].some(([sf, strongs]) => `G${strongs}` === item.strongs && sf === item.exampleGreek), `${item.strongs}: forma no verso`);
+  }
+  for (const [id, word, strongs, morph] of [
+    ['MRK.1.9', 'ἐβαπτίσθη', 907, 'V-API-3S'], ['MRK.1.9', 'Ἰησοῦς', 2424, 'N-NSM'],
+    ['MRK.1.9', 'ὑπὸ', 5259, 'P'], ['MRK.1.9', 'Ἰωάννου', 2491, 'N-GSM'],
+    ['MRK.4.41', 'ἐφοβήθησαν', 5399, 'V-API-3P'], ['MRK.7.35', 'ἠνοίγησαν', 455, 'V-API-3P'],
+    ['MRK.1.9', 'ἦλθεν', 2064, 'V-AAI-3S'],
+    ['MRK.1.11', 'ἐγένετο', 1096, 'V-AMI-3S'], ['MRK.1.35', 'προσηύχετο', 4336, 'V-IMI-3S'],
+  ] as const) assert.ok(VERSES_BY_ID.get(id)![4].some(([sf, s, m]) => sf === word && s === strongs && m === morph), `${id}: ${word}`);
+  const items = lesson.blocks.avaliacao.items;
+  const perfect = Object.fromEntries(items.map((i) => [i.id, i.correctIndex]));
+  assert.equal(canCompleteAcademyLesson(scoreAssessment(lesson, perfect), new Set()), true);
+  for (const competency of lesson.competencies) {
+    const target = items.find((i) => i.competencyId === competency)!;
+    const result = scoreAssessment(lesson, { ...perfect, [target.id]: (target.correctIndex + 1) % target.options.length });
+    assert.equal(result.passed, true);
+    assert.equal(canCompleteAcademyLesson(result, new Set()), false);
+    assert.equal(canCompleteAcademyLesson(result, new Set([competency])), true);
+    assert.ok(lesson.blocks.avaliacao.remediationChecks.some((item) => item.competencyId === competency));
+  }
+});
+
+test('GR201 · 1.9: aoristo médio, participantes, corpus e gates', () => {
+  const lesson = ACADEMY_LESSONS.find((l) => l.id === 'gr201-u1-l9')!;
+  assert.equal(lesson.status, 'model_for_review');
+  assert.equal(getAdjacentAcademyLesson(ACADEMY_LESSONS, 'gr201-u1-l8', 1)?.id, lesson.id);
+  const done = Object.fromEntries(ACADEMY_LESSONS.slice(0, 23).map((l) => [l.id, { lessonId: l.id, completed: true, completedBlocks: [], bestOverallPct: 100 }]));
+  assert.equal(selectAcademyCurrentLesson(ACADEMY_LESSONS, done).lesson?.id, lesson.id);
+  assert.ok(getAcademyLessonsForChapter(ACADEMY_LESSONS, 43, 15).some((l) => l.lesson.id === lesson.id && l.spanLabel === 'Jo 15:14–17'));
+  const ids = ['JHN.15.16', 'JHN.15.16', 'JHN.15.16', 'JHN.15.16', 'JHN.15.16', 'JHN.15.16', 'JHN.15.16', 'JHN.15.16', 'JHN.15.16', 'JHN.15.14', 'MRK.14.39', 'MRK.1.9'];
+  for (const [i, item] of lesson.blocks.lexico.items.entries()) {
+    const verse = VERSES_BY_ID.get(ids[i]!)!;
+    assert.ok(verse[4].some(([sf, strongs]) => `G${strongs}` === item.strongs && sf === item.exampleGreek), `${item.strongs}: forma no verso`);
+  }
+  for (const [id, word, strongs, morph] of [
+    ['JHN.15.16', 'ἐξελέξασθε', 1586, 'V-AMI-2P'], ['JHN.15.16', 'ἐξελεξάμην', 1586, 'V-AMI-1S'],
+    ['JHN.15.16', 'ὑμεῖς', 4771, 'RP-NP'], ['JHN.15.16', 'με', 1473, 'RP-AS'],
+    ['JHN.15.16', 'ἐγὼ', 1473, 'RP-NS'], ['JHN.15.16', 'ὑμᾶς', 4771, 'RP-AP'],
+    ['JHN.15.16', 'αἰτήσητε', 154, 'V-AAS-2P'], ['MRK.14.39', 'προσηύξατο', 4336, 'V-AMI-3S'],
+    ['MRK.1.35', 'προσηύχετο', 4336, 'V-IMI-3S'], ['MRK.1.9', 'ἐβαπτίσθη', 907, 'V-API-3S'],
+  ] as const) assert.ok(VERSES_BY_ID.get(id)![4].some(([sf, s, m]) => sf === word && s === strongs && m === morph), `${id}: ${word}`);
+  const items = lesson.blocks.avaliacao.items;
+  const perfect = Object.fromEntries(items.map((i) => [i.id, i.correctIndex]));
+  assert.equal(canCompleteAcademyLesson(scoreAssessment(lesson, perfect), new Set()), true);
+  for (const competency of lesson.competencies) {
+    const target = items.find((i) => i.competencyId === competency)!;
+    const result = scoreAssessment(lesson, { ...perfect, [target.id]: (target.correctIndex + 1) % target.options.length });
+    assert.equal(result.passed, true);
+    assert.equal(canCompleteAcademyLesson(result, new Set()), false);
+    assert.equal(canCompleteAcademyLesson(result, new Set([competency])), true);
+    assert.ok(lesson.blocks.avaliacao.remediationChecks.some((item) => item.competencyId === competency));
+  }
 });

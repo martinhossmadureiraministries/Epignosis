@@ -22,6 +22,7 @@ import { parseAndValidateBackup, serializeBackup, summarizeBackup, type BackupIm
 import { pickJsonFile, saveJsonFile } from '../native/backupIO';
 import { isNativeApp } from '../native/platform';
 import { cancelDailyReminder, scheduleDailyReminder } from '../native/reminders';
+import { cancelWordNotifications, scheduleWordNotifications } from '../native/wordNotifications';
 import { checkForAppUpdates, openReleasePage, type UpdateCheckResult } from '../native/updates';
 import { VoiceDiagnosticsPanel } from '../components/voice/VoiceDiagnosticsPanel';
 
@@ -30,11 +31,13 @@ function ToggleRow({
   description,
   checked,
   onChange,
+  disabled = false,
 }: {
   label: string;
   description?: string;
   checked: boolean;
   onChange: (v: boolean) => void;
+  disabled?: boolean;
 }) {
   return (
     <label className="min-h-14 flex items-center justify-between gap-4 py-2.5 cursor-pointer select-none">
@@ -45,6 +48,7 @@ function ToggleRow({
       <input
         type="checkbox"
         role="switch"
+        disabled={disabled}
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         className="h-5 w-5 shrink-0 accent-burgundy dark:accent-gold"
@@ -92,6 +96,8 @@ export default function SettingsPage() {
   const [pendingImport, setPendingImport] = useState<{ fileName: string; payload: BackupPayloadV2 } | null>(null);
   const [lastSafety, setLastSafety] = useState<BackupPayloadV2 | null>(null);
   const [reminderMsg, setReminderMsg] = useState<string>('');
+  const [wordReminderMsg, setWordReminderMsg] = useState('');
+  const [wordReminderBusy, setWordReminderBusy] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [corpusMeta, setCorpusMeta] = useState<NativeCorpusMeta | null>(null);
@@ -154,6 +160,29 @@ export default function SettingsPage() {
     } catch (e) {
       setBackupError(e instanceof Error ? e.message : 'Falha ao importar backup.');
     }
+  };
+
+  const handleWordReminder = async (enabled: boolean, time = settings.wordReminderTime) => {
+    setWordReminderBusy(true);
+    try {
+      if (!enabled) {
+        await cancelWordNotifications();
+        set('wordReminderEnabled', false);
+        setWordReminderMsg('Notificações da palavra do dia desativadas.');
+      } else {
+        const result = await scheduleWordNotifications(time, true);
+        setWordReminderMsg(result.message);
+        if (result.ok) {
+          set('wordReminderTime', time);
+          set('wordReminderEnabled', true);
+        } else if (settings.wordReminderEnabled) {
+          await cancelWordNotifications();
+          set('wordReminderEnabled', false);
+        }
+      }
+    } catch {
+      setWordReminderMsg('Não foi possível alterar as notificações. Tente novamente.');
+    } finally { setWordReminderBusy(false); }
   };
 
   const handleReminderChange = async (enabled: boolean, time = settings.dailyReminderTime) => {
@@ -307,6 +336,20 @@ export default function SettingsPage() {
           />
         </div>
         {reminderMsg && <p className="text-xs text-muted">{reminderMsg}</p>}
+      </Card>
+
+      <Card className="p-5 space-y-3">
+        <h2 className="font-display text-xl font-bold text-fg inline-flex items-center gap-2"><Bell className="h-5 w-5 text-burgundy dark:text-gold" /> Palavra grega do dia</h2>
+        <ToggleRow label="Receber a palavra grega do dia" description="Notificação local Android, independente do lembrete de estudo. A hora é aproximada." checked={settings.wordReminderEnabled} disabled={wordReminderBusy} onChange={(v) => void handleWordReminder(v)} />
+        <label className="block text-sm font-semibold" htmlFor="word-reminder-time">Hora da palavra do dia</label>
+        <input id="word-reminder-time" type="time" disabled={wordReminderBusy} value={settings.wordReminderTime} onChange={(e) => {
+          const time = e.target.value;
+          if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return;
+          if (settings.wordReminderEnabled) void handleWordReminder(true, time);
+          else set('wordReminderTime', time);
+        }} className="min-h-11 rounded-xl border border-line bg-parchment-card dark:bg-navy px-3 text-sm text-fg" />
+        <p className="text-xs text-muted">A app prepara até 60 dias de palavras e renova ao abrir. Se não a abrir durante esse período, as notificações param até voltar a abri-la. Reinícios, poupança de bateria, fuso horário e permissões do Android podem afetar a entrega.</p>
+        {wordReminderMsg && <p role="status" className="text-xs text-muted">{wordReminderMsg}</p>}
       </Card>
 
       {/* Backup versionado */}

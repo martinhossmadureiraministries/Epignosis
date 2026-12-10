@@ -45,9 +45,14 @@ function getCtx(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) return null;
-  if (!ctx) ctx = new Ctor();
+  if (!ctx || ctx.state === 'closed') ctx = new Ctor();
   if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
   return ctx;
+}
+
+/** Partilha o contexto desbloqueado pelo gesto do utilizador com a voz eSpeak. */
+export function getOfflineAudioContext(): AudioContext | null {
+  return getCtx();
 }
 
 function getNoise(ac: AudioContext): AudioBuffer {

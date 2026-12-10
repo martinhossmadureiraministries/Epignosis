@@ -6,6 +6,7 @@ import { isNativeApp } from '../../native/platform';
 import { ttsAdapter } from '../../native/tts';
 import { getVoiceRuntimeSnapshot, subscribeVoiceRuntime } from '../../native/voiceRuntime';
 import { Pill, PrimaryButton, SecondaryButton } from '../ui/primitives';
+import { VoiceComparisonPilot } from './VoiceComparisonPilot';
 
 const TARGET_LABELS: Record<string, string> = {
   install_data: 'Instalação de dados de voz (motor)',
@@ -68,19 +69,24 @@ export function VoiceDiagnosticsPanel() {
         system: opts.system ?? settings.pronunciation,
         forceNative: opts.forceNative,
       });
-      if (opts.forceNative) {
-        if (engine === 'native') {
+      const latest = getVoiceRuntimeSnapshot();
+      const offlineLabel = latest.lastOfflineVoice === 'espeak-b1' ? 'eSpeak B1 offline experimental' : 'voz didática offline de reserva';
+      if (!latest.lastEngine) {
+        setMsgTone('err');
+        setMsg(`${label}: não foi possível confirmar a reprodução. Consulte o último erro de voz abaixo.`);
+      } else if (opts.forceNative) {
+        if (engine === 'native' || engine === 'web') {
           setMsgTone('ok');
-          setMsg(`${label}: voz nativa el-GR iniciou áudio (pronúncia de grego moderno — apenas para comparação).`);
+          setMsg(`${label}: voz ${engine === 'native' ? 'nativa' : 'do navegador'} el-GR (grego moderno — apenas para comparação).`);
         } else {
-          setMsgTone('err');
-          setMsg(`${label}: voz nativa falhou (${NATIVE_STATUS_LABELS[snap.nativeStatus]?.code ?? 'erro'}); tocou a voz didática offline da app.`);
+          setMsgTone('warn');
+          setMsg(`${label}: voz nativa indisponível; foi usada ${offlineLabel}.`);
         }
       } else {
-        setMsgTone('ok');
+        setMsgTone(latest.notice === 'offline_error' ? 'warn' : 'ok');
         setMsg(
-          `${label}: ${(opts.system ?? settings.pronunciation) === 'erasmian' ? 'Erasmiana académica' : 'Koiné séc. I'} · ${
-            engine === 'native' ? 'voz nativa el-GR' : engine === 'web' ? 'voz do navegador' : 'voz didática offline da app (sem internet)'
+          `${label}: ${(opts.system ?? settings.pronunciation) === 'erasmian' ? 'Erasmiana experimental' : 'Koiné séc. I'} · ${
+            engine === 'native' ? 'voz nativa el-GR' : engine === 'web' ? 'voz do navegador' : offlineLabel
           }.`,
         );
       }
@@ -117,7 +123,7 @@ export function VoiceDiagnosticsPanel() {
     const lines = [
       `Epignósis Koiné · Diagnóstico de voz`,
       `Estado nativo el-GR: ${st.code} (${st.label})`,
-      `Pronúncia ativa: ${settings.pronunciation} · último motor usado: ${snap.lastEngine ?? 'nenhum ainda'}`,
+      `Pronúncia ativa: ${settings.pronunciation} · último motor usado: ${snap.lastEngine ?? 'nenhum ainda'} · voz offline: ${snap.lastOfflineVoice ?? 'nenhuma'}`,
       `Motor predefinido: ${diag?.defaultEngine ?? 'n/d'}${engineLabel ? ` (${engineLabel})` : ''}`,
       `Motores TTS visíveis: ${(diag?.engines ?? []).map((e) => `${e.label} [${e.packageName}]`).join('; ') || 'nenhum'}`,
       `Vozes el*: ${(diag?.voices ?? []).map((v) => `${v.voiceURI} (${v.lang}, ${v.localService ? 'local/offline' : v.notInstalled ? 'por instalar' : 'rede'})`).join('; ') || 'nenhuma'}`,
@@ -159,14 +165,20 @@ export function VoiceDiagnosticsPanel() {
       <div className="rounded-xl border border-line/80 bg-card-alt/35 p-3 space-y-1.5 text-xs leading-relaxed">
         <p className="font-semibold text-fg">
           {settings.pronunciation === 'erasmian'
-            ? 'Camada A ativa · Voz didática Erasmiana incluída no APK'
+            ? 'Voz eSpeak B1 offline · erasmiana experimental'
             : 'Koiné séc. I · Camada A offline + Camada B nativa el-GR quando pronta'}
         </p>
         <p className="text-muted">
           {settings.pronunciation === 'erasmian'
-            ? 'Lê diretamente do texto politónico (η ≠ ε/ι, ω ≠ ο, φ/θ/χ aspiradas, espírito áspero, ditongos próprios/impróprios, iota subscrito e diérese). Não usa el-GR moderno nem internet.'
+            ? 'Lê texto politónico sem internet com a voz de grego antigo do eSpeak e filtro B1. É experimental: θ, φ e χ não seguem as aspiradas ensinadas na app; a pronúncia ainda requer revisão. Se falhar, usa a voz anterior com aviso.'
             : 'Se o Android tiver voz el-GR local pronta, usa-a; caso falte pacote, seja apenas online ou o motor falhe, toca imediatamente a síntese Koiné da app e mostra aviso com ação.'}
         </p>
+        {settings.pronunciation === 'erasmian' && (
+          <p className="text-[11px] text-muted">
+            eSpeak NG · GPL-3.0-or-later ·{' '}
+            <a className="underline" href={`${import.meta.env.BASE_URL}third-party/espeak-ng-GPL-3.0.txt`} target="_blank" rel="noreferrer">Licença do motor</a>
+          </p>
+        )}
         <p className="text-[11px] text-muted">
           Estado da voz nativa: <strong className="text-fg">{st.label}</strong>
           {engineLabel ? ` · Motor: ${engineLabel}` : ''}
@@ -264,6 +276,8 @@ export function VoiceDiagnosticsPanel() {
       )}
 
       {msg && <p role="status" className={`text-xs font-semibold leading-relaxed ${msgClass}`}>{msg}</p>}
+
+      <VoiceComparisonPilot />
 
       <div className="space-y-1">
         <span className="block text-[11px] font-semibold text-muted">Último erro de voz (selecionável / copiável)</span>

@@ -8,6 +8,7 @@ import { markAppBooted } from '../lib/bootSplash';
 import { isNativeApp } from './platform';
 import { listenNotificationDeepLinks } from './reminders';
 import { ttsAdapter } from './tts';
+import { scheduleWordNotifications } from './wordNotifications';
 
 interface ShellNavigation {
   canGoBack: () => boolean;
@@ -39,7 +40,7 @@ export function initializeNativeShell(): void {
 }
 
 /** Liga botão físico/gesto "Voltar" do Android, deep links de notificação e paragem de TTS ao sair. */
-export function useNativeAppShell(nav: ShellNavigation, dark: boolean): void {
+export function useNativeAppShell(nav: ShellNavigation, dark: boolean, wordReminderEnabled: boolean, wordReminderTime: string): void {
   useEffect(() => {
     if (!isNativeApp()) return;
     let lastBackPress = 0;
@@ -87,6 +88,15 @@ export function useNativeAppShell(nav: ShellNavigation, dark: boolean): void {
     // nav é estável por uso de refs no chamador
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!isNativeApp() || !wordReminderEnabled) return;
+    void scheduleWordNotifications(wordReminderTime, false);
+    const sub = App.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) void scheduleWordNotifications(wordReminderTime, false);
+    });
+    return () => { void sub.then((h) => h.remove()).catch(() => {}); };
+  }, [wordReminderEnabled, wordReminderTime]);
 
   useEffect(() => {
     if (!isNativeApp()) return;

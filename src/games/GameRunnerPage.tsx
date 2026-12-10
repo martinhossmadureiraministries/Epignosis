@@ -10,7 +10,7 @@ import {
   Trophy,
   Volume2,
 } from 'lucide-react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { GreekRichText } from '../components/GreekRichText';
 import { RunLessonSuggestions } from '../components/LessonSuggestionCard';
 import { saveRematchStrongs } from '../components/game/GameUi';
@@ -25,6 +25,7 @@ import { getGameById } from './registry';
 import type { GameMistake } from './types';
 
 export default function GameRunnerPage() {
+  const location = useLocation();
   const { jogoId } = useParams<{ jogoId: string }>();
   const game = getGameById(jogoId);
   const { repo } = useProgress();
@@ -274,7 +275,7 @@ export default function GameRunnerPage() {
             }
           >
             <div className={isPlaying ? 'animate-fade-in' : ''}>
-              <GameComponent key={runKey} onFinish={handleFinish} paused={paused} />
+              <GameComponent key={`${runKey}-${game.id === 'palavra-do-dia' ? location.search : ''}`} onFinish={handleFinish} paused={paused} />
             </div>
           </Suspense>
           {game.selfManaged && (

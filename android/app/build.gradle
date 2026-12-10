@@ -23,8 +23,13 @@ def keyAliasVal = envOrProp('ANDROID_KEY_ALIAS', 'keyAlias')
 def keyPasswordVal = envOrProp('ANDROID_KEY_PASSWORD', 'keyPassword')
 def hasReleaseSigning = storeFilePath != null && storePasswordVal != null && keyAliasVal != null && keyPasswordVal != null
 
+// A versão local deve coincidir com a app web; CI pode fornecê-la explicitamente.
+def packageJson = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json'))
+def vName = System.getenv('APP_VERSION_NAME') ?: packageJson.version
+if (!(vName instanceof String) || !(vName ==~ /\d+\.\d+\.\d+/)) {
+    throw new GradleException('A versão Android deve ter o formato major.minor.patch.')
+}
 // Versão semântica -> versionCode = major*10000 + minor*100 + patch (1.0.0 -> 10000)
-def vName = System.getenv('APP_VERSION_NAME') ?: '1.0.0'
 def vParts = vName.tokenize('.')
 def baseVersionCode = (System.getenv('APP_VERSION_CODE') ?:
     ((vParts[0].toInteger() * 10000) + (vParts[1].toInteger() * 100) + vParts[2].toInteger()).toString()).toInteger()

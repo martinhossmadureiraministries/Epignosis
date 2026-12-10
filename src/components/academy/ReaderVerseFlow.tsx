@@ -77,6 +77,7 @@ interface ReaderVerseFlowProps {
   mode?: ReaderDisplayMode;
   fontScaleClass?: string;
   onSelectToken?: (token: MorphToken, verse: NtVerse) => void;
+  unassisted?: boolean;
 }
 
 /**
@@ -88,6 +89,7 @@ export function ReaderVerseFlow({
   ctx,
   mode = 'reader_auto',
   onSelectToken,
+  unassisted = false,
 }: ReaderVerseFlowProps) {
   const { settings } = useSettings();
   const [localSelected, setLocalSelected] = useState<{ idx: number; token: MorphToken } | null>(null);
@@ -102,7 +104,9 @@ export function ReaderVerseFlow({
         </div>
       </div>
 
-      <div data-scale={settings.readerFontScale} className={`reader-scale flex flex-wrap items-end gap-x-3 gap-y-2.5 ${mode === 'pure' ? 'leading-relaxed' : ''}`}>
+      {unassisted ? (
+        <p data-testid="unassisted-greek" data-scale={settings.readerFontScale} lang="grc" className="reader-scale font-greek reader-flow-greek leading-relaxed text-fg">{verse.greekText}</p>
+      ) : <div data-scale={settings.readerFontScale} className={`reader-scale flex flex-wrap items-end gap-x-3 gap-y-2.5 ${mode === 'pure' ? 'leading-relaxed' : ''}`}>
         {verse.tokens.map((t, idx) => {
           const showGloss = mode === 'all_glosses' || (mode === 'reader_auto' && shouldAutoGloss(t, ctx));
           const reason = mode === 'reader_auto' ? tokenGlossReason(t, ctx) : null;
@@ -110,6 +114,7 @@ export function ReaderVerseFlow({
           return (
             <button
               key={`${verse.id}-${idx}`}
+              data-testid="reader-greek-token"
               type="button"
               onClick={() => {
                 if (onSelectToken) onSelectToken(t, verse);
@@ -131,16 +136,16 @@ export function ReaderVerseFlow({
             </button>
           );
         })}
-      </div>
+      </div>}
 
-      {mode === 'reader_auto' && (
+      {!unassisted && mode === 'reader_auto' && (
         <p className="text-[10px] text-muted flex items-center gap-1.5">
           <Gauge className="h-3 w-3" />
           Glossas automáticas: <strong>&lt;{ctx.thresholdFreq}× no NT</strong> (destaque) ou ainda não dominado no SM-2.
         </p>
       )}
 
-      {localSelected && !onSelectToken && (
+      {!unassisted && localSelected && !onSelectToken && (
         <div className="pt-1">
           <div className="flex items-center gap-2 mb-2">
             <Pill tone="gold"><Ear className="h-3 w-3" /> Inspeção da forma</Pill>

@@ -44,7 +44,7 @@
         </provider>
     </application>
 
-    <!-- Internet apenas para verificação manual de atualizações (GitHub Releases) -->
+    <!-- Internet para atualizações manuais e leitura online opcional por capítulo -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Lembretes locais de estudo (Android 13+ e alarmes exatos Android 12+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

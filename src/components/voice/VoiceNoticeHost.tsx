@@ -136,7 +136,8 @@ export function VoiceNoticeHost() {
           </div>
           <p className="text-xs text-muted leading-relaxed">{copy.detail}</p>
           <p className="text-[11px] text-muted/90 leading-relaxed">
-            <span className="font-semibold text-fg/85">Motor usado agora:</span> voz didática offline da app ({snap.lastSystem === 'koine' ? 'Koiné séc. I' : 'Erasmiana académica'}).
+            <span className="font-semibold text-fg/85">Motor usado agora:</span>{' '}
+            {snap.lastEngine === null ? 'nenhum áudio confirmado' : snap.lastOfflineVoice === 'espeak-b1' ? 'eSpeak B1 offline experimental' : `voz didática de reserva (${snap.lastSystem === 'koine' ? 'Koiné séc. I' : 'Erasmiana'})` }.
           </p>
           {snap.noticeError && (
             <code className="block text-[10px] font-mono break-all rounded-lg bg-card-alt/70 border border-line/70 px-2 py-1 text-muted select-all">

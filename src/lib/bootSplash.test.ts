@@ -77,3 +77,48 @@ test('SyntaxError antes do boot mostra diagnóstico visível e botão "Tentar no
     dom.window.close();
   }
 });
+
+test('entrada mínima carrega a app de forma assíncrona e comunica falhas ao watchdog', () => {
+  const entry = readFileSync(new URL('../../src/boot.ts', import.meta.url), 'utf8');
+  assert.match(INDEX_HTML, /type="module" src="\/src\/boot\.ts"/);
+  assert.match(entry, /import\('\.\/main'\)/);
+  assert.match(entry, /__EK_REPORT_BOOT_FAILURE__/);
+});
+
+test('arranque lento mostra progresso aos 5s e só diagnostica timeout aos 60s', () => {
+  const instrumented = INDEX_HTML.replace('<script id="ek-boot-watchdog">', `<script>
+    window.__testBootTimers = {};
+    var originalSetTimeout = window.setTimeout;
+    window.setTimeout = function (fn, ms) {
+      if (ms === 5000 || ms === 60000) { window.__testBootTimers[ms] = fn; return 1; }
+      return originalSetTimeout.apply(window, arguments);
+    };
+  </script><script id="ek-boot-watchdog">`);
+  const dom = new JSDOM(instrumented, { runScripts: 'dangerously', url: 'https://preview.example/' });
+  try {
+    const win = dom.window as unknown as { __testBootTimers: Record<number, () => void>; __EK_REPORT_BOOT_FAILURE__: (e: unknown) => void };
+    assert.equal(typeof win.__testBootTimers[5000], 'function');
+    assert.equal(typeof win.__testBootTimers[60000], 'function');
+    win.__testBootTimers[5000]!();
+    assert.match(dom.window.document.getElementById('boot-loading')?.textContent ?? '', /Ainda a carregar/);
+    assert.equal(dom.window.document.getElementById('boot-retry'), null, 'não se declara falha prematuramente');
+    win.__testBootTimers[60000]!();
+    assert.ok(dom.window.document.getElementById('boot-retry'), 'timeout real continua recuperável');
+    assert.match(dom.window.document.getElementById('boot-error-detail')?.textContent ?? '', /60 segundos/);
+    assert.match(dom.window.document.getElementById('boot-splash')?.textContent ?? '', /Na app Android/);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('falha de importação mostra diagnóstico imediato, sem esperar pelo timeout', () => {
+  const dom = new JSDOM(INDEX_HTML, { runScripts: 'dangerously', url: 'https://preview.example/' });
+  try {
+    const win = dom.window as unknown as { __EK_REPORT_BOOT_FAILURE__: (e: unknown) => void };
+    win.__EK_REPORT_BOOT_FAILURE__(new Error('Módulo indisponível'));
+    assert.ok(dom.window.document.getElementById('boot-retry'));
+    assert.match(dom.window.document.getElementById('boot-error-detail')?.textContent ?? '', /Módulo indisponível/);
+  } finally {
+    dom.window.close();
+  }
+});

@@ -1,6 +1,6 @@
 # Epígnosis Koiné — Plano da Academia de Grego Bíblico (nativo Android)
 
-> Estado: aprovado como direção de produto (2026-12-07). Produto = **aplicação nativa Android (Capacitor 8 → APK/AAB)**, **100% offline**, sem conta obrigatória. O preview web serve apenas desenvolvimento e testes DOM.
+> Direção de produto: aplicação Android (Capacitor) e preview web, sem conta obrigatória para o estudo local. A leitura humana gravada é opcional e requer internet. O APK ainda não foi gerado; consulte as limitações de áudio e distribuição em `VOICE_B1.md` e `AUDIO_HUMANO_PILOTO.md`.
 
 ## 1. Princípios fixos
 
@@ -258,3 +258,49 @@ Após a fusão da lição-modelo `3.1` (PR #17, `main` em `20e235b`), fecha-se *
 ### Próximo passo (após validação humana de GR102)
 1. Recolher o feedback do utilizador com `docs/GUIA_TESTE_LICOES.md` e corrigir pontos finos de clareza/rubrica antes de abrir novo curso; gerar o APK assinado `1.4.0` assim que o billing de Actions (ou um ambiente local Android) estiver desbloqueado.
 2. Abrir **GR201 (Semestre 2)** com **1 lição-modelo verificada no corpus antes de escalar**: sistema verbal de `-ω` e `εἰμί` (presente/imperfeito de indicativo, aspeto e voz introdutórios, particípios de presente em leitura), mantendo leitura contínua de **1 João / Marcos → Filipenses / Gálatas**, sem IA e com os mesmos 8 blocos e gates `≥80%` global + por competência.
+
+## 14. GR201 · 1.1 — lição-modelo em validação
+
+Primeira lição do Semestre 2, sem escalar a unidade antes de revisão pedagógica: **presente ativo do indicativo e εἰμί**, em 1 Jo 1:5–8. Trabalha pessoa/número, paradigma temático, cópula, negação e distinção entre indicativo ἔχομεν e subjuntivo περιπατῶμεν após ἐάν; não impõe ao presente uma tradução obrigatoriamente contínua. O imperfeito, os verbos contraídos e os demais tempos/vozes ficam para lições posteriores, não são declarados completos aqui. São 8 blocos, três competências novas, 10 lemas, 10 itens de análise e 12 itens de avaliação com limiares global e por competência de 80%. O modelo foi ligado à Leitura Contínua e ao trilho após as 15 lições anteriores.
+
+As citações, frequências, códigos morfológicos e observações são verificadas por testes de integridade do corpus; isto não substitui a avaliação de um especialista nem o ensaio do aluno. Áudio B1 e leitura humana mantêm as limitações descritas em `docs/VOICE_B1.md` e `docs/AUDIO_HUMANO_PILOTO.md`. A geração do APK foi adiada por decisão do utilizador; não depende de cartão para continuar o desenvolvimento.
+
+## 15. GR201 · 1.2 — imperfeito em validação
+
+Após o pedido para prosseguir, foi adicionada a lição **GR201 · 1.2**, mantendo tanto esta como 1.1 identificadas como conteúdo em validação: o pedido de avançar não foi registado como aprovação filológica independente. A lição contrasta presente e imperfeito, aumento de verbos temáticos, o paradigma de λύω e εἰμί, a ambiguidade de ἔλυον e ἦν e leituras em **1 Jo 1:1–4** e **Mc 1:21–22**. Apresenta a perífrase ἦν διδάσκων apenas como reconhecimento e não deduz repetição ou duração infinita da forma verbal isolada. Inclui 8 blocos, 10 lemas frequentes, 10 análises, 12 perguntas e checks de remediação em quatro competências. As frequências, citações de exemplos lexicais, trechos e observações são confrontadas com o corpus. Permanecem pendentes revisão pedagógica/filológica e ensaio em Android.
+
+## 16. GR201 · 1.3 — futuro em validação
+
+A lição introduz o futuro ativo regular de λύω, compara presente, imperfeito e futuro, e lê εἰμί e ὁράω em **1 Jo 3:1–4**, com exemplos de **Jo 14:15–21**. Distingue as formas médias ἐσόμεθα, ἔσται e ὀψόμεθα de futuros ativos, sem lhes impor tradução passiva; alerta que σ não caracteriza todos os futuros e que λύσω isolado pode também ser aoristo subjuntivo. Tem oito blocos, dez lemas e análises, 12 perguntas e remediação por competência. As citações e as etiquetas do corpus são verificadas tecnicamente; a lição permanece **em validação**, sem aprovação filológica independente nem teste em Android real. APK continua adiado.
+
+## 17. Horizonte ampliado: autonomia no NT, Septuaginta e Patrística
+
+O objetivo do utilizador inclui leitura autónoma, tradução, exegese e ensino, mais transferência para a Septuaginta e obras gregas dos Pais da Igreja. O plano, limites atuais, critérios de avaliação, direitos e sequência proposta estão em [`HORIZONTE_LEITURA_GREGA.md`](HORIZONTE_LEITURA_GREGA.md). O NT é o único corpus de leitura integrado; LXX e Patrística continuam planeadas. A Leitura Contínua inclui uma prática sem apoio com rascunho temporário, não uma prova automática de domínio. A revisão filológica independente, licenças e teste Android continuam necessários.
+
+## 18. GR201 · 1.4 — aoristo em validação
+
+Lição nova com oito blocos, **1 Jo 4:8–11** como leitura guiada e apoio de **Mc 1:17–21**. Apresenta as seis pessoas do aoristo ativo de λύω, confronta aumento e terminações com o imperfeito e mostra que nem o aumento nem σ isolados decidem a análise. Usa ἠγάπησεν e ἀπέστειλεν em contexto e contrasta ἀπέσταλκεν (perfeito) sem antecipar um estudo completo dos outros padrões. A forma aorista não implica por si só duração instantânea, acontecimento único ou uma conclusão teológica. A lição tem 12 lemas, 10 análises, 16 perguntas, remediação para as quatro competências e exercícios de tradução/explicação. Citações e códigos do corpus são testados; não equivalem a revisão filológica ou pedagógica independente, ainda pendente. A análise do segundo aoristo, outras vozes e o perfeito prosseguirão noutras lições. Não houve compilação de APK nesta etapa.
+
+## 19. GR201 · 1.5 — segundo aoristo em validação
+
+A lição apresenta o **segundo aoristo ativo temático** de λαμβάνω, com o contraste λαμβαν-/λαβ- e a ambiguidade de ἔλαβον (1.ª singular ou 3.ª plural). Em **Jo 1:9–12**, ὅσοι determina a 3.ª plural; em Mc 1:16 observa-se εἶδεν de ὁράω. Contrasta ἔλαβον com ἐλάμβανον e com o primeiro aoristo de λύω; os nomes primeiro/segundo não estabelecem cronologia ou duração. Em ἦλθεν de ἔρχομαι, a forma aorista é ativa; ἐγένετο de γίνομαι é médio. ἔγνω e ἔδωκεν não são apresentados como exemplos do paradigma temático; ἦλθαν ilustra finais variantes. São oito blocos, 12 lemas, 10 análises, exercícios, 16 perguntas e remediação em quatro competências. O teste verifica citações, contexto, morfologia, progressão, gates e ligação do leitor; 1.5 e as restantes lições GR201 permanecem em validação, sem revisão especializada independente. Não foi criado APK.
+
+## 20. GR201 · 1.6 — presente médio-passivo em validação
+
+A lição introduz o paradigma do presente médio-passivo de λύω, incluindo a variante λύει de 2.ª singular e a sua homografia com o ativo de 3.ª singular. Em **Mc 2:3–8**, ἔρχονται tem forma média com tradução contextual «vêm»; ἀφίενταί, do verbo de formação própria ἀφίημι, é passivo no contexto com αἱ ἁμαρτίαι como sujeito, sem agente expresso na oração. Identifica-se διαλογίζεσθε em 2:8; contrasta-se ἦλθεν ativo com o presente de ἔρχομαι. A forma partilhada não determina por si a interpretação e a média não implica sempre reflexividade. A lição possui oito blocos, 12 lemas, 10 análises, 16 perguntas e remediação em quatro competências. Os exemplos, etiquetas do corpus, progressão, gates, exercícios e ligação à Leitura Contínua são verificados tecnicamente; a revisão filológica e pedagógica independente continua pendente. Não houve compilação de APK.
+
+## 21. GR201 · 1.7 — imperfeito médio-passivo em validação
+
+Lição com oito blocos sobre o paradigma temático de λύω e o contraste com o presente médio-passivo. Em **Mc 1:35–38**, προσηύχετο é imperfeito médio de προσεύχομαι, «orava»; ἐξῆλθεν e ἀπῆλθεν são aoristos ativos. A forma média não implica reflexividade e a oposição verbal não fornece uma duração exata. A leitura também observa εὗρον e λέγουσιν em 1:37 e compara ἐξεπλήσσοντο, imperfeito passivo em 1:22. Inclui 12 lemas, 10 análises, 16 perguntas e remediação em quatro competências; sete glossas portuguesas foram adicionadas para a passagem. Citações, etiquetas, progressão e avaliação têm verificação técnica. A lição permanece **em validação**, sujeita a revisão filológica e pedagógica independente; não é um tratamento exaustivo da voz. Não houve compilação de APK.
+
+### Regressão de navegação móvel
+
+O teste `npm run test:mobile-nav` usa `playwright-core` e Chromium local. Execute primeiro `npm run build` e `npm run preview`; defina `CHROMIUM_PATH` para o executável do Chromium/Chrome (opcionalmente `E2E_BASE_URL` para outro servidor). Emula toques em larguras de 320, 360, 390 e 430 px, verifica os cinco destinos, a aba ativa, ausência de overflow horizontal e saída da Academia após rolar a página; também verifica o rodapé nos oito blocos de GR201 · 1.7, 1.8 e 1.9 a 320 e 390 px. A verificação em dispositivo Android físico continua pendente.
+
+## 22. GR201 · 1.8 — aoristo passivo em validação
+
+Introdução ao paradigma de λύω em **-θη-**, com seis pessoas e contraste com o segundo aoristo ativo e o imperfeito médio-passivo. A leitura guiada acompanha **Mc 1:9–13**: ἐβαπτίσθη tem Jesus como sujeito e ὑπὸ Ἰωάννου indica João como agente. Em **Mc 4:41**, ἐφοβήθησαν é uma forma etiquetada passiva com sentido «temeram»; a etiqueta morfológica não impõe automaticamente um passivo português. O aoristo passivo ἠνοίγησαν em Mc 7:35 exemplifica uma forma sem θη. O aoristo não prova duração instantânea. Inclui oito blocos, 12 lemas, 10 análises, 16 questões e remediação em quatro competências; acrescentam-se duas glossas portuguesas à passagem. Citações, códigos, progressão e gates são verificados tecnicamente, mas a lição continua sujeita a revisão filológica e pedagógica independente. Não foi gerado APK.
+
+## 23. GR201 · 1.9 — primeiro aoristo médio em validação
+
+A lição apresenta o paradigma de λύω e lê **Jo 15:14–17**, com atenção ao contraste em 15:16 entre ἐξελέξασθε (2.ª plural: «escolhestes») e ἐξελεξάμην (1.ª singular: «escolhi»), e aos respetivos sujeitos e objetos. A forma média não exige tradução reflexiva; o modo subjuntivo de αἰτήσητε é reconhecido, mas fica para estudo posterior. Compara ainda προσηύξατο (Mc 14:39) e προσηύχετο (Mc 1:35), e revê o aoristo passivo. Inclui oito blocos, 12 entradas lexicais frequentes, pré-estudo dos lemas raros do trecho, 10 análises, 16 perguntas e remediação em quatro competências. Acrescentou-se a glossa portuguesa de ἐντέλλομαι. Citações, códigos, progressão e exercícios foram sujeitos a verificação técnica; a lição continua em validação e não substitui revisão filológica e pedagógica independente. Não foi gerado APK.

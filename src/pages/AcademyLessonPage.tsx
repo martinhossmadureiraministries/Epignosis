@@ -178,7 +178,7 @@ function AcademyLessonRunner({
           <div className="flex items-center gap-3">
             <div className="flex flex-col items-end gap-1">
               {lesson.status === 'model_for_review' && <Pill tone="gold">Lição-modelo · em validação</Pill>}
-              <Pill tone="neutral">{settings.pronunciation === 'erasmian' ? 'Voz Erasmiana offline' : 'Koiné séc. I'}</Pill>
+              <Pill tone="neutral">{settings.pronunciation === 'erasmian' ? 'Voz B1 · experimental' : 'Koiné séc. I'}</Pill>
             </div>
             <ProgressRing value={progressPct} size={54} stroke={5} tone={record.completed ? 'success' : 'gold'}>
               <span className="text-[11px] font-bold">{progressPct}%</span>
@@ -186,6 +186,13 @@ function AcademyLessonRunner({
           </div>
         }
       />
+
+      {settings.pronunciation === 'erasmian' && (
+        <p className="rounded-xl border border-line bg-card-alt/40 px-3 py-2 text-xs leading-relaxed text-muted">
+          Áudio B1 experimental: θ, φ e χ soam como /θ/, /f/ e /x/, em vez das aspiradas /tʰ/, /pʰ/ e /kʰ/ ensinadas nesta trilha.{' '}
+          <Link to="/definicoes" className="font-semibold underline">Ver diagnóstico de voz</Link>.
+        </p>
+      )}
 
       {/* Trilho dos 8 blocos obrigatórios */}
       <nav aria-label="Blocos da lição" className="-mx-1 px-1 overflow-x-auto pb-1">

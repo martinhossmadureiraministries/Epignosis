@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'Versão (ex.: 1.0.0) — usado apenas em execução manual sem tag'
+        description: 'Versão opcional — deve coincidir com package.json'
         required: false
-        default: '1.0.0'
+        default: ''
 
 permissions:
   contents: write
@@ -65,11 +65,19 @@ jobs:
 
       - name: Resolver versão da release
         id: ver
+        env:
+          VERSION_INPUT: ${{ inputs.version_name }}
         run: |
+          set -euo pipefail
+          PACKAGE_VERSION="$(node -p 'require("./package.json").version')"
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             VERSION="${GITHUB_REF_NAME#v}"
           else
-            VERSION="${{ inputs.version_name }}"
+            VERSION="${VERSION_INPUT:-$PACKAGE_VERSION}"
+          fi
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || [[ "$VERSION" != "$PACKAGE_VERSION" ]]; then
+            echo "::error::A versão solicitada deve coincidir com a versão semântica de package.json ($PACKAGE_VERSION)."
+            exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "APP_VERSION_NAME=$VERSION" >> "$GITHUB_ENV"
@@ -196,6 +204,8 @@ jobs:
           OUT="release-artifacts"
           mkdir -p "$OUT"
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          EXPECTED_CERT='76074CFE33FA50833D912BC63F09209E26D50B53B2472491D273A7BB4705AB3D'
+          export LC_ALL=C
 
           for ABI in arm64-v8a armeabi-v7a universal; do
             SRC="android/app/build/outputs/apk/release/app-${ABI}-release.apk"
@@ -209,7 +219,9 @@ jobs:
             fi
             DEST="$OUT/Epignosis-Koine-v${VERSION}-${ABI}.apk"
             cp "$SRC" "$DEST"
-            "$APKSIGNER" verify --verbose --print-certs "$DEST"
+            CERT_OUTPUT="$("$APKSIGNER" verify --verbose --print-certs "$DEST")"
+            printf '%s\n' "$CERT_OUTPUT"
+            printf '%s\n' "$CERT_OUTPUT" | bash scripts/verify-android-certificate.sh apk "$EXPECTED_CERT"
           done
 
           AAB_SRC="android/app/build/outputs/bundle/release/app-release.aab"
@@ -227,6 +239,9 @@ jobs:
             echo "::error::O AAB NÃO está assinado!"
             exit 1
           fi
+          AAB_CERT_OUTPUT="$(keytool -printcert -jarfile "$AAB_DEST" 2>&1)"
+          printf '%s\n' "$AAB_CERT_OUTPUT"
+          printf '%s\n' "$AAB_CERT_OUTPUT" | bash scripts/verify-android-certificate.sh aab "$EXPECTED_CERT"
           echo "✓ AAB assinado verificado."
 
           (cd "$OUT" && sha256sum *.apk *.aab > SHA256SUMS.txt)
@@ -259,7 +274,7 @@ jobs:
             - **`Epignosis-Koine-v${{ steps.ver.outputs.version }}-app-bundle.aab`** — Android App Bundle para distribuição em loja / Play App Signing.
             - **`SHA256SUMS.txt`** — verificação de integridade: `sha256sum -c SHA256SUMS.txt`.
 
-            Requer **Android 7.0+ (API 24)**. 100% offline após instalação. Antes de atualizar por sideload de uma build não oficial, exporte um backup em **Perfil → Definições → Exportar backup**.
+            Requer **Android 7.0+ (API 24)**. As funções locais funcionam offline; o leitor de gravações humanas requer internet e liga-se ao servidor de Eddy Lanz. Antes de atualizar por sideload de uma build não oficial, exporte um backup em **Perfil → Definições → Exportar backup**.
           files: |
             release-artifacts/*.apk
             release-artifacts/*.aab

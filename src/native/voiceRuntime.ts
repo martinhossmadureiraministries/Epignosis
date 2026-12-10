@@ -11,6 +11,7 @@ export interface VoiceRuntimeSnapshot {
   noticeReason: string;
   noticeError: string | null;
   lastEngine: 'native' | 'web' | 'synth' | null;
+  lastOfflineVoice: 'espeak-b1' | 'formant' | null;
   lastSystem: 'erasmian' | 'koine';
   lastInstaller: VoiceInstallResult | null;
   recheckSeq: number;
@@ -28,6 +29,7 @@ let state: VoiceRuntimeSnapshot = {
   noticeReason: '',
   noticeError: null,
   lastEngine: null,
+  lastOfflineVoice: null,
   lastSystem: 'erasmian',
   lastInstaller: null,
   recheckSeq: 0,

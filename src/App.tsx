@@ -47,6 +47,7 @@ const AcademyPage = lazy(() => import('./pages/AcademyPage'));
 const AcademyLessonPage = lazy(() => import('./pages/AcademyLessonPage'));
 const ContinuousReadingPage = lazy(() => import('./pages/ContinuousReadingPage'));
 const TrainingPage = lazy(() => import('./pages/TrainingPage'));
+const DeclensionPage = lazy(() => import('./pages/DeclensionPage'));
 const WorkbenchPage = lazy(() => import('./pages/WorkbenchPage'));
 
 /** Shell v1.4 em 5 áreas; ferramentas anteriores continuam ativas sob Treino / atalhos secundários. */
@@ -101,7 +102,7 @@ function AppShell() {
     }),
     [],
   );
-  useNativeAppShell(shellNav, resolvedDark);
+  useNativeAppShell(shellNav, resolvedDark, settings.wordReminderEnabled, settings.wordReminderTime);
 
   const inFocusFlow =
     location.pathname.startsWith('/curso/') ||
@@ -233,7 +234,7 @@ function AppShell() {
         <header className="md:hidden sticky top-0 z-30 bg-header text-parchment border-b border-white/10 pt-[env(safe-area-inset-top)]">
           <div className="px-3.5 h-16 flex items-center justify-between gap-2">
             <BrandMark size={34} />
-            <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5">
               <span
                 title="Sequência de dias"
                 className="h-9 inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 text-xs font-bold text-gold-light tabular-nums"
@@ -291,6 +292,7 @@ function AppShell() {
               <Route path="/academia/:licaoId/:bloco?" element={<AcademyLessonPage />} />
               <Route path="/leitura" element={<ContinuousReadingPage />} />
               <Route path="/treino" element={<TrainingPage />} />
+              <Route path="/treino/declinacoes" element={<DeclensionPage />} />
               <Route path="/bancada/:aba?" element={<WorkbenchPage />} />
               <Route path="/licoes" element={<CourseView />} />
               <Route path="/curso/:nivelId/:moduloId/:licaoId/:passo?" element={<LessonPlayerPage />} />

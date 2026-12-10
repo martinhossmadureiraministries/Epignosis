@@ -68,13 +68,28 @@ dados morfológicos, traduções, fontes tipográficas, imagens e bibliotecas di
 
 ## 4. Identidade Visual e Multimédia
 
+- **Gravações online do Novo Testamento:** leitura por Eddy Lanz, disponível em
+  https://www.lanz.li/index.php/9-overview-article/13-sbl-greek-new-testament-audio-mp3-files.
+  O responsável do projeto informou ter autorização para integrar estas gravações; os termos específicos
+  não foram fornecidos para verificação. Os ficheiros são servidos pelo sítio externo, não incluídos no APK.
+  Consultar `docs/AUDIO_HUMANO_PILOTO.md` para limitações, privacidade e verificações antes da publicação.
 - **Logótipo "EK" (pergaminho, monograma dourado e chama) e mockup de referência mobile:**
   fornecidos pelo autor/ministério para uso exclusivo do projeto *Epignósis Koiné*. Todos os ícones
   adaptativos, splash screens e recortes foram gerados a partir deste original via `scripts/build-brand-assets.mjs`.
 - **Fotografia de manuscrito grego (`koine-manuscript-hero.webp`):**
   imagem gerada por IA durante o desenvolvimento do protótipo; otimizada localmente para WebP.
-- **Áudio fonético v1.0.0:** vozes sintetizadas pelo motor nativo do dispositivo (Android TTS / Web Speech)
-  através de `@capacitor-community/text-to-speech`; nenhum ficheiro de áudio de terceiros é empacotado.
+- **Áudio de pronúncia experimental B1:** utiliza `espeak-ng` 1.0.2 (motor eSpeak NG 1.52-dev compilado
+  para WebAssembly por Ian Armour), licenciado sob **GPL-3.0-or-later**. Código e projeto do pacote:
+  https://github.com/ianmarmour/espeak-ng.js; projeto eSpeak NG: https://github.com/espeak-ng/espeak-ng;
+  distribuição exata: https://registry.npmjs.org/espeak-ng/-/espeak-ng-1.0.2.tgz. A app aplica um filtro
+  de suavização próprio e inclui o motor WASM no bundle. A licença Apache 2.0 do código próprio é compatível
+  com GPLv3, mas a distribuição do conjunto ligado ao eSpeak deve cumprir as condições GPL aplicáveis;
+  não se deve apresentar o conjunto simplesmente como sendo apenas Apache 2.0. **Antes de publicar um APK**,
+  confirmar a disponibilização do código-fonte correspondente ao WASM exato e dos respetivos scripts de
+  compilação, avisos e demais obrigações aplicáveis; a origem exata do código C usado no binário npm ainda
+  não foi confirmada. Consulte `docs/VOICE_B1.md`.
+- **Motor de reserva:** o sintetizador próprio anterior mantém-se para falhas do eSpeak e Koiné offline;
+  o TTS do dispositivo continua opcional para comparação em grego moderno.
 
 ## 5. Fontes Tipográficas (SIL Open Font License 1.1)
 

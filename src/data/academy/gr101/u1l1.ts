@@ -76,7 +76,7 @@ export const GR101_U1_L1: AcademyLesson = {
               ['Nasais / líquidas / sibilante', 'μ [m], λ [l]', 'ν [n], ρ [r], σ/ς [s]', 'γ nasal [ŋ]', 'ρ vibrante simples/tap; σ [z] suave antes de sonora em muitas tradições, [s] é sempre aceite.'],
               ['Grafemas duplos', 'ψ = π+σ [ps]', 'ζ = [zd] / [dz]', 'ξ = κ+σ [ks]', 'Contam como encontro consonantal para sílaba e acento; ξ/ψ fecham sílaba com consoante dupla.'],
             ],
-            note: 'A app toca por defeito a Erasmiana académica; ao mudar para Koiné Reconstruída (séc. I) ouve β/γ/δ fricativas e φ/θ/χ → f/θ/x, além do iotacismo. Compare os dois sistemas sem misturá-los na mesma palavra.',
+            note: 'A tabela apresenta a convenção Erasmiana ensinada nesta trilha. A voz B1 experimental não a reproduz integralmente: lê θ/φ/χ como [θ/f/x], não como as aspiradas acima. O modo Koiné tem regras próprias; consulte o diagnóstico de voz e não tome o áudio B1 como referência final dessas consoantes.',
           },
           examples: [
             { greek: 'λόγος', sourceKind: 'nt', ref: 'Jo 1:1a', strongs: 'G3056', morphCode: 'N-NSM', focus: 'λ ό γ ο ς', note: 'Todas as consoantes simples em ação; repare no ς final.' },

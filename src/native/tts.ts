@@ -2,6 +2,8 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import type { PronunciationSystem } from '../lib/greekPhonetics';
 import { planGreekSpeech, type NativeGreekStatus } from '../lib/voicePlan';
 import { speakOfflineGreek, stopOfflineGreek, unlockOfflineAudio } from './offlineGreekVoice';
+import { speakEspeakVoice, stopEspeakVoice } from './espeakVoice';
+import { stopRecording } from './audioFocus';
 import { isNativeApp } from './platform';
 import { readLocalPreferencesSync } from './preferences';
 import {
@@ -106,22 +108,47 @@ function speakWeb(text: string, lang: string, rate: number): boolean {
   return true;
 }
 
+async function playOffline(text: string, system: PronunciationSystem, rate: number): Promise<{ completed: boolean; espeakError?: string }> {
+  if (system === 'erasmian') {
+    const result = await speakEspeakVoice(text, rate);
+    if (result.kind === 'completed') {
+      patchVoiceRuntime({ lastOfflineVoice: 'espeak-b1' });
+      return { completed: true };
+    }
+    if (result.kind === 'cancelled') return { completed: false };
+    publishVoiceError(`ESPEAK_B1: ${result.message}`);
+    const completed = await speakOfflineGreek(text, system, rate);
+    if (completed) patchVoiceRuntime({ lastOfflineVoice: 'formant' });
+    return { completed, espeakError: result.message };
+  }
+  const completed = await speakOfflineGreek(text, system, rate);
+  if (completed) patchVoiceRuntime({ lastOfflineVoice: 'formant' });
+  return { completed };
+}
+
 /**
  * Serviço de voz sem falhas silenciosas (v1.3.1):
- * - Erasmiana académica: Camada A offline da app (G2P politónico + sintetizador), nunca el-GR moderno;
+ * - Erasmiana: eSpeak NG B1 offline experimental, com voz anterior como reserva; nunca el-GR moderno;
  * - Koiné / comparação nativa: Camada B (EpignosisVoice) após onInit + setLanguage + voz local;
  *   qualquer falha toca imediatamente a Camada A E publica aviso visível + código de erro.
  */
 export const ttsAdapter = {
   async speak(options: TtsSpeakOptions): Promise<'native' | 'web' | 'synth'> {
     const mySeq = ++speakSeq;
+    stopRecording();
+    stopEspeakVoice();
+    stopOfflineGreek();
+    if (activeUtterance && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      activeUtterance = null;
+    }
     // Desbloqueio síncrono dentro do gesto do utilizador antes de qualquer await nativo
     unlockOfflineAudio();
     const text = options.text.trim();
     const lang = options.lang ?? 'el-GR';
     const rate = options.rate ?? (lang.startsWith('el') ? 0.95 : 0.88);
     const system = currentSystem(options.system ?? options.fallbackSystem);
-    patchVoiceRuntime({ lastSystem: system });
+    patchVoiceRuntime({ lastSystem: system, lastOfflineVoice: null });
     if (!text) return 'synth';
 
     if (!lang.startsWith('el')) {
@@ -174,10 +201,17 @@ export const ttsAdapter = {
           patchVoiceRuntime({ nativeStatus });
           plan = planGreekSpeech({ system, preferNative: true, nativeStatus });
           void stopNativeGreek();
-          await speakOfflineGreek(text, system, rate);
+          const fallback = await playOffline(text, system, rate);
           if (mySeq === speakSeq) {
-            patchVoiceRuntime({ lastEngine: 'synth' });
-            publishVoiceNotice(plan.notice ?? 'native_error', plan.reason, raw);
+            patchVoiceRuntime({ lastEngine: fallback.completed ? 'synth' : null });
+            if (!fallback.completed) {
+              publishVoiceError('WEB_AUDIO_UNAVAILABLE');
+              publishVoiceNotice('audio_unavailable', 'Nenhuma voz offline conseguiu reproduzir áudio.');
+            } else if (fallback.espeakError) {
+              publishVoiceNotice('offline_error', 'A voz eSpeak falhou; foi usada a voz de reserva.', fallback.espeakError);
+            } else {
+              publishVoiceNotice(plan.notice ?? 'native_error', plan.reason, raw);
+            }
           }
           return 'synth';
         }
@@ -189,20 +223,27 @@ export const ttsAdapter = {
     }
 
     await stopNativeGreek();
-    const completed = await speakOfflineGreek(text, system, rate);
     if (mySeq !== speakSeq) return 'synth';
-    patchVoiceRuntime({ lastEngine: 'synth' });
-    if (plan.notice) {
-      publishVoiceNotice(plan.notice, plan.reason);
-    } else if (!completed) {
+    const result = await playOffline(text, system, rate);
+    if (mySeq !== speakSeq) return 'synth';
+    patchVoiceRuntime({ lastEngine: result.completed ? 'synth' : null });
+    if (!result.completed) {
       publishVoiceError('WEB_AUDIO_UNAVAILABLE');
-      publishVoiceNotice('native_error', 'O leitor de áudio do WebView não respondeu. Toque novamente ou reinicie a app.');
+      publishVoiceNotice('audio_unavailable', 'O leitor de áudio não respondeu. Toque novamente ou reinicie a app.');
+    } else if (result.espeakError) {
+      publishVoiceNotice('offline_error', 'A voz eSpeak falhou; foi usada a voz de reserva.', result.espeakError);
+    } else if (plan.notice) {
+      publishVoiceNotice(plan.notice, plan.reason);
+    } else {
+      clearVoiceNotice();
     }
     return 'synth';
   },
 
   async stop(): Promise<void> {
     speakSeq++;
+    stopRecording();
+    stopEspeakVoice();
     stopOfflineGreek();
     await stopNativeGreek();
     if (isNativeApp()) {

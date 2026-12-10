@@ -473,11 +473,11 @@ export function GuidedReadingBlockView({
   return (
     <div className="space-y-4">
       <Callout title="Leitura guiada · sem teto de 15 versículos" icon={ScrollText}>
-        Os versículos são lidos sob procura do corpus completo (SQLite no APK). Aqui entra também <strong>1 Jo 1:5</strong>, fora da antiga lista fechada de 15 textos.
+        Os versículos desta lição são carregados sob procura do corpus local, com apoio de leitura e análise.
       </Callout>
 
       {error && <p role="alert" className="text-xs font-semibold text-danger">{error}</p>}
-      {!verses && !error && <p role="status" className="py-8 text-center text-sm text-muted">A abrir Jo 1:1–4 e 1 Jo 1:5 do corpus local…</p>}
+      {!verses && !error && <p role="status" className="py-8 text-center text-sm text-muted">A abrir os versículos da lição no corpus local…</p>}
 
       {verses && (
         <>
@@ -682,7 +682,7 @@ export function AssessmentBlockView({
           <Card key={item.id} className="p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-muted">Questão {idx + 1}/{b.items.length}</span>
-              <Pill tone="neutral">{COMPETENCY_MAP.get(item.competencyId)?.title ?? item.competencyId}</Pill>
+              <Pill tone="neutral" className="max-w-full break-words !whitespace-normal">{COMPETENCY_MAP.get(item.competencyId)?.title ?? item.competencyId}</Pill>
             </div>
             {item.greekPrompt && <p lang="grc" className="font-greek text-xl font-bold text-burgundy dark:text-gold">{item.greekPrompt}</p>}
             <p className="text-sm font-semibold text-fg"><GreekRichText text={item.promptPt} /></p>

@@ -215,7 +215,7 @@ export interface GuidedObservationTask {
 }
 
 export interface AcademyGuidedReadingBlock {
-  track: '1jn' | 'mark' | 'pauline' | 'periods';
+  track: '1jn' | 'john' | 'mark' | 'pauline' | 'periods';
   title: string;
   /** Carregados sob procura do repositório (SQLite no APK) — sem lista fechada de 15 versículos. */
   verseIds: string[];

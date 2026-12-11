@@ -1,0 +1,10 @@
+# Instalação com hashes verificados para Linux x86_64 CPython 3.12.
+# Código Python é usado só na geração; dados continuam sujeitos às suas próprias licenças.
+greek-inflexion-eee==3.2.1 \
+    --hash=sha256:cb0007cfb59c994cf144962c6ac14a896dba7466411e27fbde9f9507dd852384
+greek-accentuation==1.2.0 \
+    --hash=sha256:d778afe55c64253938710715b5f0d648ec3361deaef136648d616d671989f841
+inflexion==0.8.0 \
+    --hash=sha256:90fefbc52d990d2c2a32b2b8e02ff31c4c0c98b471b207feadd40098980a508d
+PyYAML==6.0.4 \
+    --hash=sha256:93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0

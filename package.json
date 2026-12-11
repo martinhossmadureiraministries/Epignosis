@@ -18,6 +18,7 @@
     "verify": "npm run typecheck && npm run lint && npm run corpus:build && npm test && npm run build",
     "corpus:import": "NODE_NO_WARNINGS=1 tsx scripts/import-morphgnt-full.mts",
     "corpus:build": "NODE_NO_WARNINGS=1 tsx scripts/build-corpus-db.mts",
+    "verb:audit": "NODE_OPTIONS=\"--import=./scripts/register-test-assets.mjs\" tsx scripts/audit-verb-pilot.mts",
     "assets:generate": "capacitor-assets generate --android --iconBackgroundColor \"#06142E\" --iconBackgroundColorDark \"#06142E\" --splashBackgroundColor \"#06142E\" --splashBackgroundColorDark \"#06142E\"",
     "native:icons": "node scripts/build-native-icons.mjs",
     "signing:setup": "node scripts/setup-android-signing.mjs setup",

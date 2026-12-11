@@ -1,8 +1,12 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { ArrowLeft, BookOpen, Search } from 'lucide-react';
 import { Card, PageHeader, Pill } from '../components/ui/primitives';
+import { AgreementWorkshop } from '../components/declension/AgreementWorkshop';
+import { NounFamilyGuide } from '../components/declension/NounFamilyGuide';
 import { getBookByOrder } from '../data/ntBooks';
+import { getAcademyLessonById } from '../data/academy';
+import { getNominalPractice, parseLessonReturn } from '../lib/academy/practiceIntegration';
 import { CASE_LABEL, CASE_ORDER, DECLENSION_MODELS, collectAttestedForms, findLemmaMatches, gradeDeclension, type CompactVerse, type LexiconIndex } from '../lib/declension';
 
 type CorpusData = { verses: CompactVerse[]; lexicon: LexiconIndex };
@@ -18,8 +22,7 @@ const button = 'min-h-11 rounded-xl bg-burgundy px-4 py-2 text-sm font-bold text
 const secondary = 'min-h-11 rounded-xl border border-line bg-card px-4 py-2 text-sm font-bold text-fg hover:border-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold';
 const field = 'min-h-11 w-full min-w-0 rounded-xl border border-line bg-card px-3 py-2 text-fg focus-visible:outline-2 focus-visible:outline-gold';
 
-function ModelTrainer() {
-  const [modelId, setModelId] = useState(DECLENSION_MODELS[0]!.id);
+function ModelTrainer({ modelId, onModelChange }: { modelId: string; onModelChange: (id: string) => void }) {
   const [step, setStep] = useState(0);
   const [answer, setAnswer] = useState('');
   const [grade, setGrade] = useState<ReturnType<typeof gradeDeclension> | null>(null);
@@ -31,10 +34,10 @@ function ModelTrainer() {
   const reset = () => { setStep(0); setAnswer(''); setGrade(null); setShowTable(false); };
   return (
     <Card className="p-4 sm:p-5 space-y-4">
-      <div><h2 className="font-display text-2xl font-bold">1 · Treinar modelos</h2>
+      <div><h2 className="font-display text-2xl font-bold">2 · Treinar modelos</h2>
         <p className="text-sm text-muted mt-1">Pratique dez células de um modelo; depois compare com o texto. Os paradigmas são didáticos, não necessariamente atestados no NT.</p></div>
       <label className="block text-sm font-bold" htmlFor="decl-model">Escolha o modelo</label>
-      <select id="decl-model" className={field} value={modelId} onChange={(e) => { setModelId(e.target.value); reset(); }}>
+      <select id="decl-model" className={field} value={modelId} onChange={(e) => { onModelChange(e.target.value); reset(); }}>
         {DECLENSION_MODELS.map((item) => <option key={item.id} value={item.id}>{item.title} — {item.description}</option>)}
       </select>
       <p className="text-sm text-muted">{model.clue} <Link className="font-bold text-burgundy dark:text-gold underline" to={`/academia/${model.lesson}`}>Estudar na Academia</Link></p>
@@ -57,9 +60,9 @@ function ModelTrainer() {
   );
 }
 
-function CorpusLookup() {
+function CorpusLookup({ initialQuery }: { initialQuery: string }) {
   const [data, setData] = useState<CorpusData | null>(null);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [submitted, setSubmitted] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -74,7 +77,7 @@ function CorpusLookup() {
     finally { setLoading(false); }
   };
   return <Card className="p-4 sm:p-5 space-y-4">
-    <div><h2 className="font-display text-2xl font-bold">2 · Consultar o NT</h2><p className="text-sm text-muted mt-1">Pesquise um lema grego, uma forma exata ou um número Strong (por exemplo λόγος, λόγου ou G3056). A pesquisa ignora acentos e espíritos; escolha a entrada quando houver ambiguidade.</p></div>
+    <div><h2 className="font-display text-2xl font-bold">4 · Consultar o NT</h2><p className="text-sm text-muted mt-1">Pesquise um lema grego, uma forma exata ou um número Strong (por exemplo λόγος, λόγου ou G3056). A pesquisa ignora acentos e espíritos; escolha a entrada quando houver ambiguidade.</p></div>
     <form onSubmit={(e) => { e.preventDefault(); void search(); }} className="space-y-2"><label htmlFor="decl-search" className="text-sm font-bold block">Lema, forma ou Strong</label><div className="flex flex-wrap gap-2"><input id="decl-search" className={`${field} flex-1`} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="λόγος · λόγου · G3056" autoCapitalize="none" /><button className={`${button} inline-flex gap-2 items-center`} disabled={loading}><Search className="w-4 h-4" />{loading ? 'A carregar…' : 'Pesquisar'}</button></div></form>
     {error && <p role="alert">Não foi possível carregar o corpus. Tente novamente.</p>}
     {submitted && !loading && <div aria-live="polite" className="space-y-2"><p className="text-sm font-bold">{results.length} {results.length === 1 ? 'entrada encontrada' : 'entradas encontradas'} para «{submitted}»</p>
@@ -93,9 +96,28 @@ function CorpusLookup() {
 }
 
 export default function DeclensionPage() {
+  const [params] = useSearchParams();
+  const requestedModel = DECLENSION_MODELS.find((model) => model.id === params.get('modelo'))?.id;
+  const [modelId, setModelId] = useState(requestedModel ?? DECLENSION_MODELS[0]!.id);
+  const returnTarget = parseLessonReturn(params.get('retomar'));
+  const returnLesson = returnTarget && getAcademyLessonById(returnTarget.lessonId);
+  const validReturn = returnTarget && returnLesson && getNominalPractice(returnLesson, returnTarget.block) ? returnTarget : null;
+  const focus = params.get('foco');
+  useEffect(() => {
+    if (focus === 'modelo' || focus === 'concordancia') {
+      document.getElementById(focus === 'modelo' ? 'decl-model' : 'agreement-model-title')?.scrollIntoView({ block: 'start' });
+    }
+  }, [focus]);
+  const linkedStrong = /^G[1-9]\d{0,4}$/i.test(params.get('strongs') ?? '') ? params.get('strongs')!.toUpperCase() : '';
+  const chooseModel = (id: string) => {
+    setModelId(id);
+    window.setTimeout(() => { document.getElementById('decl-model')?.focus(); }, 0);
+  };
   return <div className="space-y-5 min-w-0"><Link className="inline-flex items-center gap-1 text-sm font-bold text-burgundy dark:text-gold min-h-10" to="/treino"><ArrowLeft className="w-4 h-4" /> Voltar ao treino</Link>
     <PageHeader eyebrow="Morfologia · prática e evidência" title="Oficina de Declinações" subtitle="Aprenda padrões, teste a escrita e investigue o que está efetivamente registado no texto grego do Novo Testamento." right={<Pill tone="gold"><BookOpen className="w-3 h-3" /> Grego koiné</Pill>} />
     <Card className="p-4 text-sm space-y-2"><p className="font-bold">Um caminho para dominar as formas, sem adivinhações</p><p>Comece pelos modelos, pratique cada caso e número, e confira ocorrências em contexto. Uma mesma forma pode servir a várias funções. Para nomes novos, aprenda nominativo, genitivo e género; adjetivos, pronomes e particípios exigem paradigmas e análises próprios.</p><p className="text-muted">A consulta cobre apenas o NT incluído, não todas as palavras gregas. Não gera declinações completas de palavras desconhecidas. Não mede nem garante domínio completo.</p></Card>
-    <ModelTrainer /><CorpusLookup />
+    {validReturn && <div className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm"><Link className="inline-flex min-h-10 items-center font-bold underline text-burgundy dark:text-gold" to={`/academia/${validReturn.lessonId}/${validReturn.block}`}>← Voltar ao bloco da lição</Link><p className="text-muted">Esta prática é complementar e não altera a conclusão da lição.</p></div>}
+    {linkedStrong && <div className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm">Consulta de {linkedStrong} pré-preenchida. <button type="button" className="font-bold underline text-burgundy dark:text-gold" onClick={() => document.getElementById('decl-search')?.focus()}>Ir à pesquisa no NT</button> e toque em Pesquisar.</div>}
+    <NounFamilyGuide onChooseModel={chooseModel} /><ModelTrainer key={modelId} modelId={modelId} onModelChange={setModelId} /><AgreementWorkshop /><CorpusLookup key={linkedStrong} initialQuery={linkedStrong} />
   </div>;
 }

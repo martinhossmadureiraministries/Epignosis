@@ -17,10 +17,10 @@ try {
       assert.equal(await page.locator('nav[aria-label="Navegação principal"]:visible').getByRole('link', { name: 'Treino', exact: true }).getAttribute('aria-current'), 'page');
       await page.locator('#decl-model').selectOption('logos');
       await page.locator('#decl-answer').fill('λογος');
-      await page.getByRole('button', { name: 'Verificar' }).tap();
+      await page.getByRole('button', { name: 'Verificar', exact: true }).tap();
       await page.getByText(/A forma aproxima-se/).waitFor();
       await page.locator('#decl-answer').fill('λόγος');
-      await page.getByRole('button', { name: 'Verificar' }).tap();
+      await page.getByRole('button', { name: 'Verificar', exact: true }).tap();
       await page.getByText(/Correto!/).waitFor();
       await page.getByRole('button', { name: 'Próxima célula' }).tap();
       await page.getByText('Célula 2 de 10', { exact: false }).waitFor();

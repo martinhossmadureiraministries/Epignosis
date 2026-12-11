@@ -48,6 +48,10 @@ const AcademyLessonPage = lazy(() => import('./pages/AcademyLessonPage'));
 const ContinuousReadingPage = lazy(() => import('./pages/ContinuousReadingPage'));
 const TrainingPage = lazy(() => import('./pages/TrainingPage'));
 const DeclensionPage = lazy(() => import('./pages/DeclensionPage'));
+const VerbWorkshopPage = lazy(() => import('./pages/VerbWorkshopPage'));
+const VerbLearningPage = lazy(() => import('./pages/VerbLearningPage'));
+const StudyPathPage = lazy(() => import('./pages/StudyPathPage'));
+
 const WorkbenchPage = lazy(() => import('./pages/WorkbenchPage'));
 
 /** Shell v1.4 em 5 áreas; ferramentas anteriores continuam ativas sob Treino / atalhos secundários. */
@@ -293,6 +297,9 @@ function AppShell() {
               <Route path="/leitura" element={<ContinuousReadingPage />} />
               <Route path="/treino" element={<TrainingPage />} />
               <Route path="/treino/declinacoes" element={<DeclensionPage />} />
+              <Route path="/treino/verbos" element={<VerbWorkshopPage key={location.search} />} />
+              <Route path="/treino/verbos/temas" element={<VerbLearningPage key={location.search} />} />
+              <Route path="/treino/percurso" element={<StudyPathPage />} />
               <Route path="/bancada/:aba?" element={<WorkbenchPage />} />
               <Route path="/licoes" element={<CourseView />} />
               <Route path="/curso/:nivelId/:moduloId/:licaoId/:passo?" element={<LessonPlayerPage />} />

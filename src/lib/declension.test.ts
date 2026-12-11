@@ -7,7 +7,7 @@ const corpus = JSON.parse(readFileSync('src/data/generated/ntCompactCorpus.json'
 const lexicon = JSON.parse(readFileSync('src/data/generated/strongsIndex.json', 'utf8')) as LexiconIndex;
 
 test('modelos de declinação têm dez células, formas em NFC e alternância móvel explícita', () => {
-  assert.equal(DECLENSION_MODELS.length, 6);
+  assert.equal(DECLENSION_MODELS.length, 13);
   for (const model of DECLENSION_MODELS) for (const c of CASE_ORDER) for (const n of ['singular', 'plural'] as const) {
     assert.ok(model.cells[c][n].length >= 1, `${model.id} ${c} ${n}`);
     for (const form of model.cells[c][n]) assert.equal(form.normalize('NFC'), form);

@@ -1,0 +1,1736 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "engine": "greek-inflexion-eee",
+    "version": "3.2.1",
+    "lexicon": "morphgnt",
+    "status": "em_revisao",
+    "dataLicense": "CC-BY-SA-3.0",
+    "project": "https://github.com/EEE-project/greek-inflexion-eee",
+    "wheelSha256": "cb0007cfb59c994cf144962c6ac14a896dba7466411e27fbde9f9507dd852384"
+  },
+  "verbs": [
+    {
+      "strongs": "G3089",
+      "lemma": "λύω",
+      "paradigms": [
+        {
+          "group": "PAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "λύω",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "λύεις",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "λύει",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "λύομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "λύετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "λύουσι",
+                "origin": "generated"
+              },
+              {
+                "form": "λύουσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "IAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἔλυον",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἔλυες",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἔλυε",
+                "origin": "generated"
+              },
+              {
+                "form": "ἔλυεν",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐλύομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἐλύετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἔλυον",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "AAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἔλυσα",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἔλυσας",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἔλυσε",
+                "origin": "generated"
+              },
+              {
+                "form": "ἔλυσεν",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐλύσαμεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἐλύσατε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἔλυσαν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "PMI",
+          "cells": {
+            "1S": [
+              {
+                "form": "λύομαι",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "λύει",
+                "origin": "generated"
+              },
+              {
+                "form": "λύῃ",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "λύεται",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "λυόμεθα",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "λύεσθε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "λύονται",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "IMI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἐλυόμην",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἐλύου",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἐλύετο",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐλυόμεθα",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἐλύεσθε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἐλύοντο",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "API",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἐλύθην",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἐλύθης",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἐλύθη",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐλύθημεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἐλύθητε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἐλύθησαν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "AMI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἐλυσάμην",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἐλύσω",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἐλύσατο",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐλυσάμεθα",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἐλύσασθε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἐλύσαντο",
+                "origin": "generated"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "strongs": "G25",
+      "lemma": "ἀγαπάω",
+      "paradigms": [
+        {
+          "group": "PAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἀγαπῶ",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἀγαπᾷς",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἀγαπᾷ",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἀγαπῶμεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἀγαπᾶτε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἀγαπῶσι",
+                "origin": "generated"
+              },
+              {
+                "form": "ἀγαπῶσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "FAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἀγαπήσω",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἀγαπήσεις",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἀγαπήσει",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἀγαπήσομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἀγαπήσετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἀγαπήσουσι",
+                "origin": "generated"
+              },
+              {
+                "form": "ἀγαπήσουσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "AAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἠγάπησα",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἠγάπησας",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἠγάπησε",
+                "origin": "generated"
+              },
+              {
+                "form": "ἠγάπησεν",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἠγαπήσαμεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἠγαπήσατε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἠγάπησαν",
+                "origin": "generated"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "strongs": "G2983",
+      "lemma": "λαμβάνω",
+      "paradigms": [
+        {
+          "group": "PAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "λαμβάνω",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "λαμβάνεις",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "λαμβάνει",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "λαμβάνομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "λαμβάνετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "λαμβάνουσι",
+                "origin": "generated"
+              },
+              {
+                "form": "λαμβάνουσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "AAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἔλαβον",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἔλαβες",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἔλαβε",
+                "origin": "generated"
+              },
+              {
+                "form": "ἔλαβεν",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐλάβομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἐλάβετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἔλαβον",
+                "origin": "generated"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "strongs": "G1510",
+      "lemma": "εἰμί",
+      "paradigms": [
+        {
+          "group": "PAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "εἰμί",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "εἶ",
+                "origin": "override"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἐστί",
+                "origin": "override"
+              },
+              {
+                "form": "ἐστίν",
+                "origin": "override"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐσμέν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἐστέ",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "εἰσί",
+                "origin": "generated"
+              },
+              {
+                "form": "εἰσίν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "IAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἦ",
+                "origin": "generated"
+              },
+              {
+                "form": "ἦν",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἦς",
+                "origin": "generated"
+              },
+              {
+                "form": "ἦσθα",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἦν",
+                "origin": "override"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἦμεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἦτε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἦσαν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "FMI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἔσομαι",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἔσει",
+                "origin": "generated"
+              },
+              {
+                "form": "ἔσῃ",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἔσται",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐσόμεθα",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἔσεσθε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἔσονται",
+                "origin": "generated"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "strongs": "G2064",
+      "lemma": "ἔρχομαι",
+      "paradigms": [
+        {
+          "group": "PMI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἔρχομαι",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἔρχει",
+                "origin": "generated"
+              },
+              {
+                "form": "ἔρχῃ",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἔρχεται",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐρχόμεθα",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἔρχεσθε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἔρχονται",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "AAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἦλθα",
+                "origin": "generated"
+              },
+              {
+                "form": "ἦλθον",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἦλθας",
+                "origin": "generated"
+              },
+              {
+                "form": "ἦλθες",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἦλθε",
+                "origin": "generated"
+              },
+              {
+                "form": "ἦλθεν",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἤλθαμεν",
+                "origin": "generated"
+              },
+              {
+                "form": "ἤλθομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἤλθατε",
+                "origin": "generated"
+              },
+              {
+                "form": "ἤλθετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἦλθαν",
+                "origin": "generated"
+              },
+              {
+                "form": "ἦλθον",
+                "origin": "generated"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "strongs": "G2192",
+      "lemma": "ἔχω",
+      "paradigms": [
+        {
+          "group": "PAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἔχω",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἔχεις",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἔχει",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἔχομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἔχετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἔχουσι",
+                "origin": "generated"
+              },
+              {
+                "form": "ἔχουσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "IAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "εἶχον",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "εἶχες",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "εἶχε",
+                "origin": "generated"
+              },
+              {
+                "form": "εἶχεν",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "εἴχομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "εἴχετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "εἴχοσαν",
+                "origin": "generated"
+              },
+              {
+                "form": "εἶχον",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "FAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἕξω",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἕξεις",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἕξει",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἕξομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἕξετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἕξουσι",
+                "origin": "generated"
+              },
+              {
+                "form": "ἕξουσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "AAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἔσχον",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἔσχες",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἔσχε",
+                "origin": "generated"
+              },
+              {
+                "form": "ἔσχεν",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἔσχομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἔσχετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἔσχον",
+                "origin": "generated"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "strongs": "G4100",
+      "lemma": "πιστεύω",
+      "paradigms": [
+        {
+          "group": "PAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "πιστεύω",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "πιστεύεις",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "πιστεύει",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "πιστεύομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "πιστεύετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "πιστεύουσι",
+                "origin": "generated"
+              },
+              {
+                "form": "πιστεύουσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "FAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "πιστεύσω",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "πιστεύσεις",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "πιστεύσει",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "πιστεύσομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "πιστεύσετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "πιστεύσουσι",
+                "origin": "generated"
+              },
+              {
+                "form": "πιστεύσουσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "AAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἐπίστευσα",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἐπίστευσας",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἐπίστευσε",
+                "origin": "generated"
+              },
+              {
+                "form": "ἐπίστευσεν",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐπιστεύσαμεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἐπιστεύσατε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἐπίστευσαν",
+                "origin": "generated"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "strongs": "G3004",
+      "lemma": "λέγω",
+      "paradigms": [
+        {
+          "group": "PAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "λέγω",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "λέγεις",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "λέγει",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "λέγομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "λέγετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "λέγουσι",
+                "origin": "generated"
+              },
+              {
+                "form": "λέγουσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "IAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἔλεγον",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἔλεγες",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἔλεγε",
+                "origin": "generated"
+              },
+              {
+                "form": "ἔλεγεν",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐλέγομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἐλέγετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἔλεγον",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "FAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἐρῶ",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἐρεῖς",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἐρεῖ",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐροῦμεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἐρεῖτε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἐροῦσι",
+                "origin": "generated"
+              },
+              {
+                "form": "ἐροῦσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "AAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "εἶπα",
+                "origin": "generated"
+              },
+              {
+                "form": "εἶπον",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "εἶπας",
+                "origin": "generated"
+              },
+              {
+                "form": "εἶπες",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "εἶπε",
+                "origin": "generated"
+              },
+              {
+                "form": "εἶπεν",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "εἴπαμεν",
+                "origin": "generated"
+              },
+              {
+                "form": "εἴπομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "εἴπατε",
+                "origin": "generated"
+              },
+              {
+                "form": "εἴπετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "εἶπαν",
+                "origin": "generated"
+              },
+              {
+                "form": "εἶπον",
+                "origin": "generated"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "strongs": "G4160",
+      "lemma": "ποιέω",
+      "paradigms": [
+        {
+          "group": "PAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ποιῶ",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ποιεῖς",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ποιεῖ",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ποιοῦμεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ποιεῖτε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ποιοῦσι",
+                "origin": "generated"
+              },
+              {
+                "form": "ποιοῦσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "FAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ποιήσω",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ποιήσεις",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ποιήσει",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ποιήσομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ποιήσετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ποιήσουσι",
+                "origin": "generated"
+              },
+              {
+                "form": "ποιήσουσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "AAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἐποίησα",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἐποίησας",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἐποίησε",
+                "origin": "generated"
+              },
+              {
+                "form": "ἐποίησεν",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐποιήσαμεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἐποιήσατε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἐποίησαν",
+                "origin": "generated"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "strongs": "G3306",
+      "lemma": "μένω",
+      "paradigms": [
+        {
+          "group": "PAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "μένω",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "μένεις",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "μένει",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "μένομεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "μένετε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "μένουσι",
+                "origin": "generated"
+              },
+              {
+                "form": "μένουσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "FAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "μενῶ",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "μενεῖς",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "μενεῖ",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "μενοῦμεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "μενεῖτε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "μενοῦσι",
+                "origin": "generated"
+              },
+              {
+                "form": "μενοῦσιν",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "AAI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἔμεινα",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἔμεινας",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἔμεινε",
+                "origin": "generated"
+              },
+              {
+                "form": "ἔμεινεν",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐμείναμεν",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἐμείνατε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἔμειναν",
+                "origin": "generated"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "strongs": "G1096",
+      "lemma": "γίνομαι",
+      "paradigms": [
+        {
+          "group": "PMI",
+          "cells": {
+            "1S": [
+              {
+                "form": "γίνομαι",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "γίνει",
+                "origin": "generated"
+              },
+              {
+                "form": "γίνῃ",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "γίνεται",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "γινόμεθα",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "γίνεσθε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "γίνονται",
+                "origin": "generated"
+              }
+            ]
+          }
+        },
+        {
+          "group": "AMI",
+          "cells": {
+            "1S": [
+              {
+                "form": "ἐγενόμην",
+                "origin": "generated"
+              }
+            ],
+            "2S": [
+              {
+                "form": "ἐγένου",
+                "origin": "generated"
+              }
+            ],
+            "3S": [
+              {
+                "form": "ἐγένετο",
+                "origin": "generated"
+              }
+            ],
+            "1P": [
+              {
+                "form": "ἐγενόμεθα",
+                "origin": "generated"
+              }
+            ],
+            "2P": [
+              {
+                "form": "ἐγένεσθε",
+                "origin": "generated"
+              }
+            ],
+            "3P": [
+              {
+                "form": "ἐγένοντο",
+                "origin": "generated"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

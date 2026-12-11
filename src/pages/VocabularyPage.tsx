@@ -13,17 +13,18 @@ import {
 import { Card, PageHeader, Pill, PrimaryButton, ProgressBar, SecondaryButton, SegmentedControl, Sheet } from '../components/ui/primitives';
 import { useSettings } from '../contexts/SettingsContext';
 import type { LexiconEntry } from '../data/lexiconData';
+import { getAcademyLessonById } from '../data/academy';
 import { useProgress } from '../hooks/useProgress';
 import { stripGreekDiacritics } from '../lib/greekPhonetics';
 import {
   classifyFrequencyTier,
   getTierLabel,
-  isCardDue,
   previewNextIntervalDays,
   type FrequencyTier,
   type SrsCardState,
 } from '../lib/sm2';
 import { hapticsAdapter } from '../native/haptics';
+import { curatedBandForStrong, isStudyBand, selectReviewQueues, STUDY_BANDS } from '../lib/studyPath';
 import { ttsAdapter } from '../native/tts';
 
 type VocabTab = 'sm2' | 'lexico' | 'interlinear';
@@ -45,6 +46,15 @@ function formatPreview(days: number, quality: number): string {
 function SrsReviewPanel() {
   const { snapshot, repo } = useProgress();
   const { settings } = useSettings();
+  const [params] = useSearchParams();
+  const rawBand = params.get('faixa');
+  const band = isStudyBand(rawBand) ? rawBand : null;
+  const bandLabel = STUDY_BANDS.find((item) => item.id === band)?.title;
+  const lessonParam = params.get('licao');
+  const candidate = getAcademyLessonById(lessonParam ?? undefined);
+  const lesson = candidate?.id === lessonParam ? candidate : undefined;
+  const invalidFilter = Boolean((rawBand && !band) || (lessonParam && !lesson));
+  const allowedKeys = useMemo(() => invalidFilter ? new Set<string>() : lesson ? new Set(lesson.blocks.lexico.items.map((item) => item.strongs)) : undefined, [invalidFilter, lesson]);
   const [direction, setDirection] = useState<'gr-pt' | 'pt-gr'>('gr-pt');
   const [includeNew, setIncludeNew] = useState(true);
   const [queue, setQueue] = useState<string[] | null>(null);
@@ -53,23 +63,13 @@ function SrsReviewPanel() {
   const [sessionStats, setSessionStats] = useState({ done: 0, hits: 0, lapses: 0 });
   const [startXp, setStartXp] = useState(0);
 
-  const dueReviews = useMemo(
-    () =>
-      Object.values(snapshot.srsCards)
-        .filter((c) => Boolean(c.lastReviewed) && isCardDue(c))
-        .sort((a, b) => a.nextReview - b.nextReview),
-    [snapshot.srsCards],
-  );
-  const newEntries = useMemo(
-    () =>
-      snapshot.lexicon
-        .filter((e) => !snapshot.srsCards[e.strongs]?.lastReviewed)
-        .sort((a, b) => b.freqNT - a.freqNT),
-    [snapshot.lexicon, snapshot.srsCards],
+  const { dueReviews, newEntries } = useMemo(
+    () => selectReviewQueues(snapshot.lexicon, snapshot.srsCards, band, undefined, allowedKeys),
+    [snapshot.lexicon, snapshot.srsCards, band, allowedKeys],
   );
   const mastered = useMemo(
-    () => Object.values(snapshot.srsCards).filter((c) => c.repetitions >= 2 && c.interval >= 6).length,
-    [snapshot.srsCards],
+    () => Object.values(snapshot.srsCards).filter((c) => c.repetitions >= 2 && c.interval >= 6 && (!band || curatedBandForStrong(c.strongs) === band) && (!allowedKeys || allowedKeys.has(c.strongs))).length,
+    [snapshot.srsCards, band, allowedKeys],
   );
 
   const startSession = () => {
@@ -163,6 +163,7 @@ function SrsReviewPanel() {
           <Pill tone="burgundy">
             Cartão {Math.min(qIdx + 1, queue.length)}/{queue.length}
           </Pill>
+          {lesson && <Link to={`/academia/${lesson.id}/lexico`} className="min-h-9 text-xs font-semibold text-burgundy dark:text-gold underline inline-flex items-center">Voltar à lição</Link>}
           <button
             type="button"
             onClick={() => setQueue(null)}
@@ -259,6 +260,9 @@ function SrsReviewPanel() {
 
   return (
     <div className="space-y-5">
+      {invalidFilter && <p role="alert" className="rounded-xl border border-line p-3 text-sm">Filtro não reconhecido; nenhuma sessão será iniciada. <Link to="/vocabulario/sm2" className="font-bold underline">Abrir revisão geral</Link>.</p>}
+      {lesson && <p className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm">Léxico da lição <strong>{lesson.code}</strong>: só entram palavras desta lição que já tenham cartão. <Link to={`/academia/${lesson.id}/lexico`} className="font-bold underline text-burgundy dark:text-gold">Voltar à lição e adicionar os lemas</Link>.</p>}
+      {bandLabel && <p className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm">Sessão filtrada: <strong>{bandLabel}</strong> · apenas o vocabulário curado desta faixa. <Link to="/vocabulario/sm2" className="underline font-bold text-burgundy dark:text-gold">Remover filtro</Link></p>}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Card className="p-4">
           <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Devidos hoje</p>
@@ -271,9 +275,9 @@ function SrsReviewPanel() {
           <p className="text-xs text-muted">Ordenados por frequência no NT (até 10/sessão)</p>
         </Card>
         <Card className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Dominados</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Revisão ≥ 6 dias</p>
           <p className="font-display text-4xl font-bold text-success dark:text-emerald-300 mt-1 tabular-nums">{mastered}</p>
-          <p className="text-xs text-muted">Intervalo ≥ 6 dias (repetição ≥ 2)</p>
+          <p className="text-xs text-muted">Intervalo ≥ 6 dias e repetição ≥ 2; não comprova domínio</p>
         </Card>
       </div>
 
@@ -732,6 +736,7 @@ function LexiconBrowser() {
 
 export default function VocabularyPage() {
   const { aba } = useParams<{ aba?: string }>();
+  const [params] = useSearchParams();
   const navigate = useNavigate();
   if (!aba) return <Navigate to="/vocabulario/sm2" replace />;
   const tab: VocabTab = aba === 'lexico' || aba === 'interlinear' ? aba : 'sm2';
@@ -758,7 +763,7 @@ export default function VocabularyPage() {
           />
         }
       />
-      {tab === 'sm2' ? <SrsReviewPanel /> : <LexiconBrowser />}
+      {tab === 'sm2' ? <SrsReviewPanel key={`${params.get('faixa') ?? ''}:${params.get('licao') ?? ''}`} /> : <LexiconBrowser />}
     </div>
   );
 }

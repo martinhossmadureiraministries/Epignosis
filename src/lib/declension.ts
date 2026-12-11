@@ -28,6 +28,27 @@ export const DECLENSION_MODELS: readonly DeclensionModel[] = [
   { id: 'pater', title: 'ὁ πατήρ', strongs: 'G3962', description: '3.ª declinação · parentesco, tema variável', clue: 'Compare πατήρ, πατρός, πατέρα e vocativo πάτερ; no dativo plural πατράσι(ν) o tema e o acento mudam.', lesson: 'gr102-u2-l1', cells: {
     N: { singular: ['πατήρ'], plural: ['πατέρες'] }, G: { singular: ['πατρός'], plural: ['πατέρων'] }, D: { singular: ['πατρί'], plural: ['πατράσι', 'πατράσιν'] }, A: { singular: ['πατέρα'], plural: ['πατέρας'] }, V: { singular: ['πάτερ'], plural: ['πατέρες'] },
   } },
+  { id: 'doxa', title: 'ἡ δόξα', strongs: 'G1391', description: '1.ª declinação · feminino α/η misto', clue: 'O nominativo e acusativo singular mantêm α; genitivo e dativo singular mudam para η: δόξα, δόξης, δόξῃ, δόξαν.', lesson: 'gr102-u1-l1', cells: {
+    N: { singular: ['δόξα'], plural: ['δόξαι'] }, G: { singular: ['δόξης'], plural: ['δοξῶν'] }, D: { singular: ['δόξῃ'], plural: ['δόξαις'] }, A: { singular: ['δόξαν'], plural: ['δόξας'] }, V: { singular: ['δόξα'], plural: ['δόξαι'] },
+  } },
+  { id: 'prophetes', title: 'ὁ προφήτης', strongs: 'G4396', description: '1.ª declinação · masculino em -ης', clue: 'O masculino em -ης tem genitivo singular em -ου: προφήτης, προφήτου. O género não é decidido apenas pelo -ης.', lesson: 'gr102-u1-l1', cells: {
+    N: { singular: ['προφήτης'], plural: ['προφῆται'] }, G: { singular: ['προφήτου'], plural: ['προφητῶν'] }, D: { singular: ['προφήτῃ'], plural: ['προφήταις'] }, A: { singular: ['προφήτην'], plural: ['προφήτας'] }, V: { singular: ['προφῆτα'], plural: ['προφῆται'] },
+  } },
+  { id: 'polis', title: 'ἡ πόλις', strongs: 'G4172', description: '3.ª declinação · feminino em -ις / -εως', clue: 'πόλις → πόλεως, πόλει, πόλιν; o plural πόλεις pode ser nominativo ou acusativo. Dat. plural πόλεσι(ν).', lesson: 'gr102-u2-l2', cells: {
+    N: { singular: ['πόλις'], plural: ['πόλεις'] }, G: { singular: ['πόλεως'], plural: ['πόλεων'] }, D: { singular: ['πόλει'], plural: ['πόλεσι', 'πόλεσιν'] }, A: { singular: ['πόλιν'], plural: ['πόλεις'] }, V: { singular: ['πόλι'], plural: ['πόλεις'] },
+  } },
+  { id: 'basileus', title: 'ὁ βασιλεύς', strongs: 'G935', description: '3.ª declinação · masculino em -εύς', clue: 'βασιλεύς → βασιλέως, βασιλεῖ, βασιλέα; no vocativo é βασιλεῦ. Nom./ac. plural βασιλεῖς.', lesson: 'gr102-u2-l2', cells: {
+    N: { singular: ['βασιλεύς'], plural: ['βασιλεῖς'] }, G: { singular: ['βασιλέως'], plural: ['βασιλέων'] }, D: { singular: ['βασιλεῖ'], plural: ['βασιλεῦσι', 'βασιλεῦσιν'] }, A: { singular: ['βασιλέα'], plural: ['βασιλεῖς'] }, V: { singular: ['βασιλεῦ'], plural: ['βασιλεῖς'] },
+  } },
+  { id: 'oros', title: 'τὸ ὄρος', strongs: 'G3735', description: '3.ª declinação · neutro em -ος / -ους', clue: 'τὸ ὄρος não segue λόγος: genitivo ὄρους, dativo ὄρει e plural neutro ὄρη; genitivo plural ὀρέων.', lesson: 'gr102-u2-l2', cells: {
+    N: { singular: ['ὄρος'], plural: ['ὄρη'] }, G: { singular: ['ὄρους'], plural: ['ὀρέων'] }, D: { singular: ['ὄρει'], plural: ['ὄρεσι', 'ὄρεσιν'] }, A: { singular: ['ὄρος'], plural: ['ὄρη'] }, V: { singular: ['ὄρος'], plural: ['ὄρη'] },
+  } },
+  { id: 'gyne', title: 'ἡ γυνή', strongs: 'G1135', description: '3.ª declinação · tema γυναικ- e vocativo irregular', clue: 'Memorize γυνή, γυναικός, γυναῖκα, vocativo γύναι; o dativo plural é γυναιξί(ν).', lesson: 'gr102-u2-l2', cells: {
+    N: { singular: ['γυνή'], plural: ['γυναῖκες'] }, G: { singular: ['γυναικός'], plural: ['γυναικῶν'] }, D: { singular: ['γυναικί'], plural: ['γυναιξί', 'γυναιξίν'] }, A: { singular: ['γυναῖκα'], plural: ['γυναῖκας'] }, V: { singular: ['γύναι'], plural: ['γυναῖκες'] },
+  } },
+  { id: 'sarx', title: 'ἡ σάρξ', strongs: 'G4561', description: '3.ª declinação · tema velar σαρκ-', clue: 'σάρξ → σαρκός → σάρκα: κ + σ pode aparecer como ξ. O plural e o vocativo deste quadro são modelos didáticos.', lesson: 'gr102-u2-l1', cells: {
+    N: { singular: ['σάρξ'], plural: ['σάρκες'] }, G: { singular: ['σαρκός'], plural: ['σαρκῶν'] }, D: { singular: ['σαρκί'], plural: ['σαρξί', 'σαρξίν'] }, A: { singular: ['σάρκα'], plural: ['σάρκας'] }, V: { singular: ['σάρξ'], plural: ['σάρκες'] },
+  } },
 ];
 
 /** Normalização APENAS para pesquisa ampla: ignora acentos, espíritos, iota subscrito e sigma final. */

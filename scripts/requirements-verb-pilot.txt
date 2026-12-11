@@ -1,0 +1,5 @@
+# Motor usado apenas para gerar o ficheiro de dados offline; Python >=3.12.
+greek-inflexion-eee==3.2.1
+greek-accentuation==1.2.0
+inflexion==0.8.0
+PyYAML==6.0.4

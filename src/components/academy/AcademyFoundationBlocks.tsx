@@ -16,6 +16,7 @@ import { Link } from 'react-router';
 import { useProgress } from '../../hooks/useProgress';
 import { COMPETENCY_MAP } from '../../lib/academy/competencies';
 import { isSrsLemmaMastered } from '../../lib/academy/reader';
+import { curatedBandForStrong, STUDY_BANDS } from '../../lib/studyPath';
 import type {
   AcademyLesson,
   AcademyParsingItem,
@@ -353,21 +354,26 @@ export function VocabularyBlockView({
           Procure primeiro a palavra no exemplo e tente dizer o sentido antes de ler a glossa. Glossas em português curadas; frequências contadas no corpus SBLGNT/MorphGNT.
         </p>
         {msg && <p role="status" className="text-xs font-semibold text-success dark:text-emerald-300">{msg}</p>}
+        <Link to={`/vocabulario/sm2?licao=${lesson.id}`} className="inline-flex min-h-11 items-center text-sm font-bold underline text-burgundy dark:text-gold">Rever o vocabulário desta lição →</Link>
+        <p className="text-xs text-muted">A sessão usa apenas os cartões desta lição que já estão na fila; enviar os lemas não reinicia os existentes. A revisão é opcional e não conclui este bloco. «Revisão avançada» indica apenas intervalo e repetição SM-2, não domínio.</p>
+        <Link to="/treino/percurso" className="inline-flex min-h-10 items-center text-sm font-bold underline text-burgundy dark:text-gold">Explorar as faixas de frequência →</Link>
       </Card>
 
       <div className="grid gap-3 sm:grid-cols-2">
         {b.items.map((lem) => {
           const card = snapshot.srsCards[lem.strongs];
           const mastered = isSrsLemmaMastered(card);
+          const band = curatedBandForStrong(lem.strongs);
           return (
             <Card key={lem.strongs} className="p-4 space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <span lang="grc" className="font-greek text-2xl font-bold text-burgundy dark:text-gold">{lem.lemma}</span>
                   <p className="text-[11px] font-mono text-muted">{lem.strongs} · {lem.freqNT}× no NT</p>
+                  {band && <p className="text-xs text-muted">Faixa curada: {STUDY_BANDS.find((item) => item.id === band)?.title}</p>}
                 </div>
                 <Pill tone={mastered ? 'success' : card ? 'gold' : 'neutral'}>
-                  {mastered ? 'Dominado SM-2' : card ? 'Na fila SM-2' : 'Ainda fora do SM-2'}
+                  {mastered ? 'Revisão avançada' : card ? 'Na fila SM-2' : 'Ainda fora do SM-2'}
                 </Pill>
               </div>
               <p className="text-sm font-semibold text-fg">{lem.glossPt}</p>

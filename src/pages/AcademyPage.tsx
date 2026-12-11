@@ -151,12 +151,23 @@ export default function AcademyPage() {
         </div>
       </Card>
 
+      <Card className="p-4 sm:p-5 space-y-3">
+        <h2 className="font-display text-xl font-bold">Estudo integrado à lição atual</h2>
+        <p className="text-sm text-muted">Siga os blocos em ordem, pratique o léxico com revisão espaçada e leia os versos no contexto. Oficinas são apoios opcionais, não substituem as avaliações.</p>
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-bold text-burgundy dark:text-gold">
+          <Link className="min-h-10 inline-flex items-center underline" to={`/academia/${model.id}/lexico`}>Léxico de {model.code}</Link>
+          <Link className="min-h-10 inline-flex items-center underline" to={`/academia/${model.id}/leitura`}>Leitura de {model.code}</Link>
+          <Link className="min-h-10 inline-flex items-center underline" to="/treino/percurso">Frequência e percurso de prática</Link>
+        </div>
+        <p className="text-xs text-muted">As faixas organizam o léxico curado pela frequência no corpus do NT; revisão agendada não é prova de domínio. GR201 continua em revisão especializada.</p>
+      </Card>
+
       {/* Trilho publicado unidade a unidade */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="font-display text-2xl font-bold text-fg">Trilho da Academia · Semestres 1–2</h2>
-            <p className="text-xs text-muted mt-0.5">{unitGroups.map((g) => `${g.courseId} U${g.unitIndex} (${g.lessons.length} ${g.lessons.length === 1 ? 'lição' : 'lições'})`).join(' · ')} — apenas lições redigidas e verificadas no corpus entram no trilho.</p>
+            <p className="text-xs text-muted mt-0.5">{unitGroups.map((g) => `${g.courseId} U${g.unitIndex} (${g.lessons.length} ${g.lessons.length === 1 ? 'lição' : 'lições'})`).join(' · ')} — lições disponibilizadas para estudo; GR201 está em revisão especializada.</p>
           </div>
           <Pill tone="neutral">{countUniqueAcademyLemmas(ACADEMY_LESSONS)} lemas Strong distintos · SM-2 idempotente</Pill>
         </div>

@@ -132,6 +132,8 @@ export default function TrainingPage() {
         <h2 className="font-display text-xl font-bold text-fg">Prática transversal & referência rápida</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
+            { to: '/treino/percurso', icon: Target, title: 'Percurso de Grego', desc: 'Una gramática, vocabulário frequente, declinações e leitura num plano de estudo.', badge: 'Plano' },
+            { to: '/treino/verbos', icon: BookOpen, title: 'Oficina de Verbos', desc: 'Produza paradigmas, reconheça pessoas e interprete formas em contexto nas lições GR201.', badge: 'Oficina' },
             { to: '/treino/declinacoes', icon: Languages, title: 'Oficina de Declinações', desc: 'Treine paradigmas e consulte formas nominais atestadas no NT por lema, forma ou Strong.', badge: 'Oficina' },
             { to: '/jogos', icon: Gamepad2, title: 'Arena · 19 jogos', desc: 'Treino lúdico congelado em 19 jogos; erros recomendam lições de Revisão Rápida.', badge: '19 jogos' },
             { to: '/jogos/palavra-do-dia', icon: Sun, title: 'Palavra do Dia', desc: 'Um lema curado em PT com nota exegética, ocorrências reais e voz.', badge: 'Diário' },

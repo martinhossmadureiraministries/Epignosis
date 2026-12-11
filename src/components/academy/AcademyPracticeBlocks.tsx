@@ -554,6 +554,7 @@ export function GuidedReadingBlockView({
             >
               Continuar {lesson.readingTrackHint?.label ?? 'a leitura contínua'} na área Leitura <ArrowRight className="h-3.5 w-3.5" />
             </Link>
+            {b.verseIds[0] && <Link to={`/leitura?verso=${encodeURIComponent(b.verseIds[0])}`} className="min-h-10 inline-flex items-center text-xs font-semibold text-burgundy dark:text-gold underline">Abrir o capítulo do primeiro versículo da lição →</Link>}
             <PrimaryButton onClick={onDone}>Ir à Avaliação Cumulativa</PrimaryButton>
           </div>
         </>

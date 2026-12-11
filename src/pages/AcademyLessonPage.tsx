@@ -30,6 +30,9 @@ import { PageHeader, Pill, ProgressRing, SecondaryButton } from '../components/u
 import { useSettings } from '../contexts/SettingsContext';
 import { getAcademyLessonById } from '../data/academy';
 import type { AssessmentResult } from '../lib/academy/engine';
+import { getNominalPractice, getVerbPractice, nominalPracticeUrl, verbPracticeUrl } from '../lib/academy/practiceIntegration';
+import { CONJUGATION_PILOT, PILOT_BY_WORKSHOP_MODEL, PILOT_INFO } from '../lib/conjugationPilot';
+import { verbLearningUrl } from '../lib/verbLearningPath';
 import { emptyAcademyRecord, academyRepository } from '../repositories/academyRepository';
 import type { AcademyDraftRecord, AcademyLessonRecord } from '../lib/academy/records';
 import type { AcademyBlockId, AcademyLesson, RemediationTarget } from '../lib/academy/types';
@@ -163,6 +166,13 @@ function AcademyLessonRunner({
     return { xpAwarded: r.xpAwarded, completedNow: r.completedNow };
   }, [lesson]);
 
+  const nominalPractice = getNominalPractice(lesson, activeBlock);
+  const practiceUrl = nominalPracticeUrl(lesson, activeBlock);
+  const verbPractice = getVerbPractice(lesson, activeBlock);
+  const verbUrl = verbPracticeUrl(lesson, activeBlock);
+  const learningUrl = verbLearningUrl(lesson, activeBlock);
+  const pilot = verbPractice ? PILOT_BY_WORKSHOP_MODEL[verbPractice.id] : undefined;
+  const pilotVerb = pilot ? CONJUGATION_PILOT.verbs.find((item) => item.strongs === pilot.strongs) : undefined;
   const doneSet = useMemo(() => new Set(record.completedBlocks), [record.completedBlocks]);
   const progressPct = record.completed ? 100 : Math.round((record.completedBlocks.length / BLOCKS.length) * 100);
 
@@ -227,6 +237,10 @@ function AcademyLessonRunner({
         <currentMeta.icon className="h-4 w-4 text-burgundy dark:text-gold" />
         <span className="font-semibold text-fg">Bloco {currentMeta.n} de 8 · {currentMeta.label}</span>
       </div>
+
+      {nominalPractice && practiceUrl && <aside className="rounded-xl border border-gold/40 bg-gold/10 p-3 sm:p-4 text-sm space-y-1" aria-label="Prática complementar da lição"><p className="font-bold">Prática complementar · {lesson.code}</p><p className="text-muted">{nominalPractice.description} Atividade opcional: não substitui nem conclui os blocos ou a avaliação.</p><Link className="inline-flex min-h-10 items-center font-bold underline text-burgundy dark:text-gold" to={practiceUrl}>{nominalPractice.label} →</Link></aside>}
+
+      {verbPractice && verbUrl && <aside className="rounded-xl border border-gold/40 bg-gold/10 p-3 sm:p-4 text-sm space-y-1" aria-label="Prática verbal complementar da lição"><p className="font-bold">Prática complementar · {lesson.code}</p><p className="text-muted">Treine {verbPractice.title}, reconheça pessoas possíveis e explore um exemplo contextual. A oficina não substitui nem conclui os blocos ou a avaliação.</p>{pilotVerb && <div className="space-y-1 pt-1"><p className="font-bold">Aplicação orientada · <span lang="grc" className="font-greek">{pilotVerb.lemma}</span></p><p className="text-muted">{PILOT_INFO[pilotVerb.strongs]?.guidance}</p><p className="text-xs text-muted">Compare as formas de referência, escolha tempo e pessoa, escreva a resposta e confira o contexto. As formas do conjugador piloto continuam em revisão.</p></div>}<div className="flex flex-wrap gap-x-5"><Link className="inline-flex min-h-10 items-center font-bold underline text-burgundy dark:text-gold" to={verbUrl}>Abrir oficina de verbos →</Link>{learningUrl && <Link className="inline-flex min-h-10 items-center font-bold underline text-burgundy dark:text-gold" to={learningUrl}>Estudar o guia de formas verbais →</Link>}</div></aside>}
 
       {activeBlock === 'objetivos' && (
         <ObjectivesBlockView

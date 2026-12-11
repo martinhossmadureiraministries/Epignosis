@@ -132,6 +132,7 @@ export default function TrainingPage() {
         <h2 className="font-display text-xl font-bold text-fg">Prática transversal & referência rápida</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
+            { to: '/academia/cartas/2joao', icon: BookOpen, title: 'Ler e traduzir cartas', desc: 'Estude 2 João por trechos com as lições existentes da Academia.', badge: 'Piloto' },
             { to: '/treino/percurso', icon: Target, title: 'Percurso de Grego', desc: 'Una gramática, vocabulário frequente, declinações e leitura num plano de estudo.', badge: 'Plano' },
             { to: '/treino/verbos', icon: BookOpen, title: 'Oficina de Verbos', desc: 'Produza paradigmas, reconheça pessoas e interprete formas em contexto nas lições GR201.', badge: 'Oficina' },
             { to: '/treino/declinacoes', icon: Languages, title: 'Oficina de Declinações', desc: 'Treine paradigmas e consulte formas nominais atestadas no NT por lema, forma ou Strong.', badge: 'Oficina' },

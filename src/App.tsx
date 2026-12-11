@@ -45,6 +45,7 @@ import VocabularyPage from './pages/VocabularyPage';
 const LessonPlayerPage = lazy(() => import('./pages/LessonPlayerPage'));
 const AcademyPage = lazy(() => import('./pages/AcademyPage'));
 const AcademyLessonPage = lazy(() => import('./pages/AcademyLessonPage'));
+const LetterLearningPage = lazy(() => import('./pages/LetterLearningPage'));
 const ContinuousReadingPage = lazy(() => import('./pages/ContinuousReadingPage'));
 const TrainingPage = lazy(() => import('./pages/TrainingPage'));
 const DeclensionPage = lazy(() => import('./pages/DeclensionPage'));
@@ -293,6 +294,7 @@ function AppShell() {
             <Routes>
               <Route path="/" element={<DashboardView />} />
               <Route path="/academia" element={<AcademyPage />} />
+              <Route path="/academia/cartas/2joao" element={<LetterLearningPage />} />
               <Route path="/academia/:licaoId/:bloco?" element={<AcademyLessonPage />} />
               <Route path="/leitura" element={<ContinuousReadingPage />} />
               <Route path="/treino" element={<TrainingPage />} />

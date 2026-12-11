@@ -93,6 +93,8 @@ export default function AcademyPage() {
         O objetivo é desenvolver leitura autónoma, tradução, exegese e ensino com prática e revisão. Hoje o corpus de leitura é do NT; Septuaginta e textos patrísticos são etapas planeadas, ainda não disponíveis como corpus integral. Na Leitura Contínua pode praticar primeiro sem apoios e depois comparar.
       </Callout>
 
+      <Link to="/academia/cartas/2joao" className="group block"><Card interactive className="p-5 space-y-2"><div className="flex items-center gap-2"><BookOpenCheck className="h-5 w-5 text-burgundy dark:text-gold" /><h2 className="font-display text-xl font-bold">Ler e traduzir cartas · 2 João</h2><Pill tone="gold">Piloto em revisão</Pill></div><p className="text-sm text-muted">Estude a carta por trechos e abra as mesmas lições da Academia por assunto. Primeiro passo: 2 João 1:1.</p><span className="inline-flex min-h-10 items-center text-sm font-bold underline text-burgundy dark:text-gold">Abrir percurso por texto →</span></Card></Link>
+
       {/* Próxima lição da trilha (primeira ainda não concluída; última quando todas concluídas) */}
       <Card className="overflow-hidden">
         <div className="bg-navy text-parchment p-5 sm:p-7 space-y-4">

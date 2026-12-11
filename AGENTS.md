@@ -18,7 +18,7 @@ O utilizador pediu que **cada avanço num tema seja acompanhado de avanço nas l
 
 O utilizador concordou com um percurso para traduzir cartas inteiras, começando por **2 João**, e com um piloto para **2 João 1:1**. A intenção é uma única fonte para cada lição, acessível pela Academia tanto **por assunto** como **por texto**; não duplicar lições ao criar o percurso da carta. Ligar a lições existentes antes de criar novas; acrescentar apenas as notas e atividades específicas da passagem. A navegação deve permitir retornar ao ponto da carta.
 
-A conclusão de uma lição deve ser reconhecida em ambos os percursos, sem duplicar XP; progresso de leitura e rascunho de tradução da carta são conceitos separados da conclusão da lição. Reutilizar os cartões existentes sem criar duplicados. Qualquer persistência nova deve preservar dados existentes, ser compatível com backup e ter testes de migração quando necessários. Este desenho está **acordado como direção**, mas o percurso de cartas ainda não foi implementado.
+A conclusão de uma lição deve ser reconhecida em ambos os percursos, sem duplicar XP; progresso de leitura e rascunho de tradução da carta são conceitos separados da conclusão da lição. Reutilizar os cartões existentes sem criar duplicados. Qualquer persistência nova deve preservar dados existentes, ser compatível com backup e ter testes de migração quando necessários. O piloto de 2 João 1:1 está implementado em `/academia/cartas/2joao`; os restantes trechos estão apenas planeados. O rascunho é guardado explicitamente e o acompanhamento de percurso completo ainda não está implementado.
 
 A transliteração é apoio opcional e não substitui aprender a ler o alfabeto. Aceitar alternativas fundamentadas em tradução; não prometer avaliação automática fiável de texto livre. O texto, a etiqueta do corpus, a forma gerada e a interpretação editorial devem permanecer distinguíveis.
 
@@ -27,6 +27,7 @@ A transliteração é apoio opcional e não substitui aprender a ler o alfabeto.
 - `docs/PLANO_CONTINUIDADE.md`: plano vivo e registo do ponto de paragem.
 - `src/data/academy/`, `src/lib/academy/`, `src/pages/AcademyPage.tsx`, `src/pages/AcademyLessonPage.tsx`: lições, oito blocos, currículo, progresso e integração.
 - `src/lib/academy/practiceIntegration.ts`: ligações de Academia às oficinas e validação de retorno; não presume suporte ao percurso da carta.
+- `src/pages/LetterLearningPage.tsx`, `src/data/letters/twoJohn.ts`, `src/repositories/letterDraftRepository.ts`: piloto por texto e rascunho no backup da Academia. Não grava conclusão ou XP.
 - `src/pages/StudyPathPage.tsx`, `src/lib/studyPath.ts`, `src/pages/VocabularyPage.tsx`: percurso e vocabulário/SM-2 existentes.
 - `src/pages/VerbWorkshopPage.tsx`, `src/components/verb/`, `src/lib/conjugationPilot.ts`, `src/lib/verbLearningPath.ts`, `src/data/verb/conjugationPilot.json`: oficinas, guia e piloto verbal.
 - `src/pages/DeclensionPage.tsx`, `src/components/declension/`, `src/lib/declension.ts`: declinações, concordância e consulta nominal.

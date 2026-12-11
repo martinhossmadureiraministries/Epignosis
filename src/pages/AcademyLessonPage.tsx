@@ -33,6 +33,7 @@ import type { AssessmentResult } from '../lib/academy/engine';
 import { getNominalPractice, getVerbPractice, nominalPracticeUrl, verbPracticeUrl } from '../lib/academy/practiceIntegration';
 import { CONJUGATION_PILOT, PILOT_BY_WORKSHOP_MODEL, PILOT_INFO } from '../lib/conjugationPilot';
 import { verbLearningUrl } from '../lib/verbLearningPath';
+import { resolveLetterReturn } from '../lib/letterRoutes';
 import { emptyAcademyRecord, academyRepository } from '../repositories/academyRepository';
 import type { AcademyDraftRecord, AcademyLessonRecord } from '../lib/academy/records';
 import type { AcademyBlockId, AcademyLesson, RemediationTarget } from '../lib/academy/types';
@@ -74,7 +75,8 @@ function AcademyLessonRunner({
 }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const returnToLetter = searchParams.get('retomar') === '/academia/cartas/2joao';
+  const returnToLetter = resolveLetterReturn(searchParams.get('retomar'));
+  const returnLetterPath = returnToLetter?.path;
   const { settings } = useSettings();
   const [record, setRecord] = useState<AcademyLessonRecord>(() => emptyAcademyRecord(lesson));
   const [drafts, setDrafts] = useState<Record<string, DraftValue>>({});
@@ -129,7 +131,7 @@ function AcademyLessonRunner({
   const prevMeta = BLOCKS[blockIdx - 1];
   const nextMeta = BLOCKS[blockIdx + 1];
 
-  const pathFor = useCallback((b: AcademyBlockId) => `/academia/${lesson.id}/${b}${returnToLetter ? '?retomar=%2Facademia%2Fcartas%2F2joao' : ''}`, [lesson.id, returnToLetter]);
+  const pathFor = useCallback((b: AcademyBlockId) => `/academia/${lesson.id}/${b}${returnLetterPath ? `?${new URLSearchParams({ retomar: returnLetterPath }).toString()}` : ''}`, [lesson.id, returnLetterPath]);
 
   const goBlock = useCallback((b: AcademyBlockId, target?: RemediationTarget) => {
     setFocusTarget(target ?? null);
@@ -199,7 +201,7 @@ function AcademyLessonRunner({
         }
       />
 
-      {returnToLetter && <Link to="/academia/cartas/2joao" className="inline-flex min-h-10 items-center text-sm font-bold underline text-burgundy dark:text-gold">← Voltar ao estudo de 2 João 1:1</Link>}
+      {returnToLetter && <Link to={returnToLetter.path} className="inline-flex min-h-10 items-center text-sm font-bold underline text-burgundy dark:text-gold">← Voltar ao estudo de {returnToLetter.label}</Link>}
 
       {settings.pronunciation === 'erasmian' && (
         <p className="rounded-xl border border-line bg-card-alt/40 px-3 py-2 text-xs leading-relaxed text-muted">

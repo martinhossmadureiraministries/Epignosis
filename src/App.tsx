@@ -46,6 +46,13 @@ const LessonPlayerPage = lazy(() => import('./pages/LessonPlayerPage'));
 const AcademyPage = lazy(() => import('./pages/AcademyPage'));
 const AcademyLessonPage = lazy(() => import('./pages/AcademyLessonPage'));
 const LetterLearningPage = lazy(() => import('./pages/LetterLearningPage'));
+const LetterGreetingPage = lazy(() => import('./pages/LetterGreetingPage'));
+const LetterWalkingPage = lazy(() => import('./pages/LetterWalkingPage'));
+const LetterWarningPage = lazy(() => import('./pages/LetterWarningPage'));
+const LetterClosingPage = lazy(() => import('./pages/LetterClosingPage'));
+const FirstJohnPage = lazy(() => import('./pages/FirstJohnPage'));
+const FirstJohnSectionPage = lazy(() => import('./pages/FirstJohnSectionPage'));
+const FirstJohnReviewPage = lazy(() => import('./pages/FirstJohnReviewPage'));
 const ContinuousReadingPage = lazy(() => import('./pages/ContinuousReadingPage'));
 const TrainingPage = lazy(() => import('./pages/TrainingPage'));
 const DeclensionPage = lazy(() => import('./pages/DeclensionPage'));
@@ -294,7 +301,14 @@ function AppShell() {
             <Routes>
               <Route path="/" element={<DashboardView />} />
               <Route path="/academia" element={<AcademyPage />} />
+              <Route path="/academia/cartas/1joao" element={<FirstJohnPage />} />
+              <Route path="/academia/cartas/1joao/revisao1" element={<FirstJohnReviewPage />} />
+              <Route path="/academia/cartas/1joao/:trecho" element={<FirstJohnSectionPage />} />
               <Route path="/academia/cartas/2joao" element={<LetterLearningPage />} />
+              <Route path="/academia/cartas/2joao/saudacao" element={<LetterGreetingPage />} />
+              <Route path="/academia/cartas/2joao/verdade" element={<LetterWalkingPage />} />
+              <Route path="/academia/cartas/2joao/advertencia" element={<LetterWarningPage />} />
+              <Route path="/academia/cartas/2joao/despedida" element={<LetterClosingPage />} />
               <Route path="/academia/:licaoId/:bloco?" element={<AcademyLessonPage />} />
               <Route path="/leitura" element={<ContinuousReadingPage />} />
               <Route path="/treino" element={<TrainingPage />} />

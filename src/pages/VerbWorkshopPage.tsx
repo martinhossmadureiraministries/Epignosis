@@ -76,12 +76,14 @@ export default function VerbWorkshopPage() {
   const requested = VERB_MODELS.find((model) => model.id === params.get('modelo'));
   const [modelId, setModelId] = useState(requested?.id ?? VERB_MODELS[0]!.id);
   const model = VERB_MODELS.find((item) => item.id === modelId)!;
+  const returnToLetter = params.get('retomar') === '/academia/cartas/2joao';
   const returnTarget = parseLessonReturn(params.get('retomar'));
   const returnLesson = returnTarget && getAcademyLessonById(returnTarget.lessonId);
   const validReturn = returnTarget && returnLesson && VERB_MODELS.some((item) => item.lessonId === returnLesson.id) ? returnTarget : null;
   return <div className="space-y-5 min-w-0">
     <Link to="/treino" className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-burgundy dark:text-gold"><ArrowLeft className="h-4 w-4" /> Voltar ao treino</Link>
     <PageHeader eyebrow="Morfologia · Academia GR201" title="Oficina de Verbos" subtitle="Produza paradigmas, reconheça pessoas possíveis e procure pistas no texto do Novo Testamento." right={<Pill tone="gold"><BookOpen className="h-3 w-3" /> Grego koiné</Pill>} />
+    {returnToLetter && <Link to="/academia/cartas/2joao" className="inline-flex min-h-10 items-center text-sm font-bold underline text-burgundy dark:text-gold">← Voltar ao estudo de 2 João 1:1</Link>}
     {validReturn && <div className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm"><Link to={`/academia/${validReturn.lessonId}/${validReturn.block}`} className="inline-flex min-h-10 items-center font-bold underline text-burgundy dark:text-gold">← Voltar ao bloco da lição</Link></div>}
     <Card className="p-4 text-sm space-y-2"><p className="font-bold">Prática complementar, sem conclusão automática</p><p>Estes modelos didáticos cobrem formas selecionadas do indicativo: não geram a conjugação de qualquer verbo nem representam todos os modos, tempos, vozes ou variantes. As práticas são de sessão; não alteram cartões, XP, competências ou conclusão da Academia.</p><p className="text-muted">GR201 e estes materiais continuam em revisão especializada. A etiqueta morfológica não determina sozinha a tradução ou a duração de uma ação.</p></Card>
     <Card className="p-4 space-y-2"><h2 className="font-display text-xl font-bold">Aprender a conjugar passo a passo</h2><p className="text-sm text-muted">Estude pessoas, mudança de tema, ambiguidade, partes principais e voz com exemplos do NT.</p><Link className="inline-flex min-h-10 items-center text-sm font-bold underline text-burgundy dark:text-gold" to="/treino/verbos/temas">Abrir guia das formas verbais →</Link></Card>

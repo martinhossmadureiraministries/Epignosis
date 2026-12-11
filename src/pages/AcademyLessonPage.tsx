@@ -12,7 +12,7 @@ import {
   Target,
   Volume2,
 } from 'lucide-react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   ExpositionBlockView,
   ObjectivesBlockView,
@@ -73,6 +73,8 @@ function AcademyLessonRunner({
   activeBlock: AcademyBlockId;
 }) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnToLetter = searchParams.get('retomar') === '/academia/cartas/2joao';
   const { settings } = useSettings();
   const [record, setRecord] = useState<AcademyLessonRecord>(() => emptyAcademyRecord(lesson));
   const [drafts, setDrafts] = useState<Record<string, DraftValue>>({});
@@ -127,7 +129,7 @@ function AcademyLessonRunner({
   const prevMeta = BLOCKS[blockIdx - 1];
   const nextMeta = BLOCKS[blockIdx + 1];
 
-  const pathFor = useCallback((b: AcademyBlockId) => `/academia/${lesson.id}/${b}`, [lesson.id]);
+  const pathFor = useCallback((b: AcademyBlockId) => `/academia/${lesson.id}/${b}${returnToLetter ? '?retomar=%2Facademia%2Fcartas%2F2joao' : ''}`, [lesson.id, returnToLetter]);
 
   const goBlock = useCallback((b: AcademyBlockId, target?: RemediationTarget) => {
     setFocusTarget(target ?? null);
@@ -196,6 +198,8 @@ function AcademyLessonRunner({
           </div>
         }
       />
+
+      {returnToLetter && <Link to="/academia/cartas/2joao" className="inline-flex min-h-10 items-center text-sm font-bold underline text-burgundy dark:text-gold">← Voltar ao estudo de 2 João 1:1</Link>}
 
       {settings.pronunciation === 'erasmian' && (
         <p className="rounded-xl border border-line bg-card-alt/40 px-3 py-2 text-xs leading-relaxed text-muted">

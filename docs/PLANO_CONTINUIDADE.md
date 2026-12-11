@@ -4,23 +4,25 @@ Documento de trabalho para sessões futuras. Leia primeiro [`../AGENTS.md`](../A
 
 ## Onde parámos
 
-**Ponto de paragem:** o trabalho anterior e os documentos de memória foram integrados no `main` pela PR #20 (merge `a7477b7143441a34dbbc0d3d8e3d5e0adca3a449`). O piloto de **2 João 1:1** foi implementado depois dessa integração, na branch de trabalho; verificar `git status` para saber se alterações posteriores foram integradas. Os restantes versículos ainda estão planeados.
+**Ponto de paragem:** o utilizador pediu passos mais largos e, quando necessário, intercalar tradução com pausas para **Academia, lições, ferramentas e jogos**, sem perder a sequência dos livros. Escolheu 1 João depois de 2 João. Estão disponíveis em revisão **1 João 1:1–10 e 2:1–11**; 2:12–29 e capítulos 3–5 continuam planeados. 2 João 1:1–13 continua disponível em revisão. O piloto inicial de 2 João 1:1 foi integrado na PR #21 (`18b51306356240a23a9bd720c0569c76a805a3d5`); os incrementos posteriores estão na branch atual e o estado de integração deve ser confirmado por `git status` e histórico.
 
-O percurso `/academia/cartas/2joao` está acessível pela Academia e pelo Treino. Contém texto, voz quando disponível, transliteração opcional, glossas e etiquetas de ocorrências selecionadas, análise da frase, ligações a quatro lições existentes, exercício, oficina e rascunho com duas propostas de tradução. GR201 1.1 ganhou explicação correspondente. A continuação da frase no versículo 2 é indicada; ἐγνωκότες é apresentado como particípio a aprofundar, não como tema já dominado. Conteúdo em revisão.
+O mapa `/academia/cartas/1joao` está acessível pela Academia e pelo Treino e liga a 1:1–4 `/inicio`, 1:5–7 `/luz`, 1:8–10 `/confissao`, 2:1–6 `/conhecer` e 2:7–11 `/mandamento`. O desafio opcional `/revisao1`, também acessível pelo Treino e ao terminar 1:8–10, intercala seis questões sobre 1 João 1, feedback, pontuação de sessão e ligações às lições; pode ser ignorado. Ao sair ou recarregar, a sessão recomeça. Não grava respostas nem altera XP, cartões, rascunhos ou conclusão. A implementação partilha `src/components/letters/LetterSection.tsx` com os trechos finais de 2 João e usa dados editoriais `src/data/letters/oneJohn.ts` e `oneJohnReview.ts`. Cada trecho inclui texto e etiquetas do corpus, voz opcional, transliteração, morfologia contextual, sintaxe, prática, duas propostas e rascunho.
 
-O rascunho só é persistido ao premir **Guardar rascunho**; usa um identificador próprio na coleção `academyDrafts`, já incluída no backup v2, sem conceder XP nem concluir lições. O estado das lições relacionadas é lido dos mesmos registos da Academia. A ligação ao SM-2 abre a revisão existente; ainda não cria ou filtra cartões pela passagem. A atividade de escolha múltipla é de sessão; ainda não há jogo dedicado nem acompanhamento persistente de conclusão da carta.
+As lições partilhadas GR201 1.1 foram ampliadas para condições e particípios em 1 Jo 2:1–10; GR201 1.2 contrasta presente, perfeito e imperfeito em 2:3 e 7; GR201 1.4 explica o aoristo e infinitivo em 2:6; GR201 1.6 contextualiza a forma passiva em 2:8. Não são paradigmas completos de perfeito, subjuntivo, infinitivo ou particípio. Nesta edição 1 Jo 1:4 lê ἡμῶν («nossa»), enquanto 2 Jo 1:12 lê ὑμῶν («vossa»); existem variantes. A expressão ἡ ἀγάπη τοῦ θεοῦ e o alcance de ἱλασμός admitem interpretações; não impor uma resolução única. Conteúdo em revisão filológica.
+
+Os cinco rascunhos de cada carta são independentes, guardados explicitamente e incluídos em `academyDrafts` no backup v2, sem alterar XP, cartões ou conclusão. As chaves anteriores foram preservadas e os testes cobrem restauro de backups anteriores e novos. Os trechos posteriores exibem os rascunhos anteriores da mesma carta. O estado das lições relacionadas é o mesmo da Academia, e os regressos são restritos a rotas permitidas. O SM-2 abre a revisão existente, sem criar ou filtrar cartões por passagem; não há conclusão persistente das cartas nem jogo específico de 2 João.
+
 ### Próximo passo recomendado
 
-1. Rever com o utilizador o piloto de 2 João 1:1 e corrigir necessidades de leitura, explicação e usabilidade. Fazer revisão filológica das análises, traduções e notas em contexto.
-2. Desenvolver o versículo 2 e a ligação ao rascunho da frase iniciada no versículo 1. Quando o texto exigir formas ou construções não ensinadas — por exemplo particípios — avançar simultaneamente nas lições relevantes, reutilizando IDs e conteúdos existentes.
-3. Conceber uma fila de vocabulário por passagem que reutilize cartões existentes sem duplicação nem concessão indevida de XP; decidir com cuidado se e como adicionar cartões de palavras ainda não incluídas.
-4. Implementar, se necessário, progresso persistente separado para leitura da carta e jogos, sem confundi-lo com conclusão da Academia; preservar o rascunho, backup e migração e testar falhas de armazenamento. Aceitar alternativas fundamentadas em tradução, sem pontuação automática enganosa.
-5. Expandir gradualmente a carta, marcando como planeado o que ainda não está disponível. Testar dados contra o corpus, ligações de ida e volta, backup, ausência de duplicação de XP/cartões, usabilidade móvel e offline. O teste Android instalado permanece separado.
+1. Equilibrar o próximo avanço a partir de **1 João 2:12** com necessidades reais de consolidação e lições; propor pausas facultativas para leitura em voz alta, Academia ou jogos, sem bloquear o progresso nem fingir que uma pontuação mede domínio.
+2. Analisar as formas no SBLGNT/MorphGNT e desenvolver simultaneamente as lições por assunto e ferramentas pertinentes, sem duplicar conteúdo, cartões ou XP. Manter leitura, áudio, transliteração, morfologia, sintaxe, prática, traduções abertas e rascunhos isolados; preservar chaves e backups.
+3. Rever filologicamente exemplos, traduções e variantes. Se necessário desenvolver revisão SM-2 contextual sem duplicar cartões e acompanhamento persistente das cartas separado da conclusão da Academia; testar corpus, retorno, progresso, backups, larguras móveis e offline realista. Android instalado exige validação própria.
 
-A divisão sugerida do restante da carta é 1:2–3, 4–6, 7–9, 10–11 e 12–13; é editorial e ajustável, não uma garantia de cinco lições.
 ## Realizado no estado atual
 
-- [x] Piloto de 2 João 1:1 com lições partilhadas e rascunho local restaurável por backup; os restantes trechos são planeados.
+- [x] 2 João 1:1–13 em revisão, com lições partilhadas, cinco rascunhos independentes restauráveis por backup e perguntas abertas de revisão da carta.
+- [x] 1 João 1:1–10 e 2:1–11 em revisão, com cinco trechos, lições partilhadas e cinco rascunhos independentes; 2:12–29 e capítulos 3–5 planeados.
+- [x] Desafio opcional de seis questões para consolidar 1 João 1, com feedback e ligações às lições; pontuação é apenas de sessão, sem gravar respostas ou atribuir XP.
 - [x] Academia com 24 lições no índice: 3 GR101, 12 GR102 e 9 GR201; GR201 1.1–1.9 em revisão. Integração contextual com oficinas e retorno às lições, sem substituir os oito blocos e avaliações.
 - [x] Percurso de grego em `/treino/percurso`, revisão SM-2 e vocabulário curado; não confundir estado do cartão com domínio.
 - [x] Oficina de declinações em `/treino/declinacoes`, com 13 modelos, concordância, dez famílias e consulta de formas observadas no NT. Paradigmas e conteúdo carecem de revisão especializada.
@@ -32,8 +34,8 @@ A divisão sugerida do restante da carta é 1:2–3, 4–6, 7–9, 10–11 e 12�
 
 ## Planeado / por fazer
 
-- [ ] Rever e ampliar o piloto de 2 João 1:1, incluindo vocabulário contextual SM-2 e prática lúdica mais completa, sem duplicar cartões ou lições.
-- [ ] Após validação do piloto, expandir 2 João por trechos até oferecer leitura e tradução da carta completa; só então planear a próxima carta com o utilizador. Não apresentar partes planeadas como disponíveis.
+- [ ] Desenvolver revisão contextual SM-2 e prática lúdica mais completa para 2 João, sem duplicar cartões ou lições; eventual conclusão persistente da carta deve permanecer separada da Academia.
+- [ ] Continuar 1 João a partir de 2:12 em passos mais largos, intercalando pausas para Academia e prática quando necessário; não apresentar partes planeadas como disponíveis.
 - [ ] Rever filologicamente lições, exemplos, traduções, modelos nominais e verbais; distinguir claramente formas atestadas de geradas. Verificar licenças e atribuições dos dados antes de distribuir.
 - [ ] Progredir em sintaxe, formas verbais, particípios e vocabulário conforme o texto exigir, sempre em conjunto com as lições, exercícios e ferramentas relevantes.
 - [ ] Testar instalação e funcionalidade offline num Android real, backups, migrações, notificações e áudio quando possível; não afirmar resultados ainda não obtidos.
@@ -42,9 +44,9 @@ A divisão sugerida do restante da carta é 1:2–3, 4–6, 7–9, 10–11 e 12�
 
 ## Validações registadas
 
-- Última validação funcional do piloto de 2 João: `npm run verify` passou **175 testes**, typecheck, lint e build; os testes incluem texto/etiquetas do corpus e backup/restauração do rascunho. Existem avisos de chunks grandes e imports dinâmicos ineficazes; não são prova de falha do build, nem foram resolvidos.
-- `scripts/test-carta-2joao.mjs` passou em 320, 360, 390 e 430 px, incluindo rascunho guardado e reaberto, resposta, ida e volta por lição e oficina, progresso inalterado e atividade offline depois de carregar. A regressão `scripts/test-mobile-navigation.mjs` também passou nas quatro larguras.
-- Os testes Playwright `scripts/test-guia-verbos.mjs`, `scripts/test-conjugador-piloto.mjs` e `scripts/test-academia-integrada.mjs` passaram a 320, 360, 390 e 430 px, incluindo os fluxos exercitados de retorno, progresso intacto e atividade offline após carregamento. Não são teste de app Android instalada ou da ligação pública ao preview.
+- Última validação funcional das duas cartas: `npm run verify` passou **185 testes**, typecheck, lint e build; os testes incluem texto/etiquetas do corpus, os dez rascunhos independentes e restauro de backups anteriores. Existem avisos de chunks grandes e imports dinâmicos ineficazes; não são prova de falha do build, nem foram resolvidos.
+- `scripts/test-carta-1joao.mjs` e `scripts/test-carta-2joao.mjs` passaram em 320, 360, 390 e 430 px, incluindo os cinco rascunhos de 1 João, o desafio (respostas certas e erradas, reinício), rascunhos de 2 João, ida e volta por lição e oficina, progresso inalterado e atividade offline depois de carregar. A regressão `scripts/test-mobile-navigation.mjs` também passou nas quatro larguras.
+- O teste Playwright `scripts/test-academia-integrada.mjs` passou a 320, 360, 390 e 430 px nesta revisão. Na revisão anterior passaram também `scripts/test-guia-verbos.mjs` e `scripts/test-conjugador-piloto.mjs` nas mesmas larguras. Não são teste de app Android instalada ou da ligação pública ao preview.
 - A PR #20 foi integrada; o job de CI do GitHub não iniciou por falha de faturação/limite da conta. O resultado local não é um CI aprovado.
 - Python 3.12 reproduziu o JSON dos 11 verbos com `scripts/build-verb-pilot.py --check`; `npm run --silent verb:audit | cmp - docs/AUDITORIA_CONJUGADOR.md` e `git diff --check` passaram. Ver instruções de dependências e hashes em `docs/PROTOTIPO_CONJUGADOR.md`.
 - Em ambientes futuros instalar dependências próprias e não assumir que `/tmp`, o navegador de teste ou um servidor anterior continuam disponíveis. A localização do Chromium e a porta do preview devem ser configuradas conforme o ambiente; usar `CHROMIUM_PATH`, `LD_LIBRARY_PATH` se necessário e `E2E_BASE_URL` para os scripts móveis.

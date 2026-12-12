@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import type { GameDefinition, UpcomingGameInfo } from './types';
 
+const ReadingGame = lazy(() => import('./ReadingGame'));
 const WordSearchGame = lazy(() => import('./WordSearchGame'));
 const WordOrderGame = lazy(() => import('./WordOrderGame'));
 const MemoryGame = lazy(() => import('./MemoryGame'));
@@ -254,6 +255,11 @@ export const GAME_REGISTRY: GameDefinition[] = [
     release: '1.3',
     accent: 'navy',
     component: RadarSemanticoGame,
+  },
+  {
+    id: 'leituras', title: 'Desafio de Leitura · Cartas', shortTitle: 'Desafio de Leitura',
+    category: 'Sintaxe & Exegese', description: 'Questões contextualizadas de Judas, Filemom, 3 João e 2 Pedro, com níveis, feedback e acesso aos trechos. Sessão sem XP nem alteração de cartões.',
+    recommendedLevel: 2, release: '1.4', accent: 'gold', selfManaged: true, component: ReadingGame,
   },
 ];
 

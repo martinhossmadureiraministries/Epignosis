@@ -31,6 +31,7 @@ import TranslationLabView from './components/TranslationLabView';
 import { BrandMark } from './components/ui/primitives';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext';
 import GameRunnerPage from './games/GameRunnerPage';
+import { GAME_REGISTRY } from './games/registry';
 import { ProgressProvider, useProgress } from './hooks/useProgress';
 import { APP_VERSION_LABEL } from './lib/appVersion';
 import { calculateStreak } from './lib/dashboardMetrics';
@@ -53,6 +54,16 @@ const LetterClosingPage = lazy(() => import('./pages/LetterClosingPage'));
 const FirstJohnPage = lazy(() => import('./pages/FirstJohnPage'));
 const FirstJohnSectionPage = lazy(() => import('./pages/FirstJohnSectionPage'));
 const FirstJohnReviewPage = lazy(() => import('./pages/FirstJohnReviewPage'));
+const ThirdJohnPage = lazy(() => import('./pages/ThirdJohnPage'));
+const ThirdJohnSectionPage = lazy(() => import('./pages/ThirdJohnSectionPage'));
+const ThirdJohnReviewPage = lazy(() => import('./pages/ThirdJohnReviewPage'));
+const PhilemonPage = lazy(() => import('./pages/PhilemonPage'));
+const PhilemonSectionPage = lazy(() => import('./pages/PhilemonSectionPage'));
+const PhilemonReviewPage = lazy(() => import('./pages/PhilemonReviewPage'));
+const SecondPeterPage = lazy(() => import('./pages/SecondPeterPage'));
+const SecondPeterSectionPage = lazy(() => import('./pages/SecondPeterSectionPage'));
+const JudePage = lazy(() => import('./pages/JudePage'));
+const JudeSectionPage = lazy(() => import('./pages/JudeSectionPage'));
 const ContinuousReadingPage = lazy(() => import('./pages/ContinuousReadingPage'));
 const TrainingPage = lazy(() => import('./pages/TrainingPage'));
 const DeclensionPage = lazy(() => import('./pages/DeclensionPage'));
@@ -181,7 +192,7 @@ function AppShell() {
                 location.pathname.startsWith('/jogos') ? 'text-gold-light bg-white/10' : 'text-on-dark-muted hover:text-parchment hover:bg-white/5'
               }`}
             >
-              <Gamepad2 className="h-4 w-4" /> Arena · 19 jogos
+              <Gamepad2 className="h-4 w-4" /> Arena · {GAME_REGISTRY.length} jogos
             </NavLink>
             <NavLink
               to="/vocabulario/interlinear"
@@ -302,8 +313,23 @@ function AppShell() {
               <Route path="/" element={<DashboardView />} />
               <Route path="/academia" element={<AcademyPage />} />
               <Route path="/academia/cartas/1joao" element={<FirstJohnPage />} />
-              <Route path="/academia/cartas/1joao/revisao1" element={<FirstJohnReviewPage />} />
+              <Route path="/academia/cartas/1joao/revisao1" element={<FirstJohnReviewPage key="review1" />} />
+              <Route path="/academia/cartas/1joao/revisao2" element={<FirstJohnReviewPage key="review2" part={2} />} />
+              <Route path="/academia/cartas/1joao/revisao3" element={<FirstJohnReviewPage key="review3" part={3} />} />
+              <Route path="/academia/cartas/1joao/revisao4" element={<FirstJohnReviewPage key="review4" part={4} />} />
+              <Route path="/academia/cartas/1joao/revisao5" element={<FirstJohnReviewPage key="review5" part={5} />} />
+              <Route path="/academia/cartas/1joao/revisao6" element={<FirstJohnReviewPage key="review6" part={6} />} />
               <Route path="/academia/cartas/1joao/:trecho" element={<FirstJohnSectionPage />} />
+              <Route path="/academia/cartas/3joao" element={<ThirdJohnPage />} />
+              <Route path="/academia/cartas/3joao/revisao" element={<ThirdJohnReviewPage />} />
+              <Route path="/academia/cartas/3joao/:trecho" element={<ThirdJohnSectionPage />} />
+              <Route path="/academia/cartas/filemom" element={<PhilemonPage />} />
+              <Route path="/academia/cartas/filemom/revisao" element={<PhilemonReviewPage />} />
+              <Route path="/academia/cartas/filemom/:trecho" element={<PhilemonSectionPage />} />
+              <Route path="/academia/cartas/2pedro" element={<SecondPeterPage />} />
+              <Route path="/academia/cartas/2pedro/:trecho" element={<SecondPeterSectionPage />} />
+              <Route path="/academia/cartas/judas" element={<JudePage />} />
+              <Route path="/academia/cartas/judas/:trecho" element={<JudeSectionPage />} />
               <Route path="/academia/cartas/2joao" element={<LetterLearningPage />} />
               <Route path="/academia/cartas/2joao/saudacao" element={<LetterGreetingPage />} />
               <Route path="/academia/cartas/2joao/verdade" element={<LetterWalkingPage />} />

@@ -32,6 +32,7 @@ import { Card, PageHeader, Pill } from './ui/primitives';
 
 const GAME_ICONS: Record<string, typeof Droplet> = {
   tinta: Droplet,
+  leituras: BookOpen,
   word_search: Grid3X3,
   word_order: Layers,
   memory: Layers,
@@ -50,7 +51,7 @@ const GAME_ICONS: Record<string, typeof Droplet> = {
   b3: Columns3,
 };
 
-const CATEGORIES = ['Todos', 'Novos 1.3', 'Diário', 'Alfabeto & Fonética', 'Morfologia', 'Vocabulário & Semântica', 'Sintaxe & Exegese'] as const;
+const CATEGORIES = ['Todos', 'Novos 1.4', 'Diário', 'Alfabeto & Fonética', 'Morfologia', 'Vocabulário & Semântica', 'Sintaxe & Exegese'] as const;
 
 const ACCENT_HEADER: Record<string, string> = {
   burgundy: 'from-burgundy to-[#2B0710]',
@@ -62,15 +63,19 @@ const ACCENT_HEADER: Record<string, string> = {
 export default function GamesHubView() {
   const { snapshot } = useProgress();
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('Todos');
+  const [query, setQuery] = useState('');
   const [showUpcoming, setShowUpcoming] = useState(false);
   const todayKey = useMemo(() => toLocalDateKey(), []);
   const dailyDone = Boolean(snapshot.dailyChallenges[todayKey]);
 
-  const playable = GAME_REGISTRY.filter((g) =>
-    category === 'Todos' ? true : category === 'Novos 1.3' ? g.release === '1.3' : g.category === category,
-  );
-  const daily = GAME_REGISTRY.filter((g) => g.category === 'Diário');
-  const practice = playable.filter((g) => g.category !== 'Diário');
+  const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt');
+  const needle = normalize(query.trim());
+  const playable = GAME_REGISTRY.filter(g => {
+    const inCategory = category === 'Todos' || (category === 'Novos 1.4' ? g.release === '1.4' : g.category === category);
+    return inCategory && (!needle || normalize(`${g.title} ${g.description} ${g.category}`).includes(needle));
+  });
+  const daily = playable.filter(g => g.category === 'Diário');
+  const practice = playable.filter(g => g.category !== 'Diário');
   const playsTotal = Object.values(snapshot.gameStats).reduce((acc, g) => acc + g.plays, 0);
 
   const upcomingByRelease = useMemo(() => {
@@ -86,7 +91,7 @@ export default function GamesHubView() {
       <PageHeader
         eyebrow="Arena de Jogos · SBLGNT & Strong"
         title="Treino Grego sem Decoreba Cega"
-        subtitle={`${GAME_REGISTRY.length} jogos jogáveis na ${APP_VERSION_LABEL} · Arena congelada em 19 para dar prioridade à Academia (v1.4+). Os seus erros alimentam o SM-2 e sugerem as lições exatas a rever.`}
+        subtitle={`${GAME_REGISTRY.length} jogos jogáveis na ${APP_VERSION_LABEL} · Encontre jogos por tema. Alguns erros podem ajustar cartões existentes e sugerir lições; a prática de leitura não altera progresso.`}
         right={<Pill tone="gold">{playsTotal} {playsTotal === 1 ? 'partida registada' : 'partidas registadas'}</Pill>}
       />
 
@@ -101,6 +106,7 @@ export default function GamesHubView() {
 
       <RecentLessonSuggestions limit={3} />
 
+      <div className="space-y-1"><label htmlFor="game-search" className="block text-sm font-bold">Procurar jogos</label><input id="game-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Nome, tema ou descrição" className="w-full min-h-11 rounded-xl border border-line bg-card px-3 text-fg" /><p role="status" className="text-xs text-muted">{playable.length} {playable.length === 1 ? 'jogo encontrado' : 'jogos encontrados'}</p></div>
       {/* Filtros */}
       <div className="flex gap-2 overflow-x-auto pb-1">
         {CATEGORIES.map((c) => (
@@ -120,7 +126,7 @@ export default function GamesHubView() {
         ))}
       </div>
 
-      {(category === 'Todos' || category === 'Diário') && (
+      {daily.length > 0 && (
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4" aria-label="Ritual diário">
           {daily.map((g) => {
             const Icon = GAME_ICONS[g.id] ?? Sparkles;
@@ -149,6 +155,7 @@ export default function GamesHubView() {
         </section>
       )}
 
+      {playable.length === 0 && <p className="text-sm text-muted">Nenhum jogo encontrado. Experimente outro termo ou categoria.</p>}
       {practice.length > 0 && (
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" aria-label="Jogos de treino">
           {practice.map((g) => {
@@ -167,7 +174,7 @@ export default function GamesHubView() {
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    {g.release === '1.3' && <Pill tone="gold" onDark>Novo 1.2</Pill>}
+                    {g.release === '1.4' && <Pill tone="gold" onDark>Novo</Pill>}
                     <Pill tone="neutral" onDark>N{g.recommendedLevel}+</Pill>
                   </div>
                 </div>
@@ -188,13 +195,13 @@ export default function GamesHubView() {
                       </Link>
                     ))}
                   </div>
-                  <div className="mt-4 flex items-center justify-between gap-2 text-xs text-muted">
+                  {g.id === 'leituras' ? <p className="mt-4 text-xs text-muted">Prática de sessão · sem XP nem recorde</p> : <div className="mt-4 flex items-center justify-between gap-2 text-xs text-muted">
                     <span className="inline-flex items-center gap-1.5">
                       <Trophy className="h-3.5 w-3.5 text-burgundy dark:text-gold" />
                       Recorde: <strong className="font-mono text-fg">{stat?.bestScore ?? 0}</strong>
                     </span>
                     <span>{stat?.plays ?? 0} partidas</span>
-                  </div>
+                  </div>}
                   <Link
                     to={`/jogos/${g.id}`}
                     className="mt-4 tap-target inline-flex items-center justify-center gap-2 rounded-xl bg-burgundy text-sm font-semibold text-parchment hover:bg-burgundy-hover dark:bg-gold dark:text-navy dark:hover:bg-gold-light transition-colors"
@@ -222,7 +229,7 @@ export default function GamesHubView() {
               <h2 className="font-display text-xl font-bold text-fg">
                 Arquivo de ideias · {UPCOMING_GAMES.length} protótipos suspensos
               </h2>
-              <p className="text-xs text-muted">Sem novos jogos planeados: v1.4+ dedica-se à Academia seminal (2 protótipos já integrados acima)</p>
+              <p className="text-xs text-muted">Ideias arquivadas: não estão disponíveis para jogar.</p>
             </div>
           </div>
           <span className="text-xs font-bold text-burgundy dark:text-gold shrink-0">
@@ -242,7 +249,7 @@ export default function GamesHubView() {
                     <div key={g.id} className="rounded-xl border border-line bg-card-alt/20 p-3.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[10px] font-semibold text-muted">{g.category}</span>
-                        <Pill tone="neutral">Em breve</Pill>
+                        <Pill tone="neutral">Arquivado</Pill>
                       </div>
                       <h4 className="font-display text-lg font-bold text-fg mt-0.5">{g.title}</h4>
                       <p className="text-xs text-muted mt-0.5">{g.description}</p>

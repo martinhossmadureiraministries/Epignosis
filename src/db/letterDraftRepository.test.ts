@@ -122,3 +122,267 @@ test('rascunhos de 1 João 2 preservam os rascunhos de capítulos e cartas anter
     assert.equal(await draft.load('1jo-1-8-10'), '1 João capítulo 1');
   } finally { db.close(); await Dexie.delete(name); }
 });
+
+test('últimos trechos de 1 João 2 e backups das cartas anteriores são independentes', async () => {
+  const name = `one-john-2-end-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name);
+  const progress = new DexieProgressRepository(db);
+  const draft = new LetterDraftRepository(db);
+  try {
+    await draft.save('2 João', '10-13');
+    await draft.save('1 João início', '1jo-1-1-4');
+    await draft.save('1 João mandamento', '1jo-2-7-11');
+    const legacy = await progress.exportBackup();
+    await draft.save('Mundo e palavra', '1jo-2-12-17');
+    await draft.save('Verdade e confissão', '1jo-2-18-23');
+    await draft.save('Permanecer', '1jo-2-24-29');
+    const backup = await progress.exportBackup();
+    assert.equal(backup.data.academyDrafts.length, legacy.data.academyDrafts.length + 3);
+    assert.deepEqual(backup.data.xpLedger, legacy.data.xpLedger);
+    assert.deepEqual(backup.data.academyProgress, legacy.data.academyProgress);
+    assert.deepEqual(backup.data.srsCards, legacy.data.srsCards);
+    await draft.save('alterado', '1jo-2-18-23');
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(backup)), 'replace');
+    assert.equal(await draft.load('10-13'), '2 João');
+    assert.equal(await draft.load('1jo-1-1-4'), '1 João início');
+    assert.equal(await draft.load('1jo-2-7-11'), '1 João mandamento');
+    assert.equal(await draft.load('1jo-2-12-17'), 'Mundo e palavra');
+    assert.equal(await draft.load('1jo-2-18-23'), 'Verdade e confissão');
+    assert.equal(await draft.load('1jo-2-24-29'), 'Permanecer');
+    await progress.importBackup(legacy, 'replace');
+    for (const id of ['1jo-2-12-17', '1jo-2-18-23', '1jo-2-24-29'] as const) assert.equal(await draft.load(id), '');
+    assert.equal(await draft.load('1jo-2-7-11'), '1 João mandamento');
+    assert.equal(await draft.load('10-13'), '2 João');
+  } finally { db.close(); await Dexie.delete(name); }
+});
+
+test('quatro rascunhos de 1 João 3 são independentes e preservam backups anteriores', async () => {
+  const name = `one-john-3-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name);
+  const progress = new DexieProgressRepository(db);
+  const draft = new LetterDraftRepository(db);
+  const ids = ['1jo-3-1-3', '1jo-3-4-10', '1jo-3-11-18', '1jo-3-19-24'] as const;
+  try {
+    await draft.save('anterior', '1jo-2-24-29');
+    const legacy = await progress.exportBackup();
+    for (const [i, id] of ids.entries()) await draft.save(`capítulo 3 ${i}`, id);
+    const current = await progress.exportBackup();
+    assert.equal(current.data.academyDrafts.length, legacy.data.academyDrafts.length + 4);
+    assert.deepEqual(current.data.xpLedger, legacy.data.xpLedger);
+    assert.deepEqual(current.data.academyProgress, legacy.data.academyProgress);
+    assert.deepEqual(current.data.srsCards, legacy.data.srsCards);
+    await draft.save('alterado', ids[0]);
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(current)), 'replace');
+    for (const [i, id] of ids.entries()) assert.equal(await draft.load(id), `capítulo 3 ${i}`);
+    assert.equal(await draft.load('1jo-2-24-29'), 'anterior');
+    await progress.importBackup(legacy, 'replace');
+    for (const id of ids) assert.equal(await draft.load(id), '');
+    assert.equal(await draft.load('1jo-2-24-29'), 'anterior');
+  } finally { db.close(); await Dexie.delete(name); }
+});
+
+test('rascunhos de 1 João 4 e restauro do backup mantêm dados anteriores', async () => {
+  const name = `one-john-4-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name);
+  const progress = new DexieProgressRepository(db);
+  const draft = new LetterDraftRepository(db);
+  const ids = ['1jo-4-1-6', '1jo-4-7-12', '1jo-4-13-21'] as const;
+  try {
+    await draft.save('anterior', '1jo-3-19-24');
+    await draft.save('outra carta', '1');
+    const legacy = await progress.exportBackup();
+    for (const [i, id] of ids.entries()) await draft.save(`capítulo 4 ${i}`, id);
+    const current = await progress.exportBackup();
+    assert.equal(current.data.academyDrafts.length, legacy.data.academyDrafts.length + 3);
+    assert.deepEqual(current.data.xpLedger, legacy.data.xpLedger);
+    assert.deepEqual(current.data.academyProgress, legacy.data.academyProgress);
+    assert.deepEqual(current.data.srsCards, legacy.data.srsCards);
+    await draft.save('alterado', ids[0]);
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(current)), 'replace');
+    for (const [i, id] of ids.entries()) assert.equal(await draft.load(id), `capítulo 4 ${i}`);
+    assert.equal(await draft.load('1jo-3-19-24'), 'anterior');
+    assert.equal(await draft.load('1'), 'outra carta');
+    await progress.importBackup(legacy, 'replace');
+    for (const id of ids) assert.equal(await draft.load(id), '');
+    assert.equal(await draft.load('1jo-3-19-24'), 'anterior');
+  } finally { db.close(); await Dexie.delete(name); }
+});
+
+test('rascunhos de 1 João 5 mantêm independência e restauram backups antigos e novos', async () => {
+  const name = `one-john-5-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name);
+  const progress = new DexieProgressRepository(db);
+  const draft = new LetterDraftRepository(db);
+  const ids = ['1jo-5-1-5', '1jo-5-6-12', '1jo-5-13-21'] as const;
+  try {
+    await draft.save('capítulo anterior', '1jo-4-13-21'); await draft.save('outra carta', '1');
+    const legacy = await progress.exportBackup();
+    for (const [i, id] of ids.entries()) await draft.save(`capítulo 5 ${i}`, id);
+    const current = await progress.exportBackup();
+    assert.equal(current.data.academyDrafts.length, legacy.data.academyDrafts.length + 3);
+    assert.deepEqual(current.data.xpLedger, legacy.data.xpLedger);
+    assert.deepEqual(current.data.academyProgress, legacy.data.academyProgress);
+    assert.deepEqual(current.data.srsCards, legacy.data.srsCards);
+    await draft.save('alterado', ids[0]);
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(current)), 'replace');
+    for (const [i, id] of ids.entries()) assert.equal(await draft.load(id), `capítulo 5 ${i}`);
+    assert.equal(await draft.load('1jo-4-13-21'), 'capítulo anterior'); assert.equal(await draft.load('1'), 'outra carta');
+    await progress.importBackup(legacy, 'replace');
+    for (const id of ids) assert.equal(await draft.load(id), '');
+    assert.equal(await draft.load('1jo-4-13-21'), 'capítulo anterior');
+  } finally { db.close(); await Dexie.delete(name); }
+});
+
+test('rascunhos de 3 João são independentes e restauro preserva backups antigos', async () => {
+  const name = `three-john-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name);
+  const progress = new DexieProgressRepository(db);
+  const draft = new LetterDraftRepository(db);
+  const ids = ['3jo-1-1-4', '3jo-1-5-8', '3jo-1-9-15'] as const;
+  try {
+    await draft.save('1 João', '1jo-5-13-21'); await draft.save('2 João', '1');
+    const legacy = await progress.exportBackup();
+    for (const [i, id] of ids.entries()) await draft.save(`3 João ${i}`, id);
+    const current = await progress.exportBackup();
+    assert.equal(current.data.academyDrafts.length, legacy.data.academyDrafts.length + 3);
+    assert.deepEqual(current.data.xpLedger, legacy.data.xpLedger);
+    assert.deepEqual(current.data.academyProgress, legacy.data.academyProgress);
+    assert.deepEqual(current.data.srsCards, legacy.data.srsCards);
+    await draft.save('alterado', ids[0]);
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(current)), 'replace');
+    for (const [i, id] of ids.entries()) assert.equal(await draft.load(id), `3 João ${i}`);
+    assert.equal(await draft.load('1jo-5-13-21'), '1 João'); assert.equal(await draft.load('1'), '2 João');
+    await progress.importBackup(legacy, 'replace');
+    for (const id of ids) assert.equal(await draft.load(id), '');
+    assert.equal(await draft.load('1jo-5-13-21'), '1 João'); assert.equal(await draft.load('1'), '2 João');
+  } finally { db.close(); await Dexie.delete(name); }
+});
+
+test('Filemom tem rascunhos próprios e restaura backups das outras cartas', async () => {
+  const name = `philemon-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name);
+  const progress = new DexieProgressRepository(db);
+  const draft = new LetterDraftRepository(db);
+  const ids = ['fm-1-1-7', 'fm-1-8-16', 'fm-1-17-25'] as const;
+  try {
+    await draft.save('1 João', '1jo-5-13-21'); await draft.save('2 João', '1'); await draft.save('3 João', '3jo-1-9-15');
+    const legacy = await progress.exportBackup();
+    for (const [i, id] of ids.entries()) await draft.save(`Filemom ${i}`, id);
+    const current = await progress.exportBackup();
+    assert.equal(current.data.academyDrafts.length, legacy.data.academyDrafts.length + 3);
+    assert.deepEqual(current.data.xpLedger, legacy.data.xpLedger);
+    assert.deepEqual(current.data.academyProgress, legacy.data.academyProgress);
+    assert.deepEqual(current.data.srsCards, legacy.data.srsCards);
+    await draft.save('alterado', ids[0]);
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(current)), 'replace');
+    for (const [i, id] of ids.entries()) assert.equal(await draft.load(id), `Filemom ${i}`);
+    assert.equal(await draft.load('1jo-5-13-21'), '1 João'); assert.equal(await draft.load('1'), '2 João'); assert.equal(await draft.load('3jo-1-9-15'), '3 João');
+    await progress.importBackup(legacy, 'replace');
+    for (const id of ids) assert.equal(await draft.load(id), '');
+    assert.equal(await draft.load('3jo-1-9-15'), '3 João');
+  } finally { db.close(); await Dexie.delete(name); }
+});
+
+test('Judas preserva rascunhos das cartas e backups anteriores sem alterar progresso', async () => {
+  const name = `jude-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name);
+  const progress = new DexieProgressRepository(db);
+  const draft = new LetterDraftRepository(db);
+  const ids = ['jd-1-1-4', 'jd-1-5-7'] as const;
+  try {
+    await draft.save('Filemom', 'fm-1-17-25'); await draft.save('3 João', '3jo-1-9-15');
+    const legacy = await progress.exportBackup();
+    for (const [i, id] of ids.entries()) await draft.save(`Judas ${i}`, id);
+    const current = await progress.exportBackup();
+    assert.equal(current.data.academyDrafts.length, legacy.data.academyDrafts.length + 2);
+    assert.deepEqual(current.data.xpLedger, legacy.data.xpLedger);
+    assert.deepEqual(current.data.academyProgress, legacy.data.academyProgress);
+    assert.deepEqual(current.data.srsCards, legacy.data.srsCards);
+    await draft.save('alterado', ids[0]);
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(current)), 'replace');
+    for (const [i, id] of ids.entries()) assert.equal(await draft.load(id), `Judas ${i}`);
+    assert.equal(await draft.load('fm-1-17-25'), 'Filemom');
+    await progress.importBackup(legacy, 'replace');
+    for (const id of ids) assert.equal(await draft.load(id), '');
+    assert.equal(await draft.load('fm-1-17-25'), 'Filemom'); assert.equal(await draft.load('3jo-1-9-15'), '3 João');
+  } finally { db.close(); await Dexie.delete(name); }
+});
+
+test('novos trechos de Judas preservam rascunhos anteriores e backup v2', async () => {
+  const name = `jude-more-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name);
+  const progress = new DexieProgressRepository(db);
+  const draft = new LetterDraftRepository(db);
+  const ids = ['jd-1-8-10', 'jd-1-11-13'] as const;
+  try {
+    await draft.save('Judas anterior', 'jd-1-5-7'); await draft.save('Filemom', 'fm-1-8-16');
+    const legacy = await progress.exportBackup();
+    for (const [i, id] of ids.entries()) await draft.save(`Judas novo ${i}`, id);
+    const current = await progress.exportBackup();
+    assert.equal(current.data.academyDrafts.length, legacy.data.academyDrafts.length + 2);
+    assert.deepEqual(current.data.xpLedger, legacy.data.xpLedger);
+    assert.deepEqual(current.data.academyProgress, legacy.data.academyProgress);
+    assert.deepEqual(current.data.srsCards, legacy.data.srsCards);
+    await draft.save('alterado', ids[0]);
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(current)), 'replace');
+    for (const [i, id] of ids.entries()) assert.equal(await draft.load(id), `Judas novo ${i}`);
+    assert.equal(await draft.load('jd-1-5-7'), 'Judas anterior');
+    await progress.importBackup(legacy, 'replace');
+    for (const id of ids) assert.equal(await draft.load(id), '');
+    assert.equal(await draft.load('jd-1-5-7'), 'Judas anterior'); assert.equal(await draft.load('fm-1-8-16'), 'Filemom');
+  } finally { db.close(); await Dexie.delete(name); }
+});
+
+test('últimos rascunhos de Judas restauram backups antigos sem alterar progresso', async () => {
+  const name = `jude-final-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name);
+  const progress = new DexieProgressRepository(db);
+  const draft = new LetterDraftRepository(db);
+  const ids = ['jd-1-14-16', 'jd-1-17-19', 'jd-1-20-23', 'jd-1-24-25'] as const;
+  try {
+    await draft.save('Judas anterior', 'jd-1-11-13'); await draft.save('Filemom', 'fm-1-17-25');
+    const legacy = await progress.exportBackup();
+    for (const [i, id] of ids.entries()) await draft.save(`Judas final ${i}`, id);
+    const current = await progress.exportBackup();
+    assert.equal(current.data.academyDrafts.length, legacy.data.academyDrafts.length + 4);
+    assert.deepEqual(current.data.xpLedger, legacy.data.xpLedger);
+    assert.deepEqual(current.data.academyProgress, legacy.data.academyProgress);
+    assert.deepEqual(current.data.srsCards, legacy.data.srsCards);
+    await draft.save('alterado', ids[0]);
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(current)), 'replace');
+    for (const [i, id] of ids.entries()) assert.equal(await draft.load(id), `Judas final ${i}`);
+    assert.equal(await draft.load('jd-1-11-13'), 'Judas anterior');
+    await progress.importBackup(legacy, 'replace');
+    for (const id of ids) assert.equal(await draft.load(id), '');
+    assert.equal(await draft.load('jd-1-11-13'), 'Judas anterior'); assert.equal(await draft.load('fm-1-17-25'), 'Filemom');
+  } finally { db.close(); await Dexie.delete(name); }
+});
+
+test('rascunho de 2 Pedro é independente e recuperável no backup sem afetar progresso', async () => {
+  const name = `two-peter-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name); const progress = new DexieProgressRepository(db); const repo = new LetterDraftRepository(db);
+  try {
+    await repo.save('Rascunho de Judas', 'jd-1-1-4');
+    const before = await progress.exportBackup();
+    await repo.save('Rascunho de 2 Pedro', '2pe-1-1-4');
+    await repo.save('Rascunho do crescimento', '2pe-1-5-11');
+    await repo.save('Rascunho do testemunho', '2pe-1-12-21');
+    const backup = await progress.exportBackup();
+    assert.deepEqual(backup.data.xpLedger, before.data.xpLedger);
+    assert.deepEqual(backup.data.srsCards, before.data.srsCards);
+    assert.deepEqual(backup.data.academyProgress, before.data.academyProgress);
+    await repo.save('Outra versão', '2pe-1-1-4');
+    await repo.save('Outra versão do crescimento', '2pe-1-5-11');
+    await repo.save('Outra versão do testemunho', '2pe-1-12-21');
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(backup)), 'replace');
+    assert.equal(await repo.load('2pe-1-1-4'), 'Rascunho de 2 Pedro');
+    assert.equal(await repo.load('2pe-1-5-11'), 'Rascunho do crescimento');
+    assert.equal(await repo.load('2pe-1-12-21'), 'Rascunho do testemunho');
+    assert.equal(await repo.load('jd-1-1-4'), 'Rascunho de Judas');
+    await progress.importBackup(before, 'replace');
+    assert.equal(await repo.load('2pe-1-1-4'), '');
+    assert.equal(await repo.load('2pe-1-5-11'), '');
+    assert.equal(await repo.load('2pe-1-12-21'), '');
+    assert.equal(await repo.load('jd-1-1-4'), 'Rascunho de Judas');
+  } finally { db.close(); await Dexie.delete(name); }
+});

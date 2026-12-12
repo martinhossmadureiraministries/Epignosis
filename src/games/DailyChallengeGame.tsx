@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { CalendarCheck, Share2 } from 'lucide-react';
 import { GreekRichText } from '../components/GreekRichText';
 import { RunLessonSuggestions } from '../components/LessonSuggestionCard';
@@ -34,6 +34,9 @@ export default function DailyChallengeGame() {
   const [done, setDone] = useState(false);
   const [practiceMode, setPracticeMode] = useState(false);
   const [xpAwarded, setXpAwarded] = useState<number | null>(null);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'already' | 'error'>('idle');
+  const submitting = useRef(false);
+  const pickedRef = useRef(false);
   const [shareMsg, setShareMsg] = useState('');
 
   const question = questions[Math.min(idx, questions.length - 1)]!;
@@ -44,24 +47,39 @@ export default function DailyChallengeGame() {
   const missedMistakes = dailyAnswersToMistakes(questions, displayAnswers);
 
   const choose = (optIdx: number) => {
-    if (checked) return;
+    if (checked || pickedRef.current) return;
+    pickedRef.current = true;
     setPicked(optIdx);
     const isOk = optIdx === question.correctIndex;
     playAnswerFeedback(isOk);
     setAnswers((prev) => [...prev, isOk]);
   };
 
-  const next = async () => {
-    if (!checked) return;
+  const saveResult = async (finalAnswers: boolean[]) => {
+    if (submitting.current) return;
+    submitting.current = true;
+    setSaveStatus('saving');
+    try {
+      const res = await repo.completeDailyChallenge(dateKey, seed, finalAnswers, questions.length);
+      setXpAwarded(res.xpAwarded);
+      setSaveStatus(res.alreadyCompleted ? 'already' : 'saved');
+    } catch {
+      setSaveStatus('error');
+    } finally {
+      submitting.current = false;
+    }
+  };
+  const next = () => {
+    if (!checked || submitting.current || done) return;
     if (idx + 1 < questions.length) {
       setIdx((i) => i + 1);
       setPicked(null);
+      pickedRef.current = false;
       return;
     }
     setDone(true);
     audioService.sfx('win');
-    const res = await repo.completeDailyChallenge(dateKey, seed, answers, questions.length);
-    setXpAwarded(res.xpAwarded);
+    if (!practiceMode) void saveResult(answers);
   };
 
   useGameKeyboard({
@@ -105,6 +123,7 @@ export default function DailyChallengeGame() {
             <PrimaryButton
               onClick={() => {
                 setPracticeMode(true);
+                pickedRef.current = false;
                 setAnswers([]);
                 setIdx(0);
                 setPicked(null);
@@ -133,11 +152,14 @@ export default function DailyChallengeGame() {
               <span key={i}>{v ? '🟨' : '⬛'}</span>
             ))}
           </div>
-          <p className="text-sm text-muted">
-            {xpAwarded !== null && xpAwarded > 0
-              ? `+${xpAwarded} XP registados no seu perfil!`
-              : 'Treino concluído (XP do desafio de hoje já tinha sido atribuído).'}
+          <p role="status" className="text-sm text-muted">
+            {practiceMode ? 'Treino de sessão concluído, sem alterar o resultado ou XP do dia.'
+              : saveStatus === 'saving' || saveStatus === 'idle' ? 'A guardar o resultado…'
+              : saveStatus === 'error' ? 'Não foi possível guardar o resultado. Pode tentar novamente antes de sair.'
+              : saveStatus === 'already' ? 'Já existe um resultado guardado para hoje; esta tentativa não o alterou.'
+              : `+${xpAwarded ?? 0} XP registados no seu perfil!`}
           </p>
+          {saveStatus === 'error' && <SecondaryButton onClick={() => void saveResult(answers)}>Tentar guardar novamente</SecondaryButton>}
           <div className="flex justify-center">
             <PrimaryButton onClick={handleShare}>
               <Share2 className="h-4 w-4" /> Partilhar sem spoilers

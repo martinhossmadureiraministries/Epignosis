@@ -268,7 +268,7 @@ export function GreekKeyboard(props: GreekKeyboardProps) {
       ))}
 
       {/* Linha utilitária: sigma final explícito, pontuação grega, espaço e Enter */}
-      <div className="flex items-center justify-center gap-1 sm:gap-1.5">
+      <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
         <button
           type="button"
           disabled={props.disabled}

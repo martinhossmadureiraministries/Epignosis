@@ -25,7 +25,7 @@ export interface GameDefinition {
   recommendedLevel: 1 | 2 | 3 | 4 | 5;
   release: '1.0.0' | '1.1.0' | '1.1' | '1.2' | '1.3' | '1.4' | '1.5';
   accent: 'burgundy' | 'gold' | 'navy' | 'success';
-  /** Se true, usa GameRunnerPage com XP por pontuação; se false, o jogo gere a sua própria gravação (ex.: diário 1×/dia). */
+  /** Se true, o jogo gere o seu resultado (por exemplo, desafio diário ou prática sem gravação); caso contrário o runner regista a partida. */
   selfManaged?: boolean;
   component: LazyExoticComponent<ComponentType<GameComponentProps>>;
 }

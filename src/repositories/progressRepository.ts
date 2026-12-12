@@ -568,31 +568,18 @@ export class DexieProgressRepository implements ProgressRepository {
       [this.target.dailyChallenges, this.target.xpLedger, this.target.userStats, this.target.dailyActivity],
       async () => {
         const existing = await this.target.dailyChallenges.get(dateKey);
+        // A primeira conclusão é o registo oficial: treinos e chamadas repetidas
+        // não devem substituir respostas, score ou XP já atribuídos.
+        if (existing) return { xpAwarded: 0, alreadyCompleted: true };
         const xp = computeDailyChallengeXp(score, totalItems);
-        const alreadyCompleted = Boolean(existing);
-        const xpAwarded = alreadyCompleted
-          ? 0
-          : await this.awardXp({
-              source: 'daily',
-              amount: xp,
-              refId: `daily:${dateKey}`,
-              now,
-              unique: true,
-            });
-
-        await this.target.dailyChallenges.put({
-          dateKey,
-          seed,
-          score: Math.max(existing?.score ?? 0, score),
-          totalItems,
-          xpAwarded: Math.max(existing?.xpAwarded ?? 0, xp),
-          completedAt: existing?.completedAt ?? now,
-          answers,
+        const xpAwarded = await this.awardXp({
+          source: 'daily', amount: xp, refId: `daily:${dateKey}`, now, unique: true,
         });
-        if (!alreadyCompleted) {
-          await this.bumpDailyActivityAndStreak({ gamesPlayed: 1 }, now);
-        }
-        return { xpAwarded, alreadyCompleted };
+        await this.target.dailyChallenges.add({
+          dateKey, seed, score, totalItems, xpAwarded, completedAt: now, answers: [...answers],
+        });
+        await this.bumpDailyActivityAndStreak({ gamesPlayed: 1 }, now);
+        return { xpAwarded, alreadyCompleted: false };
       },
     );
   }

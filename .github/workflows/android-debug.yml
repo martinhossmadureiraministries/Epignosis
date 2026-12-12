@@ -1,0 +1,73 @@
+name: Android — APK de teste
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'arena/**'
+    paths:
+      - '.github/workflows/android-debug.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  debug-apk:
+    name: Validar e criar APK universal de depuração
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.3'
+          cache: npm
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Preparar SDK Android
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$(command -v sdkmanager || find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort | tail -1 || true)"
+          test -n "$SDKMANAGER" || { echo 'sdkmanager não encontrado' >&2; exit 1; }
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund
+      - name: Verificar a aplicação
+        run: npm run verify
+      - name: Sincronizar Capacitor e base do corpus
+        run: npm run cap:sync
+      - name: Compilar APK de teste universal
+        working-directory: android
+        run: ./gradlew --no-daemon --console=plain -PdisableAbiSplits=true :app:assembleDebug
+      - name: Verificar pacote, assinatura e corpus
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
+          grep -F "package: name='ao.martinhossmadureira.epignosiskoine.debug'" /tmp/apk-badging.txt
+          unzip -l "$APK" > /tmp/apk-contents.txt
+          grep -E 'assets/public/assets/databases/.*\.db' /tmp/apk-contents.txt
+          if grep -E '(^|/)(AGENTS\.md|PLANO_CONTINUIDADE\.md)' /tmp/apk-contents.txt; then
+            echo 'Documentação de desenvolvimento inesperada no APK' >&2; exit 1
+          fi
+          mkdir -p debug-artifacts
+          cp "$APK" debug-artifacts/Epignosis-Koine-teste-debug.apk
+          (cd debug-artifacts && sha256sum Epignosis-Koine-teste-debug.apk > SHA256SUMS.txt)
+      - name: Guardar APK de teste (não é release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Epignosis-Koine-APK-teste-debug
+          path: debug-artifacts/*
+          if-no-files-found: error
+          retention-days: 3

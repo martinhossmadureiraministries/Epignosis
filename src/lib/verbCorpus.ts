@@ -70,3 +70,21 @@ export function isFiniteVerbGroup(group: string): boolean { return ['I', 'S', 'D
 export function presentPersons(forms: readonly VerbCorpusForm[]): VerbPerson[] {
   return VERB_PERSONS.filter((person) => forms.some((form) => form.person === person));
 }
+
+export interface CorpusVerbDirectoryEntry { strongs: string; lemma: string; transliteration: string; count: number }
+/** Todas as associações Strong etiquetadas como verbo, inclusive as sem entrada lexical. */
+export function corpusVerbDirectory(verses: readonly CompactVerse[], lexicon: VerbLexiconIndex): CorpusVerbDirectoryEntry[] {
+  const counts = new Map<number, number>();
+  for (const row of verses) for (const [, strong, code] of row[4]) {
+    if (code.startsWith('V-')) counts.set(strong, (counts.get(strong) ?? 0) + 1);
+  }
+  return [...counts].map(([number, count]) => {
+    const strongs = `G${number}`;
+    return { strongs, lemma: lexicon[strongs]?.l ?? '', transliteration: lexicon[strongs]?.t ?? '', count };
+  }).sort((a, b) => Number(a.strongs.slice(1)) - Number(b.strongs.slice(1)));
+}
+export function filterCorpusVerbDirectory(entries: readonly CorpusVerbDirectoryEntry[], query: string): CorpusVerbDirectoryEntry[] {
+  const term = normalizeLookup(query.trim());
+  if (!term) return [...entries];
+  return entries.filter(entry => normalizeLookup(`${entry.strongs} ${entry.lemma} ${entry.transliteration}`).includes(term));
+}

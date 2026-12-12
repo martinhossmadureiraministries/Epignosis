@@ -1,0 +1,118 @@
+// Depois de npm run build: CHROMIUM_PATH=… E2E_BASE_URL=… node scripts/test-carta-1joao-2-final.mjs
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+const base = (process.env.E2E_BASE_URL ?? 'http://127.0.0.1:4173').replace(/\/$/, '');
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const readProgress = (page) => page.evaluate(async () => {
+  const db = await new Promise((resolve, reject) => { const r = indexedDB.open('KoineStudioOfflineDB'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+  const result = {};
+  for (const name of ['srsCards', 'userStats', 'academyProgress', 'competencyMastery', 'xpLedger']) result[name] = await new Promise((resolve, reject) => { const r = db.transaction(name).objectStore(name).getAll(); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+  db.close(); return result;
+});
+try {
+  for (const width of [320, 360, 390, 430]) {
+    const context = await browser.newContext({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage(); const errors = []; page.on('pageerror', error => errors.push(String(error)));
+    const checkWidth = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `overflow ${width}px`);
+    try {
+      await page.goto(`${base}/#/academia/cartas/1joao`);
+      await page.getByRole('heading', { name: 'Mapa da carta' }).waitFor();
+      await page.getByRole('link', { name: /1 Jo 5:13–21 · Confiança e conclusão/ }).waitFor();
+      await page.getByRole('link', { name: /1 Jo 2:7–11 · Mandamento e luz/ }).tap();
+      await page.getByRole('heading', { name: '1 João 2:7–11 · Mandamento e luz' }).waitFor();
+      const before = await readProgress(page);
+      await page.getByLabel('A sua tradução de 1 Jo 2:7–11').fill(`Anterior ${width}`);
+      await page.getByRole('button', { name: 'Guardar rascunho' }).tap();
+      await page.getByText('Rascunho guardado neste dispositivo.').waitFor();
+      await page.getByRole('link', { name: 'Fazer pausa: rever 1 João 2:1–11' }).tap();
+      await page.getByRole('heading', { name: 'Desafio · 1 João 2:1–11' }).waitFor();
+      await context.setOffline(true);
+      await page.getByRole('button', { name: 'Verificar resposta' }).tap();
+      await page.getByText('Escolha uma resposta antes de verificar.').waitFor();
+      const answers = ['Presente ativo do indicativo, 1.ª singular', 'Presente e perfeito, ambos 1.ª plural', 'Aoristo ativo do indicativo, 3.ª singular', '2.ª plural, imperfeito', 'A escuridão passa', 'μένει'];
+      for (let i = 0; i < answers.length; i++) {
+        await page.getByText(`Questão ${i + 1} de 6`, { exact: false }).waitFor();
+        await page.getByLabel(answers[i], { exact: true }).check();
+        await page.getByRole('button', { name: 'Verificar resposta' }).tap();
+        await page.getByText(i ? 'Correto!' : 'Ainda não.', { exact: false }).waitFor();
+        await page.getByRole('button', { name: i === 5 ? 'Ver resultado' : 'Próxima questão' }).tap();
+      }
+      await page.getByText('5 de 6 respostas certas na primeira tentativa.').waitFor();
+      await page.getByRole('button', { name: 'Jogar novamente' }).tap();
+      await page.getByText('Questão 1 de 6', { exact: false }).waitFor();
+      assert.deepEqual(await readProgress(page), before); await checkWidth();
+      await context.setOffline(false);
+      await page.getByRole('link', { name: 'Pessoa, modo e condições · GR201 1.1' }).tap();
+      await page.getByRole('heading', { name: '13 · Amar e permanecer: modo no contexto' }).waitFor();
+      await page.getByRole('link', { name: 'Voltar ao estudo de revisão de 1 João 2:1–11' }).tap();
+      await page.getByRole('heading', { name: 'Desafio · 1 João 2:1–11' }).waitFor();
+      await page.getByRole('link', { name: 'Continuar para 1 João 2:12–17' }).tap();
+      await page.getByRole('heading', { name: '1 João 2:12–17 · Palavra, mundo e permanência' }).waitFor();
+      await context.setOffline(true);
+      await page.getByRole('button', { name: 'Mostrar transliteração' }).tap();
+      assert.equal(await page.getByText('Apoio aproximado:', { exact: false }).count(), 6);
+      await page.getByRole('button', { name: 'ἀγαπᾶτε', exact: true }).tap();
+      await page.getByText(/1 Jo 2:15 · G25/).waitFor();
+      await page.getByText(`Anterior ${width}`, { exact: true }).waitFor();
+      await page.getByLabel('Presente ativo do imperativo, 2.ª plural').check();
+      await page.getByRole('button', { name: 'Verificar resposta' }).tap();
+      await page.getByText('Correto!', { exact: false }).waitFor();
+      await page.getByLabel('A sua tradução de 1 Jo 2:12–17').fill(`Mundo ${width}`);
+      await page.getByRole('button', { name: 'Guardar rascunho' }).tap();
+      await page.getByText('Rascunho guardado neste dispositivo.').waitFor();
+      assert.deepEqual(await readProgress(page), before); await checkWidth();
+      await context.setOffline(false); await page.reload();
+      await page.waitForFunction(expected => document.querySelector('#onejohn-2-world-draft')?.value === expected, `Mundo ${width}`);
+      await page.getByRole('link', { name: 'Continuar para 1 João 2:18–23' }).tap();
+      await page.getByRole('heading', { name: '1 João 2:18–23 · Verdade e confissão' }).waitFor();
+      await context.setOffline(true);
+      await page.getByText(`Anterior ${width}`, { exact: true }).waitFor();
+      await page.getByText(`Mundo ${width}`, { exact: true }).waitFor();
+      await page.getByRole('button', { name: 'μεμενήκεισαν', exact: true }).tap();
+      await page.getByText(/1 Jo 2:19 · G3306/).waitFor();
+      await page.getByLabel('Mais-que-perfeito ativo do indicativo, 3.ª plural').check();
+      await page.getByRole('button', { name: 'Verificar resposta' }).tap();
+      await page.getByText('Correto!', { exact: false }).waitFor();
+      await page.getByLabel('A sua tradução de 1 Jo 2:18–23').fill(`Verdade ${width}`);
+      await page.getByRole('button', { name: 'Guardar rascunho' }).tap();
+      await page.getByText('Rascunho guardado neste dispositivo.').waitFor();
+      assert.deepEqual(await readProgress(page), before); await checkWidth();
+      await context.setOffline(false); await page.reload();
+      await page.waitForFunction(expected => document.querySelector('#onejohn-2-truth-draft')?.value === expected, `Verdade ${width}`);
+      const imperfect = page.getByRole('listitem').filter({ hasText: 'GR201 · 1.2' });
+      await imperfect.getByRole('link', { name: 'Abrir lição e voltar à carta' }).tap();
+      await page.getByRole('heading', { name: '7 · Uma condição com mais-que-perfeito' }).waitFor();
+      await page.getByRole('link', { name: 'Voltar ao estudo de 1 João 2:18–23' }).tap();
+      await page.getByRole('link', { name: 'Continuar para 1 João 2:24–29' }).tap();
+      await page.getByRole('heading', { name: '1 João 2:24–29 · Permanecer no que foi ouvido' }).waitFor();
+      await context.setOffline(true);
+      for (const value of [`Anterior ${width}`, `Mundo ${width}`, `Verdade ${width}`]) await page.getByText(value, { exact: true }).waitFor();
+      const same = page.getByRole('button', { name: 'μένετε', exact: true });
+      assert.equal(await same.count(), 2);
+      await same.nth(0).tap(); await page.getByText(/1 Jo 2:27 · G3306/).waitFor();
+      await page.getByText(/presente ativo do indicativo, 2.ª plural, segundo o corpus/).waitFor();
+      await same.nth(1).tap(); await page.getByText(/1 Jo 2:28 · G3306/).waitFor();
+      await page.getByText(/presente ativo do imperativo, 2.ª plural, segundo o corpus/).waitFor();
+      await page.getByLabel('Futuro ativo do indicativo, 2.ª plural').check();
+      await page.getByRole('button', { name: 'Verificar resposta' }).tap();
+      await page.getByText('Correto!', { exact: false }).waitFor();
+      await page.getByLabel('A sua tradução de 1 Jo 2:24–29').fill(`Permanecer ${width}`);
+      await page.getByRole('button', { name: 'Guardar rascunho' }).tap();
+      await page.getByText('Rascunho guardado neste dispositivo.').waitFor();
+      await page.getByRole('button', { name: 'Comparar propostas' }).tap();
+      await page.getByText('Duas propostas em revisão, não uma resposta única:').waitFor();
+      assert.deepEqual(await readProgress(page), before); await checkWidth();
+      await context.setOffline(false); await page.reload();
+      await page.waitForFunction(expected => document.querySelector('#onejohn-2-abide-draft')?.value === expected, `Permanecer ${width}`);
+      await page.getByRole('link', { name: 'Comparar o futuro de μένω na oficina' }).tap();
+      await page.getByRole('heading', { name: 'Conjugador piloto · 11 verbos' }).waitFor();
+      assert.equal(await page.locator('#pilot-verb').inputValue(), 'G3306');
+      assert.equal(await page.locator('#pilot-group').inputValue(), 'FAI');
+      await page.getByRole('link', { name: 'Voltar ao estudo de 1 João 2:24–29' }).tap();
+      await page.waitForFunction(expected => document.querySelector('#onejohn-2-abide-draft')?.value === expected, `Permanecer ${width}`);
+      assert.deepEqual(await readProgress(page), before); await checkWidth();
+      assert.deepEqual(errors, []);
+      console.log(`1 João 2:12–29 e desafio ${width}px: OK`);
+    } finally { await context.close(); }
+  }
+} finally { await browser.close(); }

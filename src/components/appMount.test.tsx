@@ -155,11 +155,11 @@ test('React DOM smoke: <App /> monta 6 rotas reais com Dexie seed (546 lemas), r
     );
     assert.ok(findButtonByText(container, 'Jogos') || container.querySelector('a[href="#/jogos"]'));
 
-    // 2) Hub de Jogos (19 jogos jogáveis)
+    // 2) Hub de Jogos (20 jogos jogáveis)
     act(() => {
       harness.dom.window.location.hash = '#/jogos';
     });
-    await waitForMatch(container, /19 jogos jogáveis na v1\.\d+\.\d+/, 'Hub de Jogos com 19 jogos');
+    await waitForMatch(container, /20 jogos jogáveis na v1\.\d+\.\d+/, 'Hub de Jogos com 20 jogos');
     for (const title of [
       'Unciais & Papiros',
       'Trilha dos Ditongos',

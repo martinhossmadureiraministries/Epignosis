@@ -1,0 +1,9 @@
+/** Consolidação de 3 João; citações do corpus e prática de sessão. */
+export const THREE_JOHN_REVIEW = [
+  { id: '3jr1', verseId: '3JN.1.1', greek: 'ὃν ἐγὼ ἀγαπῶ ἐν ἀληθείᾳ', question: 'Como o corpus analisa ἀγαπῶ?', options: ['Presente ativo do indicativo, 1.ª singular', 'Futuro passivo, 3.ª plural', 'Infinitivo'], correct: 0, feedback: 'ἀγαπῶ é presente ativo, 1.ª singular; o remetente é o sujeito.' },
+  { id: '3jr2', verseId: '3JN.1.3', greek: 'ἐχάρην γὰρ λίαν', question: 'Como traduzir ἐχάρην em contexto?', options: ['Alegrei-me', 'Fui necessariamente alegrado', 'Eles virão'], correct: 0, feedback: 'Embora o corpus etiquete o aoristo como passivo, «alegrei-me» é tradução natural.' },
+  { id: '3jr3', verseId: '3JN.1.6', greek: 'καλῶς ποιήσεις προπέμψας', question: 'Como o corpus analisa ποιήσεις?', options: ['Futuro ativo do indicativo, 2.ª singular', 'Presente passivo, 1.ª plural', 'Particípio feminino'], correct: 0, feedback: 'ποιήσεις é futuro ativo, 2.ª singular: «farás».' },
+  { id: '3jr4', verseId: '3JN.1.8', greek: 'ἵνα συνεργοὶ γινώμεθα τῇ ἀληθείᾳ', question: 'Que modo tem γινώμεθα nesta construção?', options: ['Subjuntivo médio', 'Imperativo ativo', 'Indicativo futuro'], correct: 0, feedback: 'γινώμεθα é presente médio do subjuntivo com ἵνα.' },
+  { id: '3jr5', verseId: '3JN.1.11', greek: 'μὴ μιμοῦ τὸ κακὸν', question: 'Como o corpus analisa μιμοῦ?', options: ['Presente médio do imperativo, 2.ª singular', 'Aoristo ativo, 3.ª plural', 'Substantivo'], correct: 0, feedback: 'μιμοῦ é imperativo médio com μή: «não imites».' },
+  { id: '3jr6', verseId: '3JN.1.15', greek: 'ἀσπάζου τοὺς φίλους κατ’ ὄνομα', question: 'Qual é a função de ἀσπάζου?', options: ['Imperativo, «saúda»', 'Indicativo, «eles saúdam»', 'Nome, «saudação»'], correct: 0, feedback: 'ἀσπάζου é imperativo médio, 2.ª singular; ἀσπάζονταί no mesmo versículo é indicativo plural.' },
+] as const;

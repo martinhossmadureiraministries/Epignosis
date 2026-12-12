@@ -22,16 +22,23 @@ import { getGameRelatedLessons, lessonPathFor } from '../lib/lessonRemediation';
 import { ttsAdapter } from '../native/tts';
 import type { GameRunResult } from '../repositories/progressRepository';
 import { getGameById } from './registry';
+import { GAME_GUIDES } from './gameGuide';
 import type { GameMistake } from './types';
 
 export default function GameRunnerPage() {
+  const { jogoId } = useParams<{ jogoId: string }>();
+  return <GameRunner key={jogoId} />;
+}
+
+function GameRunner() {
   const location = useLocation();
   const { jogoId } = useParams<{ jogoId: string }>();
   const game = getGameById(jogoId);
-  const { repo } = useProgress();
+  const { repo, snapshot } = useProgress();
   const { settings } = useSettings();
   const [runKey, setRunKey] = useState(0);
-  const [result, setResult] = useState<(GameRunResult & { score: number; durationSec: number }) | null>(null);
+  const [result, setResult] = useState<(GameRunResult & { score: number; durationSec: number; saved: boolean }) | null>(null);
+  const [saving, setSaving] = useState(false);
   const [lastMistakes, setLastMistakes] = useState<GameMistake[]>([]);
   const [rematchCount, setRematchCount] = useState(0);
   const [showInfo, setShowInfo] = useState(false);
@@ -43,14 +50,16 @@ export default function GameRunnerPage() {
     (score: number, mistakes?: GameMistake[]) => {
       if (submittedRef.current || !game) return;
       submittedRef.current = true;
+      setSaving(true);
       const durationSec = getElapsedSeconds();
       const missed = mistakes ?? [];
       setLastMistakes(missed);
       setRematchCount(saveRematchStrongs(game.id, missed.map((m) => m.strongs)));
       void repo
         .recordGameRun(game.id, score, durationSec, missed)
-        .then((res) => setResult({ ...res, score, durationSec }))
-        .catch(() => setResult({ xpAwarded: 0, capped: false, bestScore: score, score, durationSec }));
+        .then((res) => setResult({ ...res, score, durationSec, saved: true }))
+        .catch(() => setResult({ xpAwarded: 0, capped: false, bestScore: 0, score, durationSec, saved: false }))
+        .finally(() => setSaving(false));
     },
     [game, getElapsedSeconds, repo],
   );
@@ -60,7 +69,7 @@ export default function GameRunnerPage() {
       <Card className="p-8 text-center space-y-4 max-w-lg mx-auto">
         <h1 className="font-display text-3xl font-bold text-fg">Jogo não encontrado</h1>
         <p className="text-sm text-muted">
-          O jogo “{jogoId}” não existe nesta versão. Veja o catálogo completo e os lançamentos das atualizações v1.4–v1.5.
+          O jogo “{jogoId}” não existe nesta versão. Consulte os jogos disponíveis no catálogo.
         </p>
         <Link
           to="/jogos"
@@ -74,6 +83,8 @@ export default function GameRunnerPage() {
 
   const GameComponent = game.component;
   const relatedLessons = getGameRelatedLessons(game.id, 3);
+  const guide = GAME_GUIDES[game.id];
+  const stats = snapshot.gameStats[game.id];
   const isPlaying = !(result && !game.selfManaged);
 
   const replay = () => {
@@ -135,6 +146,7 @@ export default function GameRunnerPage() {
         </button>
       </header>
 
+      <button type="button" onClick={() => setShowInfo(value => !value)} aria-expanded={showInfo} className="min-h-10 text-sm font-bold underline text-burgundy dark:text-gold">{showInfo ? 'Ocultar regras e dicas' : 'Como jogar · regras, dicas e progresso'}</button>
       {showInfo && (
         <Card className="p-4 space-y-2.5 animate-pop-in border-burgundy/20 dark:border-gold/25">
           <div className="flex items-start justify-between gap-2">
@@ -142,6 +154,9 @@ export default function GameRunnerPage() {
             <Pill tone="gold">N{game.recommendedLevel}+</Pill>
           </div>
           <p className="text-sm text-fg/90 leading-relaxed">{game.description}</p>
+          {guide && <div className="space-y-2 text-sm"><ol className="list-decimal pl-5 space-y-1">{guide.steps.map(step => <li key={step}>{step}</li>)}</ol><p><strong>Dica:</strong> {guide.tip}</p><p><strong>Progresso:</strong> {guide.progress}</p></div>}
+          {!game.selfManaged && <p className="text-xs text-muted">Histórico guardado: {stats?.plays ?? 0} partidas · recorde {stats?.bestScore ?? 0}{stats?.lastPlayedAt ? ` · última partida ${new Date(stats.lastPlayedAt).toLocaleDateString('pt-PT')}` : ''}. Este histórico não mede domínio.</p>}
+          {game.id !== 'leituras' && game.id !== 'memory' && <p className="text-xs text-muted">N{game.recommendedLevel}+ é uma recomendação de estudo, não um seletor de dificuldade. Níveis configuráveis estão disponíveis na Memória e no Desafio de Leitura.</p>}
           {relatedLessons.length > 0 && (
             <div className="pt-1 space-y-1.5">
               <p className="text-[11px] font-bold text-fg">Lições ligadas:</p>
@@ -169,7 +184,8 @@ export default function GameRunnerPage() {
               <Trophy className="h-7 w-7" />
             </div>
             <div>
-              <h2 className="font-display text-3xl font-bold text-fg">Partida registada!</h2>
+              <h2 className="font-display text-3xl font-bold text-fg">{result.saved ? 'Partida registada!' : 'Partida concluída'}</h2>
+              {!result.saved && <p role="alert" className="text-sm text-danger mt-2">Não foi possível confirmar o registo da partida. Pontos são apenas desta sessão; XP e recorde não foram confirmados.</p>}
               <p className="text-xs text-muted mt-0.5">
                 {game.shortTitle} · {lastMistakes.length === 0 ? 'Sem erros' : `${lastMistakes.length} ${lastMistakes.length === 1 ? 'ponto a rever' : 'pontos a rever'}`}
               </p>
@@ -181,24 +197,24 @@ export default function GameRunnerPage() {
               </div>
               <div className="rounded-xl border border-line bg-card-alt/40 p-3">
                 <span className="block text-[11px] text-muted">Recorde</span>
-                <strong className="font-mono text-2xl text-burgundy dark:text-gold tabular-nums">{result.bestScore}</strong>
+                <strong className="font-mono text-2xl text-burgundy dark:text-gold tabular-nums">{result.saved ? result.bestScore : '—'}</strong>
               </div>
               <div className="rounded-xl border border-line bg-card-alt/40 p-3">
                 <span className="block text-[11px] text-muted">XP ganho</span>
-                <strong className="font-mono text-2xl text-success dark:text-emerald-300 tabular-nums">+{result.xpAwarded}</strong>
+                <strong className="font-mono text-2xl text-success dark:text-emerald-300 tabular-nums">{result.saved ? `+${result.xpAwarded}` : '—'}</strong>
               </div>
             </div>
 
-            {result.capped && (
+            {result.saved && result.capped && result.durationSec >= 4 && (
               <p className="text-xs text-muted text-left rounded-lg bg-card-alt/50 px-3 py-2">
-                Limite diário de XP em jogos atingido (máx. 120 XP/jogo e 300 XP/dia). Continue a treinar livremente — recordes, diagnóstico de lições e SM-2 continuam ativos!
+                Limite diário de XP em jogos atingido (máx. 120 XP/jogo e 300 XP/dia). Continue a treinar: os erros podem sugerir lições e ajustar cartões já existentes.
               </p>
             )}
-            {!result.capped && result.xpAwarded === 0 && result.score > 0 && (
+            {result.saved && result.xpAwarded === 0 && result.score > 0 && (
               <p className="text-xs text-muted text-left rounded-lg bg-card-alt/50 px-3 py-2">
                 {result.durationSec < 4
-                  ? 'Partida abaixo de 4 s: pela regra anti-automação não atribui XP, mas os seus erros e revisões SM-2 foram registados normalmente.'
-                  : 'XP em jogos = ⌊pontos ÷ 4⌋ (ou teto diário já atingido). As revisões SM-2 e as sugestões de lições continuam a contar.'}
+                  ? 'Partida abaixo de 4 s: pela regra anti-automação não atribui XP, mas a partida e os erros foram registados; cartões existentes elegíveis podem ser ajustados.'
+                  : 'XP em jogos = ⌊pontos ÷ 4⌋ (ou teto diário já atingido). Os erros podem sugerir lições e ajustar cartões existentes elegíveis.'}
               </p>
             )}
 
@@ -262,6 +278,8 @@ export default function GameRunnerPage() {
 
           <RunLessonSuggestions gameId={game.id} mistakes={lastMistakes} limit={2} />
         </div>
+      ) : saving && !game.selfManaged ? (
+        <Card className="p-6 text-center text-sm"><p role="status">A guardar a partida…</p></Card>
       ) : (
         <>
           {paused && !game.selfManaged && (

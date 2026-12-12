@@ -3,10 +3,9 @@ import { Check } from 'lucide-react';
 import { GreekRichText } from '../components/GreekRichText';
 import { GameHud, readRematchStrongs, useGreekScaleMultiplier } from '../components/game/GameUi';
 import { Pill, PrimaryButton, SecondaryButton } from '../components/ui/primitives';
-import { CURATED_LEXICON } from '../data/curatedLexicon';
 import { MEMORY_PARADIGM_PAIRS } from '../data/gamesData';
 import { useSessionSeed } from '../hooks/useSessionSeed';
-import { sampleDeterministic } from '../lib/expandedGamesLogic';
+import { makeMemoryPairs, type MemoryLevel, type MemoryMode } from '../lib/memoryLevels';
 import { createMemoryDeck, type MemoryCardItem, type MemoryPairSeed } from '../lib/greekGamesLogic';
 import { audioService } from '../native/audio';
 import { hapticsAdapter } from '../native/haptics';
@@ -14,37 +13,12 @@ import { ttsAdapter } from '../native/tts';
 import { useSettings } from '../contexts/SettingsContext';
 import type { GameComponentProps, GameMistake } from './types';
 
-type MemoryMode = 'analysis' | 'gloss';
-
-const GLOSS_POOL = CURATED_LEXICON.filter(
-  (e) =>
-    !e.lemma.includes(',') &&
-    !['Artigo', 'Pronome', 'Partícula', 'Preposição', 'Conjunção'].includes(e.pos) &&
-    e.freqNT >= 30 &&
-    e.glossPt.split(/[,;/]/)[0]!.trim().length <= 22,
-);
-
-function buildGlossPairs(seed: number, missedStrongs: readonly string[]): MemoryPairSeed[] {
-  const missed = new Set(missedStrongs);
-  const priority = sampleDeterministic(GLOSS_POOL.filter((e) => missed.has(e.strongs)), 6, seed);
-  const rest = sampleDeterministic(
-    GLOSS_POOL.filter((e) => !missed.has(e.strongs)),
-    6,
-    seed + 7,
-  );
-  return [...priority, ...rest].slice(0, 6).map((e) => ({
-    pairId: e.strongs,
-    greek: e.lemma,
-    analysis: e.glossPt.split(/[,;/]/)[0]!.trim(),
-    gloss: `${e.freqNT}× no NT`,
-  }));
-}
-
 export default function MemoryGame({ onFinish, paused = false }: GameComponentProps) {
   const sessionSeed = useSessionSeed('memory');
   const greekMult = useGreekScaleMultiplier();
   const { settings } = useSettings();
   const [mode, setMode] = useState<MemoryMode>('analysis');
+  const [level, setLevel] = useState<MemoryLevel>('padrao');
   const seedBumpRef = useRef(0);
   const [pairs, setPairs] = useState<MemoryPairSeed[]>(() => MEMORY_PARADIGM_PAIRS);
   const [deck, setDeck] = useState<MemoryCardItem[]>(() => createMemoryDeck(MEMORY_PARADIGM_PAIRS, 23 + sessionSeed));
@@ -73,15 +47,14 @@ export default function MemoryGame({ onFinish, paused = false }: GameComponentPr
     };
   }, []);
 
-  const resetDeck = (nextMode: MemoryMode, bump: number) => {
+  const resetDeck = (nextMode: MemoryMode, nextLevel: MemoryLevel, bump: number) => {
     clearPendingTimeout();
     lockRef.current = false;
     mistakesRef.current = [];
     missedPairsRef.current = new Set();
     setMissedCount(0);
     const missed = readRematchStrongs('memory');
-    const nextPairs =
-      nextMode === 'analysis' ? MEMORY_PARADIGM_PAIRS : buildGlossPairs(sessionSeed + bump * 17, missed);
+    const nextPairs = makeMemoryPairs(nextMode, nextLevel, sessionSeed + bump * 17, missed);
     setRematchCount(
       nextMode === 'gloss' ? nextPairs.filter((p) => missed.includes(p.pairId)).length : 0,
     );
@@ -97,7 +70,7 @@ export default function MemoryGame({ onFinish, paused = false }: GameComponentPr
     if (nextMode === mode) return;
     setMode(nextMode);
     seedBumpRef.current += 1;
-    resetDeck(nextMode, seedBumpRef.current);
+    resetDeck(nextMode, level, seedBumpRef.current);
   };
 
   const handleFlip = (card: MemoryCardItem) => {
@@ -187,7 +160,7 @@ export default function MemoryGame({ onFinish, paused = false }: GameComponentPr
           type="button"
           onClick={() => {
             seedBumpRef.current += 1;
-            resetDeck(mode, seedBumpRef.current);
+            resetDeck(mode, level, seedBumpRef.current);
           }}
           className="min-h-9 px-2.5 text-xs font-semibold text-muted hover:text-fg"
         >
@@ -195,10 +168,17 @@ export default function MemoryGame({ onFinish, paused = false }: GameComponentPr
         </button>
       </div>
 
+      <div className="rounded-xl border border-line bg-card p-3 space-y-2">
+        <label htmlFor="memory-level" className="block text-sm font-bold">Nível do baralho</label>
+        <select id="memory-level" value={level} disabled={paused} onChange={event => { const next = event.target.value as MemoryLevel; if (next === level) return; setLevel(next); seedBumpRef.current += 1; resetDeck(mode, next, seedBumpRef.current); }} className="w-full min-h-11 rounded-xl border border-line bg-card px-3 text-sm">
+          <option value="orientado">Orientado · 4 pares · treino sem XP</option><option value="padrao">Padrão · 6 pares · partida registável</option><option value="desafio">Desafio · 8 pares · treino sem XP</option>
+        </select>
+        <p className="text-xs text-muted">Mudar de nível, modo ou baralhar reinicia a ronda. Os níveis de treino não gravam partida, recorde, XP ou cartões; o padrão mantém as regras e o histórico anteriores.</p>
+      </div>
       <GameHud
         roundLabel={
           <>
-            <Pill tone="neutral">Jogadas: {moves}</Pill>
+            <Pill tone="neutral">Jogadas: {moves}</Pill><Pill tone="neutral">{matchedPairIds.size}/{pairs.length} pares</Pill>{level !== 'padrao' && <Pill tone="gold">Treino · sem registo</Pill>}
             {rematchCount > 0 && <Pill tone="gold">Foco nos erros</Pill>}
           </>
         }
@@ -257,7 +237,7 @@ export default function MemoryGame({ onFinish, paused = false }: GameComponentPr
             {pairs.length} pares em <strong className="text-fg">{moves} jogadas</strong> (mínimo: {idealMoves})
             {missedCount > 0 && ` · ${missedCount} ${missedCount === 1 ? 'par hesitou' : 'pares hesitaram'}`}
           </p>
-          <p className="font-mono text-3xl font-bold text-burgundy dark:text-gold">{liveScore} pts</p>
+          <p className="font-mono text-3xl font-bold text-burgundy dark:text-gold">{liveScore} pts</p>{level !== 'padrao' && <p role="status" className="text-sm text-muted">Pontuação de treino apenas nesta sessão, sem XP, recorde ou alteração de cartões.</p>}
           <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-2">
             <SecondaryButton
               onClick={() => {
@@ -268,15 +248,15 @@ export default function MemoryGame({ onFinish, paused = false }: GameComponentPr
                   }
                 }
                 seedBumpRef.current += 1;
-                resetDeck(mode, seedBumpRef.current);
+                resetDeck(mode, level, seedBumpRef.current);
               }}
               className="justify-center"
             >
               Treinar novo baralho
             </SecondaryButton>
-            <PrimaryButton onClick={() => onFinish(liveScore, mistakesRef.current)} className="justify-center">
+            {level === 'padrao' && <PrimaryButton onClick={() => onFinish(liveScore, mistakesRef.current)} className="justify-center">
               Registar pontuação →
-            </PrimaryButton>
+            </PrimaryButton>}
           </div>
         </div>
       )}

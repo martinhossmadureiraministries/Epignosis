@@ -19,8 +19,8 @@ try {
       await page.getByRole('link', { name: /Ler e traduzir 1 João/ }).tap();
       await page.getByRole('heading', { name: 'Ler e traduzir 1 João' }).waitFor();
       await page.getByRole('heading', { name: 'Mapa da carta' }).waitFor();
-      assert.equal(await page.getByText(/Capítulo [3-5] · Planeado/).count(), 3);
-      await page.getByText('1 Jo 2:12–29 · Planeado').waitFor();
+      await page.getByRole('link', { name: /1 Jo 5:13–21 · Confiança e conclusão/ }).waitFor();
+      await page.getByRole('link', { name: /1 Jo 2:24–29 · Permanecer no que foi ouvido/ }).waitFor();
       await page.goto(`${base}/#/academia`);
       await page.getByRole('link', { name: /Ler e traduzir cartas · 1 João/ }).tap();
       await page.getByRole('heading', { name: 'Ler e traduzir 1 João' }).waitFor();

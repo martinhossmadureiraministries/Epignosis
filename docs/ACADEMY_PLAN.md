@@ -1,5 +1,7 @@
 # Epígnosis Koiné — Plano da Academia de Grego Bíblico (nativo Android)
 
+> Nota de continuidade: os números de 19 jogos e o congelamento mencionados abaixo descrevem etapas anteriores. A pedido posterior, a Arena tem 20 jogos; consulte `PLANO_CONTINUIDADE.md` para o estado atual.
+
 > Direção de produto: aplicação Android (Capacitor) e preview web, sem conta obrigatória para o estudo local. A leitura humana gravada é opcional e requer internet. O APK ainda não foi gerado; consulte as limitações de áudio e distribuição em `VOICE_B1.md` e `AUDIO_HUMANO_PILOTO.md`.
 
 ## 1. Princípios fixos

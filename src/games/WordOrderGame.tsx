@@ -39,7 +39,7 @@ const EXTRA_ROUNDS: WordOrderRoundSeed[] = [
     ref: 'João 1:1 (Parte C)',
     translationPt: 'e Deus era o Verbo / e o Verbo era Deus',
     emphasisNote:
-      'θεός (sem artigo) antecede ἦν: predicado qualitativo (Regra de Colwell); ὁ λόγος, com artigo, é o sujeito.',
+      'θεός é predicado anartro anteposto e ὁ λόγος, com artigo, é sujeito. A força qualitativa é uma interpretação discutida: a posição e a regra de Colwell, por si só, não a provam.',
     tokens: [
       { id: 'c1', greek: 'καὶ', gloss: 'e', role: 'Conjunção' },
       { id: 'c2', greek: 'θεὸς', gloss: 'Deus', role: 'Predicativo Nom.' },

@@ -301,6 +301,19 @@ export const READER_GLOSS_PT: Readonly<Record<string, string>> = {
   G1112: 'murmuração, cochicho, rumor queixoso',
   G5007: 'talento (unidade de peso e moeda de grande valor)',
   G589: 'partir em viagem, ir para fora da região, ausentar-se',
+  // 2 Pedro 1:2, 1:5–11 e 1:21
+  G4710: 'empenho, diligência, zelo',
+  G3923: 'acrescentar, trazer juntamente',
+  G2023: 'suprir, acrescentar, conceder',
+  G703: 'virtude, excelência',
+  G4394: 'profecia, mensagem profética',
+  G4146: 'ricamente, abundantemente',
+  G1529: 'entrada, acesso',
+  G4129: 'multiplicar, aumentar; ser multiplicado',
+  G1922: 'conhecimento, reconhecimento',
+  // Filemom 1:15
+  G5563: 'separar, afastar; separar-se',
+  G568: 'estar afastado; receber plenamente, ter de volta',
   // GR201 · 1.9: Jo 15:14–17
   G1781: 'mandar, ordenar, dar instruções',
   // GR201 · 1.8: Mc 1:9–13

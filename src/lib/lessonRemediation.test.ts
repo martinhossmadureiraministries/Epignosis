@@ -41,7 +41,7 @@ test('Integridade curricular: todos os códigos em TOPIC_META existem nas 41 li�
   }
 });
 
-test('Todos os 19 jogos jogáveis e os 4 do roteiro estão ligados a lições reais com rotas /curso/...', () => {
+test('Todos os 20 jogos jogáveis e os 4 do roteiro estão ligados a lições reais com rotas /curso/...', () => {
   for (const g of [...GAME_REGISTRY, ...UPCOMING_GAMES]) {
     assert.ok((GAME_TOPICS[g.id] ?? []).length >= 1, `${g.id} tem tópicos curriculares`);
     const related = getGameRelatedLessons(g.id, 2);

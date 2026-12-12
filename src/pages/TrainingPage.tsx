@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router';
 import { Card, PageHeader, Pill } from '../components/ui/primitives';
+import { GAME_REGISTRY } from '../games/registry';
 import { ALL_LESSONS } from '../data/curriculum';
 import { useProgress } from '../hooks/useProgress';
 import { COMPETENCY_MAP } from '../lib/academy/competencies';
@@ -133,12 +134,23 @@ export default function TrainingPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
             { to: '/academia/cartas/2joao', icon: BookOpen, title: 'Ler e traduzir cartas', desc: 'Estude 2 João por trechos com as lições existentes da Academia.', badge: 'Piloto' },
-            { to: '/academia/cartas/1joao', icon: BookOpen, title: 'Ler e traduzir 1 João', desc: 'Estude o capítulo 1 e 2:1–11; o restante está planeado.', badge: 'Em revisão' },
+            { to: '/academia/cartas/1joao', icon: BookOpen, title: 'Ler e traduzir 1 João', desc: 'Estude os cinco capítulos, disponíveis em revisão.', badge: 'Em revisão' },
             { to: '/academia/cartas/1joao/revisao1', icon: Gamepad2, title: 'Desafio de 1 João 1', desc: 'Pause a tradução e reveja palavras e formas do primeiro capítulo.', badge: 'Sessão' },
+            { to: '/academia/cartas/1joao/revisao2', icon: Gamepad2, title: 'Desafio de 1 João 2:1–11', desc: 'Reveja o início do capítulo 2 com feedback e lições partilhadas.', badge: 'Sessão' },
+            { to: '/academia/cartas/1joao/revisao3', icon: Gamepad2, title: 'Desafio de 1 João 2:12–29', desc: 'Reveja o final do capítulo 2 com feedback e lições partilhadas.', badge: 'Sessão' },
+            { to: '/academia/cartas/1joao/revisao4', icon: Gamepad2, title: 'Desafio de 1 João 3', desc: 'Reveja o capítulo 3 com feedback e lições partilhadas.', badge: 'Sessão' },
+            { to: '/academia/cartas/1joao/revisao5', icon: Gamepad2, title: 'Desafio de 1 João 4', desc: 'Reveja o capítulo 4 com feedback e lições partilhadas.', badge: 'Sessão' },
+            { to: '/academia/cartas/1joao/revisao6', icon: Gamepad2, title: 'Desafio de 1 João 5', desc: 'Consolide o capítulo final com feedback e lições partilhadas.', badge: 'Sessão' },
+            { to: '/academia/cartas/3joao', icon: BookOpen, title: 'Ler e traduzir 3 João', desc: 'Estude os 15 versículos em revisão, com lições partilhadas.', badge: 'Carta' },
+            { to: '/academia/cartas/3joao/revisao', icon: Gamepad2, title: 'Desafio de 3 João', desc: 'Consolide formas em contexto, com feedback e lições partilhadas.', badge: 'Sessão' },
+            { to: '/academia/cartas/filemom', icon: BookOpen, title: 'Ler e traduzir Filemom', desc: 'Teoria e prática nos 25 versículos em revisão.', badge: 'Carta' },
+            { to: '/academia/cartas/filemom/revisao', icon: Gamepad2, title: 'Desafio de Filemom', desc: 'Consolide formas, contexto e lições partilhadas.', badge: 'Sessão' },
+            { to: '/academia/cartas/2pedro', icon: BookOpen, title: 'Ler e traduzir 2 Pedro', desc: 'Leia 1:1–21 com teoria e tradução em revisão.', badge: 'Início' },
+            { to: '/academia/cartas/judas', icon: BookOpen, title: 'Ler e traduzir Judas', desc: 'Estude Judas 1:1–25 em revisão, com perguntas e leitura comparativa.', badge: 'Carta' },
             { to: '/treino/percurso', icon: Target, title: 'Percurso de Grego', desc: 'Una gramática, vocabulário frequente, declinações e leitura num plano de estudo.', badge: 'Plano' },
             { to: '/treino/verbos', icon: BookOpen, title: 'Oficina de Verbos', desc: 'Produza paradigmas, reconheça pessoas e interprete formas em contexto nas lições GR201.', badge: 'Oficina' },
             { to: '/treino/declinacoes', icon: Languages, title: 'Oficina de Declinações', desc: 'Treine paradigmas e consulte formas nominais atestadas no NT por lema, forma ou Strong.', badge: 'Oficina' },
-            { to: '/jogos', icon: Gamepad2, title: 'Arena · 19 jogos', desc: 'Treino lúdico congelado em 19 jogos; erros recomendam lições de Revisão Rápida.', badge: '19 jogos' },
+            { to: '/jogos', icon: Gamepad2, title: `Arena · ${GAME_REGISTRY.length} jogos`, desc: 'Pratique leitura, formas e vocabulário; alguns erros sugerem lições.', badge: `${GAME_REGISTRY.length} jogos` },
             { to: '/jogos/palavra-do-dia', icon: Sun, title: 'Palavra do Dia', desc: 'Um lema curado em PT com nota exegética, ocorrências reais e voz.', badge: 'Diário' },
             { to: '/licoes', icon: BookOpen, title: 'Revisão Rápida N1–N5', desc: `${lessonsDone}/${ALL_LESSONS.length} lições anteriores concluídas · consulta modular e salto de fase.`, badge: `${lessonsDone}/${ALL_LESSONS.length}` },
             { to: '/vocabulario/lexico', icon: Languages, title: 'Dicionário Strong', desc: '546 lemas curados em português e pesquisa nos 5.332 lemas do NT.', badge: '5.332' },

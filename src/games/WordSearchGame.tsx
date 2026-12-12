@@ -225,7 +225,7 @@ export default function WordSearchGame({ onFinish, paused = false }: GameCompone
                     aria-label={`Letra ${letter}, linha ${r + 1}, coluna ${c + 1}`}
                     aria-pressed={sel}
                     style={{ fontSize: `${(1.15 * greekMult).toFixed(2)}rem` }}
-                    className={`aspect-square min-h-9 min-w-9 rounded-lg border font-greek font-bold transition-colors select-none ${
+                    className={`aspect-square min-h-0 min-w-0 w-full rounded-lg border font-greek font-bold transition-colors select-none ${
                       sol
                         ? 'border-success bg-success text-white dark:bg-emerald-600'
                         : sel

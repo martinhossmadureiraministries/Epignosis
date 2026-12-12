@@ -92,6 +92,7 @@ export const GAME_TOPICS: Record<string, StudyTopic[]> = {
   // v1.0.x
   tinta: ['lexico'],
   word_search: ['decl-12', 'verbo-aor-fut', 'verbo-pres-impf', 'decl-3'],
+  leituras: ['sintaxe-casos', 'participios', 'verbo-aor-fut'],
   word_order: ['discurso', 'sintaxe-casos', 'casos-artigo', 'preposicoes'],
   memory: ['decl-12', 'verbo-pres-impf', 'lexico'],
   blitz: ['alfabeto', 'ditongos'],

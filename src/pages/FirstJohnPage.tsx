@@ -33,6 +33,7 @@ export default function FirstJohnPage() {
         <li className="rounded-lg border border-gold p-3"><Link className={link} to="/academia/cartas/1joao/revisao6">Pausa · Desafio de revisão de 1 Jo 5 →</Link><p>Opcional · prática de sessão</p></li>
       </ol>
     </Card>
+    <Card className="p-4 sm:p-5 space-y-2"><h2 className="font-display text-xl font-bold">Vocabulário e prática</h2><p className="text-sm">Estude palavras dos cinco capítulos e escolha se quer adicioná-las ao SM-2; jogue sem bloquear a leitura.</p><Link className={link} to="/academia/cartas/1joao/vocabulario">Abrir vocabulário de 1 João →</Link><br /><Link className={link} to="/jogos/leituras">Jogar desafio de leitura →</Link></Card>
     <Card className="p-4 sm:p-5 space-y-2"><h2 className="font-display text-xl font-bold">De 2 João para 1 João</h2><p className="text-sm">A verdade, o amor, a comunhão e a linguagem de andar reaparecem em contextos distintos. Compare as cartas sem pressupor que cada expressão tenha a mesma função.</p><Link className={link} to="/academia/cartas/2joao">Rever 2 João →</Link></Card>
   </div>;
 }

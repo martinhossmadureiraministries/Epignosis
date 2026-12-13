@@ -367,6 +367,11 @@ test('rascunho de 2 Pedro é independente e recuperável no backup sem afetar pr
     await repo.save('Rascunho de 2 Pedro', '2pe-1-1-4');
     await repo.save('Rascunho do crescimento', '2pe-1-5-11');
     await repo.save('Rascunho do testemunho', '2pe-1-12-21');
+    await repo.save('Rascunho da advertência', '2pe-2-1-10');
+    await repo.save('Rascunho das imagens', '2pe-2-11-22');
+    await repo.save('Rascunho da promessa', '2pe-3-1-10');
+    const beforeClosing = await progress.exportBackup();
+    await repo.save('Rascunho do final', '2pe-3-11-18');
     const backup = await progress.exportBackup();
     assert.deepEqual(backup.data.xpLedger, before.data.xpLedger);
     assert.deepEqual(backup.data.srsCards, before.data.srsCards);
@@ -374,15 +379,136 @@ test('rascunho de 2 Pedro é independente e recuperável no backup sem afetar pr
     await repo.save('Outra versão', '2pe-1-1-4');
     await repo.save('Outra versão do crescimento', '2pe-1-5-11');
     await repo.save('Outra versão do testemunho', '2pe-1-12-21');
+    await repo.save('Outra versão da advertência', '2pe-2-1-10');
+    await repo.save('Outra versão das imagens', '2pe-2-11-22');
+    await repo.save('Outra versão da promessa', '2pe-3-1-10');
     await progress.importBackup(parseAndValidateBackup(serializeBackup(backup)), 'replace');
     assert.equal(await repo.load('2pe-1-1-4'), 'Rascunho de 2 Pedro');
     assert.equal(await repo.load('2pe-1-5-11'), 'Rascunho do crescimento');
     assert.equal(await repo.load('2pe-1-12-21'), 'Rascunho do testemunho');
+    assert.equal(await repo.load('2pe-2-1-10'), 'Rascunho da advertência');
+    assert.equal(await repo.load('2pe-2-11-22'), 'Rascunho das imagens');
+    assert.equal(await repo.load('2pe-3-1-10'), 'Rascunho da promessa');
     assert.equal(await repo.load('jd-1-1-4'), 'Rascunho de Judas');
+    assert.equal(await repo.load('2pe-3-11-18'), 'Rascunho do final');
+    await progress.importBackup(beforeClosing, 'replace');
+    assert.equal(await repo.load('2pe-3-11-18'), '');
+    assert.equal(await repo.load('2pe-3-1-10'), 'Rascunho da promessa');
     await progress.importBackup(before, 'replace');
     assert.equal(await repo.load('2pe-1-1-4'), '');
     assert.equal(await repo.load('2pe-1-5-11'), '');
     assert.equal(await repo.load('2pe-1-12-21'), '');
+    assert.equal(await repo.load('2pe-2-1-10'), '');
+    assert.equal(await repo.load('2pe-2-11-22'), '');
+    assert.equal(await repo.load('2pe-3-1-10'), '');
     assert.equal(await repo.load('jd-1-1-4'), 'Rascunho de Judas');
+  } finally { db.close(); await Dexie.delete(name); }
+});
+
+test('rascunho de 1 Pedro é independente e compatível com backup anterior', async () => {
+  const name = `first-peter-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name); const progress = new DexieProgressRepository(db); const repo = new LetterDraftRepository(db);
+  try {
+    await repo.save('Final de 2 Pedro', '2pe-3-11-18');
+    const before = await progress.exportBackup();
+    await repo.save('Esperança viva', '1pe-1-1-5');
+    const beforeFaith = await progress.exportBackup();
+    await repo.save('Fé e alegria', '1pe-1-6-12');
+    const beforeHoliness = await progress.exportBackup();
+    await repo.save('Esperança e conduta', '1pe-1-13-21');
+    const backup = await progress.exportBackup();
+    assert.equal(backup.data.academyDrafts.length, before.data.academyDrafts.length + 3);
+    assert.deepEqual(backup.data.xpLedger, before.data.xpLedger);
+    assert.deepEqual(backup.data.srsCards, before.data.srsCards);
+    assert.deepEqual(backup.data.academyProgress, before.data.academyProgress);
+    await repo.save('alterado', '1pe-1-1-5');
+    await repo.save('outra versão', '1pe-1-6-12');
+    await repo.save('mudança', '1pe-1-13-21');
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(backup)), 'replace');
+    assert.equal(await repo.load('1pe-1-1-5'), 'Esperança viva');
+    assert.equal(await repo.load('1pe-1-6-12'), 'Fé e alegria');
+    assert.equal(await repo.load('1pe-1-13-21'), 'Esperança e conduta');
+    assert.equal(await repo.load('2pe-3-11-18'), 'Final de 2 Pedro');
+    await progress.importBackup(beforeHoliness, 'replace');
+    assert.equal(await repo.load('1pe-1-13-21'), '');
+    assert.equal(await repo.load('1pe-1-6-12'), 'Fé e alegria');
+    await progress.importBackup(beforeFaith, 'replace');
+    assert.equal(await repo.load('1pe-1-6-12'), '');
+    assert.equal(await repo.load('1pe-1-1-5'), 'Esperança viva');
+    await progress.importBackup(before, 'replace');
+    assert.equal(await repo.load('1pe-1-1-5'), '');
+    assert.equal(await repo.load('2pe-3-11-18'), 'Final de 2 Pedro');
+  } finally { db.close(); await Dexie.delete(name); }
+});
+
+
+test('rascunhos novos de 1 Pedro 1–2 preservam os anteriores e o backup v2', async () => {
+  const name = `first-peter-ch2-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name); const progress = new DexieProgressRepository(db); const repo = new LetterDraftRepository(db);
+  const ids = ['1pe-1-22-25', '1pe-2-1-10', '1pe-2-11-17', '1pe-2-18-25'] as const;
+  try {
+    await repo.save('1 Pedro anterior', '1pe-1-13-21');
+    await repo.save('2 Pedro anterior', '2pe-3-11-18');
+    const previous = await progress.exportBackup();
+    for (const [i, id] of ids.entries()) await repo.save(`Novo rascunho ${i}`, id);
+    const backup = await progress.exportBackup();
+    assert.equal(backup.data.academyDrafts.length, previous.data.academyDrafts.length + 4);
+    assert.deepEqual(backup.data.xpLedger, previous.data.xpLedger);
+    assert.deepEqual(backup.data.srsCards, previous.data.srsCards);
+    assert.deepEqual(backup.data.academyProgress, previous.data.academyProgress);
+    for (const id of ids) await repo.save('alterado', id);
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(backup)), 'replace');
+    for (const [i, id] of ids.entries()) assert.equal(await repo.load(id), `Novo rascunho ${i}`);
+    assert.equal(await repo.load('1pe-1-13-21'), '1 Pedro anterior');
+    assert.equal(await repo.load('2pe-3-11-18'), '2 Pedro anterior');
+    await progress.importBackup(previous, 'replace');
+    for (const id of ids) assert.equal(await repo.load(id), '');
+    assert.equal(await repo.load('1pe-1-13-21'), '1 Pedro anterior');
+    assert.equal(await repo.load('2pe-3-11-18'), '2 Pedro anterior');
+  } finally { db.close(); await Dexie.delete(name); }
+});
+
+
+test('cinco rascunhos de 1 Pedro 3–4 preservam os anteriores e restauram backups', async () => {
+  const name = `first-peter-3-4-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name); const progress = new DexieProgressRepository(db); const repo = new LetterDraftRepository(db);
+  const ids = ['1pe-3-1-7', '1pe-3-8-17', '1pe-3-18-22', '1pe-4-1-11', '1pe-4-12-19'] as const;
+  try {
+    await repo.save('Anterior 1 Pedro', '1pe-2-18-25'); await repo.save('Anterior 2 Pedro', '2pe-3-11-18');
+    const previous = await progress.exportBackup();
+    for (const [i, id] of ids.entries()) await repo.save(`Novo ${i}`, id);
+    const backup = await progress.exportBackup();
+    assert.equal(backup.data.academyDrafts.length, previous.data.academyDrafts.length + 5);
+    assert.deepEqual(backup.data.xpLedger, previous.data.xpLedger);
+    assert.deepEqual(backup.data.srsCards, previous.data.srsCards);
+    assert.deepEqual(backup.data.academyProgress, previous.data.academyProgress);
+    for (const id of ids) await repo.save('alterado', id);
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(backup)), 'replace');
+    for (const [i, id] of ids.entries()) assert.equal(await repo.load(id), `Novo ${i}`);
+    assert.equal(await repo.load('1pe-2-18-25'), 'Anterior 1 Pedro');
+    await progress.importBackup(previous, 'replace');
+    for (const id of ids) assert.equal(await repo.load(id), '');
+    assert.equal(await repo.load('1pe-2-18-25'), 'Anterior 1 Pedro');
+    assert.equal(await repo.load('2pe-3-11-18'), 'Anterior 2 Pedro');
+  } finally { db.close(); await Dexie.delete(name); }
+});
+
+test('rascunhos de 1 Pedro 5 preservam anteriores, progresso e backup', async () => {
+  const name = `first-peter-5-${Date.now()}-${Math.random()}`;
+  const db = new EpignosisDB(name); const progress = new DexieProgressRepository(db); const repo = new LetterDraftRepository(db);
+  const ids = ['1pe-5-1-7', '1pe-5-8-14'] as const;
+  try {
+    await repo.save('Anterior', '1pe-4-12-19'); const previous = await progress.exportBackup();
+    for (const [i, id] of ids.entries()) await repo.save(`Novo ${i}`, id);
+    const backup = await progress.exportBackup();
+    assert.equal(backup.data.academyDrafts.length, previous.data.academyDrafts.length + 2);
+    assert.deepEqual(backup.data.xpLedger, previous.data.xpLedger); assert.deepEqual(backup.data.srsCards, previous.data.srsCards); assert.deepEqual(backup.data.academyProgress, previous.data.academyProgress);
+    for (const id of ids) await repo.save('alterado', id);
+    await progress.importBackup(parseAndValidateBackup(serializeBackup(backup)), 'replace');
+    for (const [i, id] of ids.entries()) assert.equal(await repo.load(id), `Novo ${i}`);
+    assert.equal(await repo.load('1pe-4-12-19'), 'Anterior');
+    await progress.importBackup(previous, 'replace');
+    for (const id of ids) assert.equal(await repo.load(id), '');
+    assert.equal(await repo.load('1pe-4-12-19'), 'Anterior');
   } finally { db.close(); await Dexie.delete(name); }
 });

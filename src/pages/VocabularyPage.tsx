@@ -13,6 +13,9 @@ import {
 import { Card, PageHeader, Pill, PrimaryButton, ProgressBar, SecondaryButton, SegmentedControl, Sheet } from '../components/ui/primitives';
 import { useSettings } from '../contexts/SettingsContext';
 import type { LexiconEntry } from '../data/lexiconData';
+import { peterChapterKeys, type PeterLetter } from '../data/letters/peterVocabulary';
+import { ONE_JOHN_SRS_KEYS, oneJohnChapterKeys } from '../data/letters/oneJohnVocabulary';
+import { TWO_JOHN_SRS_KEYS } from '../data/letters/twoJohnVocabulary';
 import { getAcademyLessonById } from '../data/academy';
 import { useProgress } from '../hooks/useProgress';
 import { stripGreekDiacritics } from '../lib/greekPhonetics';
@@ -53,8 +56,19 @@ function SrsReviewPanel() {
   const lessonParam = params.get('licao');
   const candidate = getAcademyLessonById(lessonParam ?? undefined);
   const lesson = candidate?.id === lessonParam ? candidate : undefined;
-  const invalidFilter = Boolean((rawBand && !band) || (lessonParam && !lesson));
-  const allowedKeys = useMemo(() => invalidFilter ? new Set<string>() : lesson ? new Set(lesson.blocks.lexico.items.map((item) => item.strongs)) : undefined, [invalidFilter, lesson]);
+  const letterParam = params.get('carta');
+  const isTwoJohn = letterParam === '2joao';
+  const isOneJohn = letterParam === '1joao';
+  const isPeter = letterParam === '1pedro' || letterParam === '2pedro';
+  const chapterParam = params.get('capitulo');
+  const chapterValid = chapterParam === null || ((isOneJohn || letterParam === '1pedro') && /^[1-5]$/.test(chapterParam)) || (letterParam === '2pedro' && /^[1-3]$/.test(chapterParam));
+  const invalidFilter = Boolean((params.has('faixa') && !band) || (params.has('licao') && !lesson) || (params.has('carta') && !isTwoJohn && !isOneJohn && !isPeter) || !chapterValid);
+  const allowedKeys = useMemo(() => {
+    if (invalidFilter) return new Set<string>();
+    const letterKeys = isTwoJohn ? TWO_JOHN_SRS_KEYS : isOneJohn ? (chapterParam ? oneJohnChapterKeys(Number(chapterParam)) : ONE_JOHN_SRS_KEYS) : isPeter ? peterChapterKeys(letterParam as PeterLetter, chapterParam ? Number(chapterParam) : undefined) : undefined;
+    if (lesson && letterKeys) return new Set(lesson.blocks.lexico.items.map(item => item.strongs).filter(key => letterKeys.has(key)));
+    return lesson ? new Set(lesson.blocks.lexico.items.map(item => item.strongs)) : letterKeys;
+  }, [invalidFilter, lesson, isTwoJohn, isOneJohn, isPeter, letterParam, chapterParam]);
   const [direction, setDirection] = useState<'gr-pt' | 'pt-gr'>('gr-pt');
   const [includeNew, setIncludeNew] = useState(true);
   const [queue, setQueue] = useState<string[] | null>(null);
@@ -163,6 +177,9 @@ function SrsReviewPanel() {
           <Pill tone="burgundy">
             Cartão {Math.min(qIdx + 1, queue.length)}/{queue.length}
           </Pill>
+          {isPeter && <Link to={`/academia/cartas/${letterParam}/vocabulario`} className="min-h-9 text-xs font-semibold text-burgundy dark:text-gold underline inline-flex items-center">Voltar a {letterParam === '1pedro' ? '1 Pedro' : '2 Pedro'}</Link>}
+          {isOneJohn && <Link to="/academia/cartas/1joao/vocabulario" className="min-h-9 text-xs font-semibold text-burgundy dark:text-gold underline inline-flex items-center">Voltar a 1 João</Link>}
+          {isTwoJohn && <Link to="/academia/cartas/2joao/revisao" className="min-h-9 text-xs font-semibold text-burgundy dark:text-gold underline inline-flex items-center">Voltar a 2 João</Link>}
           {lesson && <Link to={`/academia/${lesson.id}/lexico`} className="min-h-9 text-xs font-semibold text-burgundy dark:text-gold underline inline-flex items-center">Voltar à lição</Link>}
           <button
             type="button"
@@ -262,6 +279,9 @@ function SrsReviewPanel() {
     <div className="space-y-5">
       {invalidFilter && <p role="alert" className="rounded-xl border border-line p-3 text-sm">Filtro não reconhecido; nenhuma sessão será iniciada. <Link to="/vocabulario/sm2" className="font-bold underline">Abrir revisão geral</Link>.</p>}
       {lesson && <p className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm">Léxico da lição <strong>{lesson.code}</strong>: só entram palavras desta lição que já tenham cartão. <Link to={`/academia/${lesson.id}/lexico`} className="font-bold underline text-burgundy dark:text-gold">Voltar à lição e adicionar os lemas</Link>.</p>}
+      {isPeter && !invalidFilter && <p className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm">Seleção de <strong>{letterParam === '1pedro' ? '1 Pedro' : '2 Pedro'}{chapterParam ? ` · capítulo ${chapterParam}` : ''}</strong>: só entram cartões já existentes, devidos ou ainda não iniciados. <Link to={`/academia/cartas/${letterParam}/vocabulario`} className="font-bold underline text-burgundy dark:text-gold">Voltar à carta</Link>.</p>}
+      {isOneJohn && <p className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm">Seleção de <strong>1 João{chapterParam ? ` · capítulo ${chapterParam}` : ''}</strong>: só entram cartões já existentes, devidos ou ainda não iniciados. <Link to="/academia/cartas/1joao/vocabulario" className="font-bold underline text-burgundy dark:text-gold">Voltar à carta</Link>.</p>}
+      {isTwoJohn && <p className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm">Seleção de <strong>2 João</strong>: só entram cartões já existentes, devidos ou ainda não iniciados. <Link to="/academia/cartas/2joao/revisao" className="font-bold underline text-burgundy dark:text-gold">Voltar à carta</Link>.</p>}
       {bandLabel && <p className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm">Sessão filtrada: <strong>{bandLabel}</strong> · apenas o vocabulário curado desta faixa. <Link to="/vocabulario/sm2" className="underline font-bold text-burgundy dark:text-gold">Remover filtro</Link></p>}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Card className="p-4">
@@ -763,7 +783,7 @@ export default function VocabularyPage() {
           />
         }
       />
-      {tab === 'sm2' ? <SrsReviewPanel key={`${params.get('faixa') ?? ''}:${params.get('licao') ?? ''}`} /> : <LexiconBrowser />}
+      {tab === 'sm2' ? <SrsReviewPanel key={params.toString()} /> : <LexiconBrowser />}
     </div>
   );
 }

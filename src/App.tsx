@@ -56,10 +56,15 @@ const FirstJohnSectionPage = lazy(() => import('./pages/FirstJohnSectionPage'));
 const FirstJohnReviewPage = lazy(() => import('./pages/FirstJohnReviewPage'));
 const ThirdJohnPage = lazy(() => import('./pages/ThirdJohnPage'));
 const ThirdJohnSectionPage = lazy(() => import('./pages/ThirdJohnSectionPage'));
+const FirstJohnVocabularyPage = lazy(() => import('./pages/FirstJohnVocabularyPage'));
+const SecondJohnReviewPage = lazy(() => import('./pages/SecondJohnReviewPage'));
 const ThirdJohnReviewPage = lazy(() => import('./pages/ThirdJohnReviewPage'));
 const PhilemonPage = lazy(() => import('./pages/PhilemonPage'));
 const PhilemonSectionPage = lazy(() => import('./pages/PhilemonSectionPage'));
 const PhilemonReviewPage = lazy(() => import('./pages/PhilemonReviewPage'));
+const PeterVocabularyPage = lazy(() => import('./pages/PeterVocabularyPage'));
+const FirstPeterPage = lazy(() => import('./pages/FirstPeterPage'));
+const FirstPeterSectionPage = lazy(() => import('./pages/FirstPeterSectionPage'));
 const SecondPeterPage = lazy(() => import('./pages/SecondPeterPage'));
 const SecondPeterSectionPage = lazy(() => import('./pages/SecondPeterSectionPage'));
 const JudePage = lazy(() => import('./pages/JudePage'));
@@ -313,6 +318,7 @@ function AppShell() {
               <Route path="/" element={<DashboardView />} />
               <Route path="/academia" element={<AcademyPage />} />
               <Route path="/academia/cartas/1joao" element={<FirstJohnPage />} />
+              <Route path="/academia/cartas/1joao/vocabulario" element={<FirstJohnVocabularyPage />} />
               <Route path="/academia/cartas/1joao/revisao1" element={<FirstJohnReviewPage key="review1" />} />
               <Route path="/academia/cartas/1joao/revisao2" element={<FirstJohnReviewPage key="review2" part={2} />} />
               <Route path="/academia/cartas/1joao/revisao3" element={<FirstJohnReviewPage key="review3" part={3} />} />
@@ -326,11 +332,16 @@ function AppShell() {
               <Route path="/academia/cartas/filemom" element={<PhilemonPage />} />
               <Route path="/academia/cartas/filemom/revisao" element={<PhilemonReviewPage />} />
               <Route path="/academia/cartas/filemom/:trecho" element={<PhilemonSectionPage />} />
+              <Route path="/academia/cartas/1pedro" element={<FirstPeterPage />} />
+              <Route path="/academia/cartas/1pedro/vocabulario" element={<PeterVocabularyPage key="1pedro" letter="1pedro" />} />
+              <Route path="/academia/cartas/1pedro/:trecho" element={<FirstPeterSectionPage />} />
               <Route path="/academia/cartas/2pedro" element={<SecondPeterPage />} />
+              <Route path="/academia/cartas/2pedro/vocabulario" element={<PeterVocabularyPage key="2pedro" letter="2pedro" />} />
               <Route path="/academia/cartas/2pedro/:trecho" element={<SecondPeterSectionPage />} />
               <Route path="/academia/cartas/judas" element={<JudePage />} />
               <Route path="/academia/cartas/judas/:trecho" element={<JudeSectionPage />} />
               <Route path="/academia/cartas/2joao" element={<LetterLearningPage />} />
+              <Route path="/academia/cartas/2joao/revisao" element={<SecondJohnReviewPage />} />
               <Route path="/academia/cartas/2joao/saudacao" element={<LetterGreetingPage />} />
               <Route path="/academia/cartas/2joao/verdade" element={<LetterWalkingPage />} />
               <Route path="/academia/cartas/2joao/advertencia" element={<LetterWarningPage />} />

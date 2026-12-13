@@ -41,9 +41,9 @@ export default function ReadingGame({ paused = false }: GameComponentProps) {
   useGameKeyboard({ optionCount: options.length, canPick: started && !done && picked === null, onPick: (i) => { const option = options[i]; if (option) choose(option.i); }, canAdvance: started && !done && picked !== null, onAdvance: next, paused });
 
   return <div className="max-w-2xl mx-auto space-y-4">
-    {!started ? <Card className="p-4 sm:p-5 space-y-4"><h2 className="font-display text-2xl font-bold">Desafio de leitura</h2><p className="text-sm text-muted">Leia citações de Judas, Filemom, 3 João e 2 Pedro, compare formas e receba explicações. As perguntas reutilizam os materiais das cartas.</p>
+    {!started ? <Card className="p-4 sm:p-5 space-y-4"><h2 className="font-display text-2xl font-bold">Desafio de leitura</h2><p className="text-sm text-muted">Leia citações de 1, 2 e 3 João, Judas, Filemom, 2 Pedro e 1 Pedro, compare formas e receba explicações. As perguntas reutilizam os materiais das cartas.</p>
       <fieldset><legend className="text-sm font-bold">Escolha as leituras</legend>{([
-        ['todas', 'As quatro cartas'], ['judas', 'Só Judas'], ['filemom', 'Só Filemom'], ['3joao', 'Só 3 João'], ['2pedro', 'Só 2 Pedro'],
+        ['todas', 'As sete cartas'], ['1joao', 'Só 1 João'], ['2joao', 'Só 2 João'], ['judas', 'Só Judas'], ['filemom', 'Só Filemom'], ['3joao', 'Só 3 João'], ['2pedro', 'Só 2 Pedro'], ['1pedro', 'Só 1 Pedro'],
       ] as const).map(([value, label]) => <label key={value} className="flex gap-2 items-center min-h-11 text-sm"><input type="radio" name="reading-source" checked={source === value} onChange={() => setSource(value)} />{label}</label>)}</fieldset>
       <fieldset><legend className="text-sm font-bold">Nível da sessão</legend>{([
         ['orientado', 'Orientado · 4 questões e 2 opções'], ['normal', 'Intermédio · até 8 questões'], ['desafio', 'Desafio · até 12 questões, sem pista'],

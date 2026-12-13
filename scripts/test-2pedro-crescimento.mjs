@@ -57,7 +57,7 @@ try {
       await page.getByText('Rever as respostas desta sessão').tap();
       const links = page.getByRole('link', { name: 'Abrir trecho na Academia' });
       assert.equal(await links.count(), 12);
-      assert.ok(await links.evaluateAll(nodes => nodes.every(n => /\/2pedro\/(inicio|crescimento|testemunho)$/.test(n.getAttribute('href')))));
+      assert.ok(await links.evaluateAll(nodes => nodes.every(n => /\/2pedro\/(inicio|crescimento|testemunho|advertencia|imagens|promessa|final)$/.test(n.getAttribute('href')))));
       assert.deepEqual(await snapshot(page), beforeGame);
       await page.goto(`${base}/#/academia/gr201-u1-l8/workbook`);
       await page.locator('#w-2pe-entry').waitFor(); await fit('exercício');

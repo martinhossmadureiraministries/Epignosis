@@ -90,3 +90,61 @@ test('backup Merge preserva o maior progresso local e Replace restaura com snaps
   db.close();
   other.db.close();
 });
+
+test('seleção contextual de 2 João reutiliza cartão e backup sem reiniciar nem atribuir XP', async () => {
+  const { db, repo } = makeRepo();
+  const token = { lemma: 'ἀλήθεια', strongs: 'G225', glossPt: 'verdade', lexiconDef: 'verdade', pos: 'substantivo', freqNT: 109, surface: 'ἀληθείᾳ', exampleRef: '2 Jo 1:1' };
+  const initial = await repo.addWordToSrs(token);
+  const learned = await repo.reviewSrsCard(initial, 5, 2000);
+  const before = await repo.exportBackup();
+  const same = await repo.addWordToSrs(token);
+  assert.deepEqual(same, learned);
+  assert.deepEqual(await db.srsCards.get('G225'), learned);
+  assert.deepEqual((await repo.exportBackup()).data, before.data);
+  const next = await repo.addWordToSrs({ ...token, lemma: 'ἀγαπάω', strongs: 'G25', surface: 'ἀγαπῶ', glossPt: 'amar' });
+  const backup = await repo.exportBackup();
+  assert.deepEqual(backup.data.xpLedger, before.data.xpLedger);
+  assert.deepEqual(backup.data.academyProgress, before.data.academyProgress);
+  assert.equal(backup.data.srsCards.filter(c => c.strongs === 'G25').length, 1);
+  await repo.importBackup(parseAndValidateBackup(serializeBackup(backup)), 'replace');
+  assert.deepEqual(await db.srsCards.get('G225'), learned); assert.deepEqual(await db.srsCards.get('G25'), next);
+  db.close();
+});
+
+test('vocabulário de 1 João partilha cartões com 2 João e preserva backups', async () => {
+  const { db, repo } = makeRepo();
+  const token = { lemma: 'ἀγαπάω', strongs: 'G25', glossPt: 'amar', lexiconDef: 'amar', pos: 'verbo', freqNT: 143, surface: 'ἀγαπῶ', exampleRef: '2 Jo 1:1' };
+  const previous = await repo.exportBackup();
+  const card = await repo.addWordToSrs(token);
+  const learned = await repo.reviewSrsCard(card, 5, 2000);
+  const beforeAdd = await repo.exportBackup();
+  const reused = await repo.addWordToSrs({ ...token, surface: 'ἀγαπῶμεν', exampleRef: '1 Jo 4:19' });
+  assert.deepEqual(reused, learned);
+  assert.deepEqual((await repo.exportBackup()).data, beforeAdd.data);
+  const backup = await repo.exportBackup();
+  assert.equal(backup.data.srsCards.filter(c => c.strongs === 'G25').length, 1);
+  await repo.importBackup(parseAndValidateBackup(serializeBackup(backup)), 'replace');
+  assert.deepEqual(await db.srsCards.get('G25'), learned);
+  await repo.importBackup(previous, 'replace');
+  assert.deepEqual(await db.srsCards.get('G25'), previous.data.srsCards.find(c => c.strongs === 'G25'));
+  db.close();
+});
+
+test('Pedro e 1 João partilham o cartão da fé e preservam histórico e backups', async () => {
+  const { db, repo } = makeRepo();
+  const entry = { lemma: 'πίστις', strongs: 'G4102', glossPt: 'fé', lexiconDef: 'fé', pos: 'substantivo', freqNT: 243, surface: 'πίστις', exampleRef: '1 Jo 5:4' };
+  const previous = await repo.exportBackup();
+  const card = await repo.addWordToSrs(entry);
+  const learned = await repo.reviewSrsCard(card, 4, 2000);
+  const before = await repo.exportBackup();
+  assert.deepEqual(await repo.addWordToSrs({ ...entry, surface: 'πίστεως', exampleRef: '1 Pe 1:7' }), learned);
+  assert.deepEqual(await repo.addWordToSrs({ ...entry, surface: 'πίστει', exampleRef: '2 Pe 1:5' }), learned);
+  const backup = await repo.exportBackup();
+  assert.deepEqual(backup.data, before.data);
+  assert.equal(backup.data.srsCards.filter(c => c.strongs === 'G4102').length, 1);
+  await repo.importBackup(parseAndValidateBackup(serializeBackup(backup)), 'replace');
+  assert.deepEqual(await db.srsCards.get('G4102'), learned);
+  await repo.importBackup(previous, 'replace');
+  assert.deepEqual(await db.srsCards.get('G4102'), previous.data.srsCards.find(c => c.strongs === 'G4102'));
+  db.close();
+});

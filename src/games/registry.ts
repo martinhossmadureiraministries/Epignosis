@@ -258,7 +258,7 @@ export const GAME_REGISTRY: GameDefinition[] = [
   },
   {
     id: 'leituras', title: 'Desafio de Leitura · Cartas', shortTitle: 'Desafio de Leitura',
-    category: 'Sintaxe & Exegese', description: 'Questões contextualizadas de Judas, Filemom, 3 João e 2 Pedro, com níveis, feedback e acesso aos trechos. Sessão sem XP nem alteração de cartões.',
+    category: 'Sintaxe & Exegese', description: 'Questões contextualizadas de 1, 2 e 3 João, Judas, Filemom, 2 Pedro e 1 Pedro, com níveis, feedback e acesso aos trechos. Sessão sem XP nem alteração de cartões.',
     recommendedLevel: 2, release: '1.4', accent: 'gold', selfManaged: true, component: ReadingGame,
   },
 ];
